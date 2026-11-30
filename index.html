@@ -67,6 +67,14 @@
             mask: radial-gradient(circle at 50% 42%, transparent var(--r), #000 calc(var(--r) + 1px));
   }
   #intro.is-gone { display: none; }
+  /* very dark studio photo behind the lens, drifting slightly with the cursor */
+  .intro-bg { position: absolute; inset: -40px; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse 70% 65% at 50% 46%, rgba(4,9,30,.90), rgba(4,9,30,.97) 78%), url(assets/intro-studio.jpg) center / cover no-repeat;
+    filter: saturate(.55) brightness(.85);
+    translate: var(--px, 0px) var(--py, 0px); animation: introDrift 16s ease-out both; }
+  @keyframes introDrift { from { scale: 1.12; } to { scale: 1.03; } }
+  #intro > :not(.intro-bg):not(.intro-skip) { position: relative; z-index: 1; }
+  .intro-skip { z-index: 1; }
   .intro-logo { width: 150px; opacity: .95; }
   .lens { width: 170px; height: 170px; border-radius: 50%; position: relative; display: grid; place-items: center;
     background: conic-gradient(from 0deg, rgba(237,203,136,.0), rgba(237,203,136,.9), rgba(237,203,136,.0) 40%, rgba(237,203,136,.8) 70%, rgba(237,203,136,0));
@@ -420,6 +428,7 @@
 
 <!-- 00 · Intro lens -->
 <div id="intro" role="dialog" aria-label="Welcome">
+  <div class="intro-bg" aria-hidden="true"></div>
   <img class="intro-logo" src="assets/logo.png" alt="Success Media" />
   <div class="lens"><div class="lens-glass" id="glass"></div></div>
   <p class="intro-line">Content Creation Opens Doors To New Possibilities.</p>
@@ -974,6 +983,7 @@ drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => draw
 const intro = document.getElementById('intro'), glass = document.getElementById('glass');
 const G = { x: 50, y: 50 };
 let introOpen = true;
+const BG = { x: 0, y: 0 };
 function updateGlass() {
   if (!introOpen) return;
   const r = glass.getBoundingClientRect();
@@ -981,6 +991,8 @@ function updateGlass() {
   const d = Math.hypot(dx, dy) || 1, k = Math.min(d / 260, 1) * 26;
   G.x += (50 + dx / d * k - G.x) * 0.12; G.y += (50 + dy / d * k - G.y) * 0.12;
   glass.style.setProperty('--gx', `${G.x}%`); glass.style.setProperty('--gy', `${G.y}%`);
+  BG.x += ((.5 - P.x / innerWidth) * 28 - BG.x) * .05; BG.y += ((.5 - P.y / innerHeight) * 18 - BG.y) * .05;
+  intro.style.setProperty('--px', `${BG.x.toFixed(2)}px`); intro.style.setProperty('--py', `${BG.y.toFixed(2)}px`);
 }
 function openSite(instant) {
   if (!introOpen) return;
