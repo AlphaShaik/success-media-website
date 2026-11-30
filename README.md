@@ -1,5 +1,7 @@
 # Success Media: reactive home page preview
 
+**Live preview:** https://alphashaik.github.io/success-media-website/
+
 A redesigned home page for [successmedia.co.za](https://www.successmedia.co.za/). Everything on it responds to the cursor:
 
 - a liquid aurora background (WebGL) that ripples as the cursor moves over it
@@ -19,5 +21,3 @@ python3 -m http.server 8123
 ```
 
 Then open http://localhost:8123.
-
-To publish it free with GitHub Pages, go to **Settings → Pages → Deploy from branch → main / root**.
