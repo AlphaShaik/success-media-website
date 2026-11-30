@@ -1006,6 +1006,7 @@ document.querySelectorAll('.ap-row').forEach(row => {
     if (e.pointerType !== 'mouse') return;
     apT.textContent = row.querySelector('h3').dataset.text; apD.textContent = row.dataset.desc;
     apOn = true; apFloat.classList.add('is-on');
+    SFX.play('hover'); // plays every time a row is entered, so it repeats on re-hover
   });
   row.addEventListener('pointerleave', () => { apOn = false; apFloat.classList.remove('is-on'); });
 });
@@ -1170,9 +1171,10 @@ const SFX = (() => {
     ink:    ['sfx/ink-1', 'sfx/ink-2', 'sfx/whoosh-3'],
     slam:   ['sfx/slam-1', 'sfx/slam-2'],
     suspense: ['sfx/intro-suspense'],
-    hit:    ['sfx/intro-boom']
+    hit:    ['sfx/intro-boom'],
+    hover:  ['sfx/hover-approach']
   };
-  const GAIN = { shutter: .7, suspense: .5, hit: .6, tick: .32, accent: .3, whoosh: .26, ink: .22, slam: .38 };
+  const GAIN = { shutter: .7, suspense: .5, hit: .6, hover: .5, tick: .32, accent: .3, whoosh: .26, ink: .22, slam: .38 };
   const raw = {}, bufs = {}, lastPick = {};
   Object.values(BANK).flat().forEach(p => { if (!raw[p]) raw[p] = fetch(`assets/${p}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); });
   let decoded = false;
