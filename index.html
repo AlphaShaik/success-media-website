@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Success Media | Content Creation Agency</title>
+<meta name="description" content="Success Media is a results-driven content creation and social media agency in South Africa." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy: #04091E;
+    --navy-2: #0a1230;
+    --navy-3: #111a3d;
+    --gold: #EDCB88;
+    --gold-2: #EFCE85;
+    --grey: #DADADA;
+    --cyan: #80FCF0;
+    --violet: #8B5BFF;
+    --purple: #AC5DFA;
+    --muted: rgba(218, 218, 218, 0.66);
+    --line: rgba(218, 218, 218, 0.12);
+    --grad: linear-gradient(95deg, var(--cyan) 0%, var(--violet) 55%, var(--purple) 100%);
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --gutter: clamp(16px, 4vw, 56px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--navy); scroll-behavior: smooth; }
+  body { font-family: Sora, system-ui, sans-serif; color: var(--grey); background: transparent; font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body.is-locked { overflow: hidden; }
+  @media (pointer: fine) { html, body, a, button { cursor: none; } }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; }
+  img { display: block; max-width: 100%; }
+  ::selection { background: var(--gold); color: var(--navy); }
+
+  /* ---------- liquid background ---------- */
+  #liquid { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+  main, header.site, footer.site { position: relative; z-index: 2; }
+
+  /* ---------- cursor ---------- */
+  .c-dot, .c-ring { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; border-radius: 50%; transform: translate3d(-100px,-100px,0); }
+  .c-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--gold); }
+  .c-ring {
+    width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 1.5px solid rgba(237,203,136,.7);
+    display: grid; place-items: center;
+    transition: width .4s var(--ease), height .4s var(--ease), margin .4s var(--ease), background .3s, border-color .3s;
+  }
+  .c-ring span { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); opacity: 0; transition: opacity .2s; }
+  .c-ring.is-hover { width: 58px; height: 58px; margin: -29px 0 0 -29px; border-color: var(--gold); background: rgba(237,203,136,.12); }
+  .c-ring.is-label { width: 84px; height: 84px; margin: -42px 0 0 -42px; background: var(--gold); border-color: var(--gold); }
+  .c-ring.is-label span { opacity: 1; }
+  .c-ring.is-down { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+  @media (pointer: coarse) { .c-dot, .c-ring { display: none; } }
+
+  /* ---------- intro lens ---------- */
+  #intro {
+    --r: 0px;
+    position: fixed; inset: 0; z-index: 900; background: var(--navy);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center; padding: 0 16px;
+    -webkit-mask: radial-gradient(circle at 50% 42%, transparent var(--r), #000 calc(var(--r) + 1px));
+            mask: radial-gradient(circle at 50% 42%, transparent var(--r), #000 calc(var(--r) + 1px));
+  }
+  #intro.is-gone { display: none; }
+  .intro-logo { width: 150px; opacity: .95; }
+  .lens { width: 170px; height: 170px; border-radius: 50%; position: relative; display: grid; place-items: center;
+    background: conic-gradient(from 0deg, rgba(237,203,136,.0), rgba(237,203,136,.9), rgba(237,203,136,.0) 40%, rgba(237,203,136,.8) 70%, rgba(237,203,136,0));
+    padding: 2px; animation: spin 14s linear infinite; }
+  .lens::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--navy); }
+  .lens-glass { --gx: 50%; --gy: 50%; position: relative; width: 120px; height: 120px; border-radius: 50%;
+    background:
+      radial-gradient(circle at var(--gx) var(--gy), #fff 0 4%, rgba(255,255,255,.4) 7%, transparent 13%),
+      radial-gradient(circle at calc(100% - var(--gx)) calc(100% - var(--gy)), rgba(128,252,240,.5) 0 3%, transparent 10%),
+      radial-gradient(circle at 50% 50%, #0c0f24 0 22%, #2a1f5c 36%, var(--violet) 52%, #1a1240 66%, #05081a 74%);
+    box-shadow: inset 0 0 0 6px #0b1028, inset 0 0 0 7px rgba(237,203,136,.5), 0 0 60px rgba(139,91,255,.35);
+    animation: spin 14s linear infinite reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .intro-line { max-width: 380px; color: var(--muted); font-size: 15px; }
+  .intro-skip { position: absolute; bottom: 28px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+  /* ---------- buttons ---------- */
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 26px; border-radius: 999px; font-weight: 600; font-size: 15px; white-space: nowrap; will-change: transform; transition: background .3s, color .3s, box-shadow .3s; }
+  .btn-gold { background: var(--gold); color: var(--navy); box-shadow: 0 10px 30px -10px rgba(237,203,136,.6); }
+  .btn-gold:hover { background: #f6dba3; }
+  .btn-ghost { border: 1px solid rgba(218,218,218,.35); color: #fff; background: rgba(4,9,30,.35); }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .btn .arr { display: inline-block; transition: transform .35s var(--ease); }
+  .btn:hover .arr { transform: translate(3px,-3px); }
+  .magnetic { display: inline-block; }
+
+  /* ---------- header ---------- */
+  header.site { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 18px var(--gutter); transition: background .4s, padding .4s; }
+  header.site.is-scrolled { background: rgba(4,9,30,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding-top: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .brand img { width: 128px; height: auto; }
+  .menu { display: flex; align-items: center; gap: 30px; }
+  .menu a.lnk { position: relative; font-size: 14px; font-weight: 500; color: var(--grey); }
+  .menu a.lnk::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease); }
+  .menu a.lnk:hover { color: #fff; }
+  .menu a.lnk:hover::after { transform: scaleX(1); transform-origin: left; }
+  .menu .btn { padding: 11px 20px; font-size: 14px; }
+  .burger { display: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); place-items: center; }
+  .burger i { display: block; width: 16px; height: 1.5px; background: var(--grey); box-shadow: 0 5px 0 var(--grey), 0 -5px 0 var(--grey); }
+  @media (max-width: 900px) {
+    .menu a.lnk { display: none; }
+    .burger { display: grid; }
+    .menu { gap: 10px; }
+  }
+  @media (max-width: 480px) { .menu .btn { display: none; } .brand img { width: 108px; } }
+  .drawer { position: fixed; inset: 0; z-index: 60; background: rgba(4,9,30,.97); display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 var(--gutter); transform: translateY(-100%); transition: transform .7s var(--ease); }
+  .drawer.is-open { transform: none; }
+  .drawer a { font-size: 34px; font-weight: 600; color: #fff; }
+  .drawer .close { position: absolute; top: 22px; right: var(--gutter); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+
+  /* ---------- common section ---------- */
+  section { position: relative; padding: clamp(80px, 12vw, 150px) var(--gutter); }
+  .solid { background: rgba(4,9,30,.9); }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
+  .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--gold); }
+  h2.title { font-size: clamp(32px, 5vw, 64px); line-height: 1.05; font-weight: 700; color: #fff; letter-spacing: -.03em; }
+  .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); font-size: clamp(15px, 1.4vw, 18px); max-width: 620px; }
+
+  .reveal { opacity: 0; translate: 0 40px; transition: opacity 1s var(--ease), translate 1s var(--ease), transform .5s var(--ease); }
+  .reveal.is-in { opacity: 1; translate: 0 0; }
+  .tilt.reveal.is-tilting { transition: opacity 1s var(--ease), translate 1s var(--ease), transform .12s linear; }
+
+  /* ---------- hero ---------- */
+  .hero { min-height: 100vh; min-height: 100svh; padding-top: 150px; padding-bottom: 0; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; }
+  .hero h1 { font-size: clamp(40px, 7.6vw, 112px); line-height: .98; font-weight: 800; letter-spacing: -.045em; color: #fff; }
+  .hero h1 .ln { display: block; overflow: hidden; padding-bottom: .06em; }
+  .hero h1 .ln > span { display: inline-block; transform: translateY(105%); transition: transform 1.2s var(--ease); }
+  .is-ready .hero h1 .ln > span { transform: none; }
+  .is-ready .hero h1 .ln:nth-child(2) > span { transition-delay: .12s; }
+  .rotator { display: inline-grid; vertical-align: bottom; overflow: hidden; text-align: left; transition: width .8s var(--ease); }
+  .rotator b { grid-area: 1 / 1; font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; transform: translateY(110%); transition: transform .8s var(--ease); padding-right: .04em; justify-self: start; white-space: nowrap; }
+  .rotator b.is-on { transform: none; }
+  .rotator b.is-out { transform: translateY(-110%); }
+  .hero .lead { margin: 26px auto 0; text-align: center; opacity: 0; transition: opacity 1s .5s; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 30px; opacity: 0; transition: opacity 1s .7s; }
+  .is-ready .hero .lead, .is-ready .hero-ctas { opacity: 1; }
+  .socials { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
+  .socials a { font-size: 12px; font-weight: 500; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); transition: border-color .3s, color .3s; }
+  .socials a:hover { border-color: var(--gold); color: var(--gold); }
+  .stage { width: min(1100px, 100%); margin-top: 48px; perspective: 1400px; }
+  .phones { transform-style: preserve-3d; will-change: transform; transform: translateY(80px); opacity: 0; transition: opacity 1.4s .6s, transform 1.4s .6s var(--ease); }
+  .is-ready .phones { opacity: 1; transform: none; }
+  .phones img { width: 100%; filter: drop-shadow(0 40px 60px rgba(0,0,0,.55)); }
+  .scroll-cue { position: absolute; left: var(--gutter); bottom: 28px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+  .scroll-cue i { width: 1px; height: 34px; background: linear-gradient(var(--gold), transparent); animation: drip 2s ease-in-out infinite; transform-origin: top; }
+  @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+  @media (max-width: 700px) { .scroll-cue { display: none; } .hero { padding-top: 120px; } }
+
+  /* ---------- marquee ---------- */
+  .marquee { padding: 34px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; background: rgba(4,9,30,.75); }
+  .marquee-track { display: flex; width: max-content; will-change: transform; }
+  .marquee-track span { font-size: clamp(42px, 7vw, 96px); font-weight: 800; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.2px rgba(218,218,218,.45); padding: 0 .35em; white-space: nowrap; transition: color .3s, -webkit-text-stroke-color .3s; }
+  .marquee-track span:hover { color: var(--gold); -webkit-text-stroke-color: var(--gold); }
+  .marquee-track em { font-style: normal; font-size: clamp(20px, 3vw, 40px); color: var(--gold); align-self: center; }
+
+  /* ---------- chapters (expanding panels) ---------- */
+  .chapters-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 48px; }
+  .chapters { display: flex; gap: 14px; min-height: 520px; }
+  .chapter {
+    --mx: 50%; --my: 50%;
+    position: relative; flex: 1; border-radius: 24px; border: 1px solid var(--line); overflow: hidden; padding: 34px;
+    background: radial-gradient(500px circle at var(--mx) var(--my), rgba(139,91,255,.28), transparent 60%), var(--navy-2);
+    transition: flex 0.8s var(--ease), border-color .4s; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .chapter.is-active { flex: 3.2; border-color: rgba(237,203,136,.35); }
+  .chapter .ch-num { font-size: 13px; font-weight: 600; color: var(--gold); letter-spacing: .12em; }
+  .chapter .ch-mini { font-size: 20px; font-weight: 600; color: #fff; writing-mode: vertical-rl; transform: rotate(180deg); transition: opacity .3s; white-space: nowrap; }
+  .chapter .ch-body { position: absolute; left: 34px; right: 34px; bottom: 34px; opacity: 0; transform: translateY(20px); transition: opacity .5s, transform .6s var(--ease); pointer-events: none; max-width: 620px; }
+  .chapter.is-active .ch-body { opacity: 1; transform: none; transition-delay: .25s; pointer-events: auto; }
+  .chapter.is-active .ch-mini { opacity: 0; }
+  .ch-body h3 { font-size: clamp(26px, 3vw, 40px); line-height: 1.1; color: #fff; font-weight: 700; letter-spacing: -.02em; margin-bottom: 14px; }
+  .ch-body p { color: var(--muted); margin-bottom: 20px; }
+  .ticks { list-style: none; display: grid; gap: 10px; margin-bottom: 24px; }
+  .ticks li { display: flex; gap: 12px; align-items: baseline; }
+  .ticks li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--grad); transform: translateY(-1px); }
+  .ticks b { color: #fff; font-weight: 600; }
+  @media (max-width: 900px) {
+    .chapters { flex-direction: column; min-height: 0; }
+    .chapter { min-height: 0; padding: 26px; }
+    .chapter .ch-mini { writing-mode: horizontal-tb; transform: none; font-size: 18px; margin-top: 8px; }
+    .chapter .ch-body { position: static; opacity: 1; transform: none; pointer-events: auto; margin-top: 16px; display: none; }
+    .chapter.is-active .ch-body { display: block; }
+    .chapter.is-active .ch-mini { display: none; }
+  }
+
+  /* ---------- stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+  .stat { border-top: 1px solid var(--line); padding-top: 26px; }
+  .stat .big { --sx: 50%; font-size: clamp(56px, 9vw, 132px); font-weight: 800; letter-spacing: -.05em; line-height: 1;
+    background: linear-gradient(100deg, var(--gold) 0%, var(--gold) calc(var(--sx) - 18%), #fffbe9 var(--sx), var(--gold) calc(var(--sx) + 18%), var(--gold) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat p { color: var(--muted); margin-top: 12px; max-width: 260px; }
+  @media (max-width: 760px) { .stats { grid-template-columns: 1fr; } }
+
+  /* ---------- services ---------- */
+  .svc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 56px; }
+  @media (max-width: 1000px) { .svc-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .svc-grid { grid-template-columns: 1fr; } }
+  .tilt { --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .5s var(--ease); will-change: transform; }
+  .tilt.is-tilting { transition: transform .12s linear; }
+  .svc {
+    position: relative; display: block; border-radius: 22px; padding: 32px; min-height: 300px;
+    background: radial-gradient(420px circle at var(--mx) var(--my), rgba(237,203,136,.14), transparent 55%), var(--navy-2);
+    border: 1px solid var(--line);
+  }
+  .svc::before, .pkg::before {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: radial-gradient(260px circle at var(--mx) var(--my), var(--gold), transparent 60%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0; transition: opacity .4s;
+  }
+  .svc:hover::before, .pkg:hover::before { opacity: 1; }
+  .svc .ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: rgba(128,252,240,.08); border: 1px solid rgba(128,252,240,.25); margin-bottom: 34px; transform: translateZ(30px); }
+  .svc .ico svg { width: 26px; height: 26px; stroke: var(--cyan); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .svc h3 { font-size: 22px; color: #fff; font-weight: 600; margin-bottom: 10px; letter-spacing: -.01em; }
+  .svc p { color: var(--muted); font-size: 15px; }
+  .svc .go { position: absolute; top: 30px; right: 30px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--gold); transition: background .3s, color .3s, transform .4s var(--ease); }
+  .svc:hover .go { background: var(--gold); color: var(--navy); transform: rotate(-45deg); }
+  .center { text-align: center; margin-top: 44px; }
+
+  /* ---------- approach ---------- */
+  .approach-list { margin-top: 50px; border-top: 1px solid var(--line); }
+  .ap-row { position: relative; display: grid; grid-template-columns: 90px 1fr; gap: 20px; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--line); }
+  .ap-row .n { color: var(--gold); font-weight: 600; font-size: 14px; letter-spacing: .1em; }
+  .ap-row h3 { font-size: clamp(34px, 6.4vw, 92px); line-height: 1; font-weight: 800; letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.2px rgba(218,218,218,.45); transition: -webkit-text-stroke-color .3s; position: relative; }
+  .ap-row h3::after { content: attr(data-text); position: absolute; inset: 0; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 0; clip-path: inset(0 100% 0 0); transition: clip-path .7s var(--ease); }
+  .ap-row:hover h3::after, .ap-row.is-active h3::after { clip-path: inset(0 0 0 0); }
+  .ap-row p.inline { display: none; grid-column: 2; color: var(--muted); max-width: 640px; }
+  .ap-float { position: fixed; left: 0; top: 0; z-index: 30; width: 340px; padding: 24px; border-radius: 20px; background: rgba(10,18,48,.92); border: 1px solid rgba(237,203,136,.3); backdrop-filter: blur(10px); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); color: var(--grey); font-size: 15px; pointer-events: none; opacity: 0; transform: translate3d(0,0,0) scale(.9); transition: opacity .3s, scale .3s; }
+  .ap-float.is-on { opacity: 1; }
+  .ap-float b { display: block; color: var(--gold); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px; }
+  @media (pointer: coarse), (max-width: 760px) {
+    .ap-row p.inline { display: block; }
+    .ap-row { grid-template-columns: 1fr; gap: 8px; }
+    .ap-row p.inline { grid-column: 1; }
+    .ap-float { display: none; }
+  }
+
+  /* ---------- testimonials ---------- */
+  .t-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; }
+  .t-viewport { margin-top: 50px; overflow: hidden; margin-right: calc(var(--gutter) * -1); touch-action: pan-y; }
+  .t-track { display: flex; gap: 20px; width: max-content; will-change: transform; user-select: none; -webkit-user-select: none; }
+  .t-card { width: min(440px, 82vw); flex: none; border-radius: 24px; padding: 34px; background: var(--navy-2); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 30px; min-height: 320px; }
+  .t-card .q { font-size: 60px; line-height: .6; color: var(--gold); font-weight: 800; }
+  .t-card blockquote { font-size: 19px; line-height: 1.5; color: #fff; }
+  .t-card .who { display: flex; align-items: center; gap: 14px; }
+  .t-card .who img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); background: #000; pointer-events: none; }
+  .t-card .who b { display: block; color: #fff; font-weight: 600; }
+  .t-card .who small { color: var(--gold); font-size: 13px; letter-spacing: .1em; }
+  .t-progress { margin-top: 30px; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; max-width: 320px; }
+  .t-progress i { display: block; height: 100%; width: 30%; background: var(--gold); transform-origin: left; }
+
+  /* ---------- packages ---------- */
+  .pkg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 56px; align-items: stretch; }
+  @media (max-width: 960px) { .pkg-grid { grid-template-columns: 1fr; max-width: 520px; margin-left: auto; margin-right: auto; } }
+  .pkg { position: relative; border-radius: 26px; padding: 36px 32px; background: radial-gradient(420px circle at var(--mx) var(--my), rgba(139,91,255,.16), transparent 60%), var(--navy-2); border: 1px solid var(--line); display: flex; flex-direction: column; }
+  .pkg.featured { background: radial-gradient(420px circle at var(--mx) var(--my), rgba(237,203,136,.22), transparent 60%), linear-gradient(180deg, rgba(237,203,136,.1), rgba(10,18,48,1) 55%); border-color: rgba(237,203,136,.45); }
+  .pkg .badge { position: absolute; top: -13px; left: 32px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--gold); color: var(--navy); padding: 6px 12px; border-radius: 999px; }
+  .pkg h3 { font-size: 26px; color: #fff; font-weight: 700; letter-spacing: -.02em; }
+  .pkg .desc { color: var(--muted); font-size: 15px; margin: 10px 0 24px; min-height: 72px; }
+  .pkg .from { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .pkg .price { white-space: nowrap; font-size: clamp(34px, 3.4vw, 46px); font-weight: 800; color: #fff; letter-spacing: -.04em; line-height: 1.1; }
+  .pkg.featured .price { color: var(--gold); }
+  .pkg .price small { font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .pkg ul { list-style: none; display: grid; gap: 12px; margin: 26px 0 32px; padding-top: 26px; border-top: 1px solid var(--line); flex: 1; }
+  .pkg li { display: flex; gap: 12px; font-size: 15px; }
+  .pkg li::before { content: "✓"; color: var(--gold); font-weight: 700; }
+  .pkg .btn { justify-content: center; width: 100%; }
+  .pkg-note { color: var(--muted); text-align: center; margin: 30px auto 0; max-width: 640px; font-size: 15px; }
+
+  /* ---------- faq ---------- */
+  .faq { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(30px, 6vw, 90px); }
+  @media (max-width: 900px) { .faq { grid-template-columns: 1fr; } }
+  .faq-side .lead { margin: 18px 0 28px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa:first-child { border-top: 1px solid var(--line); }
+  .qa button { width: 100%; text-align: left; display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: clamp(16px, 1.6vw, 20px); font-weight: 600; color: #fff; }
+  .qa .pm { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); position: relative; transition: transform .5s var(--ease), background .3s, border-color .3s; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; margin: -.75px 0 0 -6px; background: var(--gold); }
+  .qa .pm::after { transform: rotate(90deg); }
+  .qa.is-open .pm { transform: rotate(135deg); background: rgba(237,203,136,.12); border-color: var(--gold); }
+  .qa .ans { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--ease); }
+  .qa.is-open .ans { grid-template-rows: 1fr; }
+  .qa .ans > div { overflow: hidden; }
+  .qa .ans p { color: var(--muted); padding: 0 50px 26px 0; }
+
+  /* ---------- cta ---------- */
+  .cta { text-align: center; padding-top: clamp(120px, 16vw, 200px); padding-bottom: clamp(120px, 16vw, 200px); }
+  .cta h2 { font-size: clamp(40px, 7.4vw, 110px); line-height: 1; font-weight: 800; letter-spacing: -.045em; color: #fff; max-width: 1100px; margin: 0 auto; }
+  .cta .lead { margin: 26px auto 0; text-align: center; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: center; margin-top: 40px; }
+  .phone { display: inline-flex; flex-direction: column; align-items: flex-start; text-align: left; }
+  .phone small { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .phone b { font-size: clamp(22px, 2.4vw, 30px); color: var(--gold); font-weight: 700; letter-spacing: -.01em; }
+
+  /* ---------- footer ---------- */
+  footer.site { background: var(--navy); border-top: 1px solid var(--line); padding: 70px var(--gutter) 34px; }
+  .f-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px; }
+  @media (max-width: 760px) { .f-grid { grid-template-columns: 1fr; } }
+  .f-grid img { width: 140px; margin-bottom: 20px; }
+  .f-grid p { color: var(--muted); max-width: 340px; }
+  .f-grid h4 { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+  .f-grid ul { list-style: none; display: grid; gap: 10px; }
+  .f-grid li a { color: var(--grey); transition: color .3s; }
+  .f-grid li a:hover { color: var(--gold); }
+  .f-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body class="is-locked">
+<canvas id="liquid" aria-hidden="true"></canvas>
+<div class="c-dot"></div>
+<div class="c-ring"><span></span></div>
+
+<!-- 00 · Intro lens -->
+<div id="intro" role="dialog" aria-label="Welcome">
+  <img class="intro-logo" src="assets/logo.png" alt="Success Media" />
+  <div class="lens"><div class="lens-glass" id="glass"></div></div>
+  <p class="intro-line">Content Creation Opens Doors To New Possibilities.</p>
+  <div class="magnetic" data-magnetic><button class="btn btn-gold" id="enter" data-cursor="Enter">Enter <span class="arr">↗</span></button></div>
+  <button class="intro-skip" id="skip" data-hover>Skip intro</button>
+</div>
+
+<!-- Header -->
+<header class="site" id="header">
+  <a href="#top" class="brand" data-hover><img src="assets/logo.png" alt="Success Media" /></a>
+  <nav class="menu">
+    <a class="lnk" href="#services" data-hover>Services</a>
+    <a class="lnk" href="#packages" data-hover>Packages</a>
+    <a class="lnk" href="https://www.successmedia.co.za/about-us/" data-hover>About</a>
+    <a class="lnk" href="https://www.successmedia.co.za/blog/" data-hover>Blog</a>
+    <a class="lnk" href="#contact" data-hover>Contact</a>
+    <span class="magnetic" data-magnetic><a class="btn btn-gold" href="https://www.successmedia.co.za/contact/" data-hover>Get My Custom Quote <span class="arr">↗</span></a></span>
+    <button class="burger" id="burger" aria-label="Open menu" data-hover><i></i></button>
+  </nav>
+</header>
+<div class="drawer" id="drawer">
+  <button class="close" id="drawerClose" data-hover>Close ✕</button>
+  <a href="#services">Services</a>
+  <a href="#packages">Packages</a>
+  <a href="https://www.successmedia.co.za/about-us/">About</a>
+  <a href="https://www.successmedia.co.za/blog/">Blog</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<main id="top">
+  <!-- 01 · Hero -->
+  <section class="hero">
+    <h1>
+      <span class="ln"><span>We know what</span></span>
+      <span class="ln"><span>works on <span class="rotator" id="rotator"><b class="is-on">TikTok</b><b>Instagram</b><b>Facebook</b><b>YouTube</b><b>LinkedIn</b></span></span></span>
+    </h1>
+    <p class="lead">Content Creation Opens Doors To New Possibilities. We are the results driven agency you've been looking for&hellip;</p>
+    <div class="hero-ctas">
+      <span class="magnetic" data-magnetic><a class="btn btn-gold" href="#services" data-hover>Our Services <span class="arr">↗</span></a></span>
+      <span class="magnetic" data-magnetic><a class="btn btn-ghost" href="#contact" data-hover>Contact Us</a></span>
+    </div>
+    <div class="socials hero-ctas">
+      <a href="https://www.tiktok.com/@the_successequation" target="_blank" rel="noopener" data-hover>TikTok</a>
+      <a href="https://www.youtube.com/@The_SuccessEquation" target="_blank" rel="noopener" data-hover>YouTube</a>
+      <a href="https://www.instagram.com/the_successequation" target="_blank" rel="noopener" data-hover>Instagram</a>
+      <a href="https://www.facebook.com/thesuccessequationza" target="_blank" rel="noopener" data-hover>Facebook</a>
+    </div>
+    <div class="stage"><div class="phones" id="phones"><img src="assets/phones.png" alt="Success Media client content on TikTok, YouTube and Instagram" /></div></div>
+    <div class="scroll-cue"><i></i>Scroll</div>
+  </section>
+
+  <!-- 02 · Marquee -->
+  <div class="marquee" id="marquee" data-cursor="Swipe">
+    <div class="marquee-track" id="mtrack">
+      <span>TikTok</span><em>✦</em><span>Instagram</span><em>✦</em><span>Facebook</span><em>✦</em><span>YouTube</span><em>✦</em><span>LinkedIn</span><em>✦</em>
+    </div>
+  </div>
+
+  <!-- 03 · What we do -->
+  <section class="solid">
+    <div class="wrap">
+      <div class="chapters-head reveal">
+        <div>
+          <div class="eyebrow">What we do</div>
+          <h2 class="title">Content that gets<br /><span class="grad-text">people talking.</span></h2>
+        </div>
+        <p class="lead">We understand that true success lies in not just attracting views but converting those views into tangible results.</p>
+      </div>
+      <div class="chapters reveal" id="chapters">
+        <article class="chapter is-active">
+          <div><div class="ch-num">01</div><div class="ch-mini">Craft engaging content</div></div>
+          <div class="ch-body">
+            <h3>Craft Engaging Content with Our Media Agency</h3>
+            <p>Need standout content for your brand? We specialize in creating compelling videos to amplify your online presence, social media impact, and sales.</p>
+            <ul class="ticks">
+              <li><span><b>Fresh &amp; Relevant:</b> Stay current with our genius content.</span></li>
+              <li><span><b>Unique &amp; Original:</b> Exclusive content that sets your brand apart.</span></li>
+              <li><span><b>SEO-Friendly:</b> Boost visibility and credibility effortlessly.</span></li>
+            </ul>
+            <span class="magnetic" data-magnetic><a class="btn btn-gold" href="https://www.successmedia.co.za/contact-us/" data-hover>Get Started <span class="arr">↗</span></a></span>
+          </div>
+        </article>
+        <article class="chapter">
+          <div><div class="ch-num">02</div><div class="ch-mini">Get people talking</div></div>
+          <div class="ch-body">
+            <h3>We create content that gets people talking&hellip;</h3>
+            <p>By blending engaging storytelling, captivating videos, and SEO-friendly strategies, we ensure your brand not only gets noticed but remains a topic of discussion.</p>
+            <ul class="ticks"><li><b>Engagement</b></li><li><b>Following</b></li><li><b>Sales</b></li></ul>
+            <span class="magnetic" data-magnetic><a class="btn btn-gold" href="https://www.successmedia.co.za/contact-us/" data-hover>Get Started <span class="arr">↗</span></a></span>
+          </div>
+        </article>
+        <article class="chapter">
+          <div><div class="ch-num">03</div><div class="ch-mini">Find your ideal customer</div></div>
+          <div class="ch-body">
+            <h3>Content that finds your ideal customer</h3>
+            <p>Through strategic storytelling and SEO-driven techniques, we ensure that your brand connects with the audience that matters most. Let us help you turn viewers into loyal customers.</p>
+            <ul class="ticks"><li><b>Research and analysis of your market</b></li><li><b>Specific audience targeting</b></li><li><b>Tailor-made paid ad campaigns</b></li></ul>
+            <span class="magnetic" data-magnetic><a class="btn btn-gold" href="https://www.successmedia.co.za/contact-us/" data-hover>Get Started <span class="arr">↗</span></a></span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · Stats -->
+  <section class="solid" style="padding-top:0">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">The results speak</div>
+        <h2 class="title">Our clients describe us as<br />simply <span class="grad-text">“Amazing”.</span></h2>
+      </div>
+      <div class="stats" id="stats">
+        <div class="stat reveal"><div class="big" data-count="5" data-suffix="M">0M</div><p>Views through organic content</p></div>
+        <div class="stat reveal"><div class="big" data-count="100" data-suffix="%">0%</div><p>Increase in sales</p></div>
+        <div class="stat reveal"><div class="big" data-count="100" data-suffix="%">0%</div><p>Customer satisfaction</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · Services -->
+  <section class="solid" id="services" style="padding-top:0">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">Services</div>
+        <h2 class="title">This is what we're<br /><span class="grad-text">good at&hellip;</span></h2>
+      </div>
+      <div class="svc-grid">
+        <a class="svc tilt reveal" href="https://www.successmedia.co.za/content-creation" data-cursor="Explore">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg></div>
+          <span class="go">→</span>
+          <h3>Content Creation</h3>
+          <p>Whether it's a new product that needs a head-turning launch, an event to sell out or simply to grow your following and brand awareness&hellip;</p>
+        </a>
+        <a class="svc tilt reveal" href="https://www.successmedia.co.za/influencer-marketing/" data-cursor="Explore">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M19 3l1 2 2 .5-1.5 1.5.5 2-2-1-2 1 .5-2L16 5.5 18 5z"/></svg></div>
+          <span class="go">→</span>
+          <h3>Influencer Marketing</h3>
+          <p>Boost brand visibility effortlessly. Identify influencers, negotiate collaborations, manage relationships, and track campaigns seamlessly.</p>
+        </a>
+        <a class="svc tilt reveal" href="https://www.successmedia.co.za/social-media-management/" data-cursor="Explore">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg></div>
+          <span class="go">→</span>
+          <h3>Social Media</h3>
+          <p>Benefit from consistent posting, strategic content planning, and active community engagement. Optimize your brand's online impact.</p>
+        </a>
+        <a class="svc tilt reveal" href="https://www.successmedia.co.za/videography-photography/" data-cursor="Explore">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+          <span class="go">→</span>
+          <h3>Videography / Photography</h3>
+          <p>Our expert product capture, event coverage, and service videography ensure a dynamic, quality representation of your brand and its moments.</p>
+        </a>
+        <a class="svc tilt reveal" href="https://www.successmedia.co.za/website-development/" data-cursor="Explore">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M8 14l-2 2 2 2M16 14l2 2-2 2"/></svg></div>
+          <span class="go">→</span>
+          <h3>Website Development</h3>
+          <p>From strategic planning and responsive design to e-commerce functionality, we create tailored solutions that optimise your footprint.</p>
+        </a>
+        <a class="svc tilt reveal" href="https://www.successmedia.co.za/customised-packages/" data-cursor="Explore">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></div>
+          <span class="go">→</span>
+          <h3>Customised Packages</h3>
+          <p>Tailored services to fit your needs, flexible pricing, and scalable solutions for businesses of all sizes.</p>
+        </a>
+      </div>
+      <div class="center"><span class="magnetic" data-magnetic><a class="btn btn-ghost" href="https://www.successmedia.co.za/services/" data-hover>See all services <span class="arr">↗</span></a></span></div>
+    </div>
+  </section>
+
+  <!-- 06 · Approach -->
+  <section class="solid" style="padding-top:0">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">Our approach</div>
+        <h2 class="title">It's all in <span class="grad-text">the numbers&hellip;</span></h2>
+      </div>
+      <div class="approach-list" id="approach">
+        <div class="ap-row reveal" data-desc="Using a powerful combination of data analysis, research and qualitative techniques, we'll create a strategic communications strategy for you. We discover what your prospects want to hear and how you can approach from a fresh point of view.">
+          <span class="n">01</span><h3 data-text="Inspired Insights">Inspired Insights</h3>
+          <p class="inline">Using a powerful combination of data analysis, research and qualitative techniques, we'll create a strategic communications strategy for you.</p>
+        </div>
+        <div class="ap-row reveal" data-desc="Your dreams are the fuel, and our innovation is the roadmap. Great stories rely on creativity combined with data, but they also engage audiences emotionally and influence their behaviours. Our ideas showcase your brand as a story to win hearts.">
+          <span class="n">02</span><h3 data-text="Ingenious Ideas">Ingenious Ideas</h3>
+          <p class="inline">Your dreams are the fuel, and our innovation is the roadmap. Our ideas showcase your brand as a story to win hearts.</p>
+        </div>
+        <div class="ap-row reveal" data-desc="As one of the leading content creation agencies in South Africa, we don't blind you with vanity metrics. We present clear, incisive reports that demonstrate our impact on your business and social media goals.">
+          <span class="n">03</span><h3 data-text="Intelligent Measurement">Intelligent Measurement</h3>
+          <p class="inline">We don't blind you with vanity metrics. We present clear, incisive reports that demonstrate our impact on your goals.</p>
+        </div>
+      </div>
+    </div>
+    <div class="ap-float" id="apFloat"><b></b><span></span></div>
+  </section>
+
+  <!-- 07 · Testimonials -->
+  <section class="solid" style="padding-top:0; overflow:hidden">
+    <div class="wrap">
+      <div class="t-head reveal">
+        <div>
+          <div class="eyebrow">Meet our happy clients</div>
+          <h2 class="title">Simply <span class="grad-text">amazing.</span></h2>
+        </div>
+        <p class="lead" style="max-width:360px">Drag to read what the brands we work with have to say.</p>
+      </div>
+      <div class="t-viewport" id="tView" data-cursor="Drag">
+        <div class="t-track" id="tTrack">
+          <figure class="t-card">
+            <div class="q">“</div>
+            <blockquote>They are so creative! They turned our brand into something visually stunning and crazy engaging. Our audience loves it, and so do we.</blockquote>
+            <figcaption class="who"><img src="assets/Bakarilogo.jpeg.jpg" alt="" /><div><b>Bakari MensWear</b><small>★★★★★</small></div></figcaption>
+          </figure>
+          <figure class="t-card">
+            <div class="q">“</div>
+            <blockquote>Magical way of speaking our customers' language. If you want content that resonates, these guys are the real deal. 5 stars – earned.</blockquote>
+            <figcaption class="who"><img src="assets/Christian-Logo.jpeg.jpg" alt="" /><div><b>Athalia Tile and Decor</b><small>★★★★★</small></div></figcaption>
+          </figure>
+          <figure class="t-card">
+            <div class="q">“</div>
+            <blockquote>Efficient, reliable, and incredibly talented! From concept to delivery, Success Media consistently impresses with their creativity. So happy!</blockquote>
+            <figcaption class="who"><img src="assets/2-150x150.png" alt="" /><div><b>Amontunza</b><small>★★★★★</small></div></figcaption>
+          </figure>
+          <figure class="t-card">
+            <div class="q">“</div>
+            <blockquote>Working with this agency has helped our business. Their team's ability to understand our vision and transform it into engaging content is unparalleled.</blockquote>
+            <figcaption class="who"><img src="assets/Tech-Shield-Corp-Posts-150x150.png" alt="" /><div><b>TechShield Corp</b><small>★★★★★</small></div></figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="t-progress"><i id="tBar"></i></div>
+    </div>
+  </section>
+
+  <!-- 08 · Packages -->
+  <section class="solid" id="packages" style="padding-top:0">
+    <div class="wrap">
+      <div class="reveal" style="text-align:center">
+        <div class="eyebrow">Custom monthly pricing</div>
+        <h2 class="title">Packages that <span class="grad-text">grow with you.</span></h2>
+        <p class="lead" style="margin:18px auto 0">Every business is unique, so its content strategy needs to be tailor-made.</p>
+      </div>
+      <div class="pkg-grid">
+        <div class="pkg tilt reveal">
+          <h3>Starter Spark</h3>
+          <p class="desc">For businesses that want to get the ball rolling and start building their online presence.</p>
+          <div class="from">Starts from</div>
+          <div class="price">R6 250 <small>/ month</small></div>
+          <ul><li>4 Short-Form Videos</li><li>4 Static Posts</li><li>Strategic Content Calendar</li><li>Posting 2–3 Per Week</li><li>Performance Reporting</li></ul>
+          <span class="magnetic" data-magnetic style="display:block"><a class="btn btn-ghost" href="https://www.successmedia.co.za/contact/" data-hover>Get Started <span class="arr">↗</span></a></span>
+        </div>
+        <div class="pkg featured tilt reveal">
+          <span class="badge">Most popular</span>
+          <h3>Growth Guru</h3>
+          <p class="desc">Amplify your impact. Enhanced content, professional visuals, and bi-weekly strategy consultations for expanding businesses.</p>
+          <div class="from">Starts from</div>
+          <div class="price">R12 000 <small>/ month</small></div>
+          <ul><li>8 Short-Form Videos</li><li>6 Static Posts</li><li>Strategic Content Calendar</li><li>Posting 3–4 Per Week</li><li>Performance Reporting</li></ul>
+          <span class="magnetic" data-magnetic style="display:block"><a class="btn btn-gold" href="https://www.successmedia.co.za/contact/" data-hover>Get Started <span class="arr">↗</span></a></span>
+        </div>
+        <div class="pkg tilt reveal">
+          <h3>Elite Expressions</h3>
+          <p class="desc">Experience excellence. Comprehensive content, dedicated account manager, and weekly strategy sessions for established businesses.</p>
+          <div class="from">Starts from</div>
+          <div class="price">R30 000 <small>/ month</small></div>
+          <ul><li>20 Short-Form Videos</li><li>16 Static Posts</li><li>Strategic Content Calendar</li><li>Posting 9–10 Per Week</li><li>Performance Reporting</li></ul>
+          <span class="magnetic" data-magnetic style="display:block"><a class="btn btn-ghost" href="https://www.successmedia.co.za/contact/" data-hover>Get Started <span class="arr">↗</span></a></span>
+        </div>
+      </div>
+      <p class="pkg-note reveal">These packages are guidelines. We design custom packages for your business needs.</p>
+    </div>
+  </section>
+
+  <!-- 09 · FAQ -->
+  <section class="solid" style="padding-top:0">
+    <div class="wrap faq">
+      <div class="faq-side reveal">
+        <div class="eyebrow">FAQ</div>
+        <h2 class="title">Any questions?<br /><span class="grad-text">We have answers!</span></h2>
+        <p class="lead">Don't find your answer here? Just send us a message for any query.</p>
+        <span class="magnetic" data-magnetic><a class="btn btn-ghost" href="https://www.successmedia.co.za/contact-us/" data-hover>Contact us <span class="arr">↗</span></a></span>
+      </div>
+      <div class="reveal" id="faq">
+        <div class="qa is-open"><button data-cursor="Close"><span>How can your video creation services benefit my business?</span><i class="pm"></i></button><div class="ans"><div><p>Our video creation services are tailored to enhance your brand's visual identity, boost engagement, and ultimately drive sales by conveying your message in a compelling and memorable way.</p></div></div></div>
+        <div class="qa"><button data-cursor="Open"><span>How do you ensure that the content created aligns with my brand identity?</span><i class="pm"></i></button><div class="ans"><div><p>We collaborate closely with you, understanding your brand's ethos, values, and goals to ensure that every piece of content reflects and enhances your unique identity.</p></div></div></div>
+        <div class="qa"><button data-cursor="Open"><span>Can your content help my business gain visibility on social media?</span><i class="pm"></i></button><div class="ans"><div><p>Absolutely. Our content is strategically crafted to resonate with social media audiences, fostering increased visibility, engagement, and sharing.</p></div></div></div>
+        <div class="qa"><button data-cursor="Open"><span>How do you determine the ideal target audience for my content?</span><i class="pm"></i></button><div class="ans"><div><p>Through comprehensive market research, we identify your ideal customer profile and create content that speaks directly to their needs, preferences, and interests.</p></div></div></div>
+        <div class="qa"><button data-cursor="Open"><span>Is the content you create suitable for different platforms and channels?</span><i class="pm"></i></button><div class="ans"><div><p>Yes, our content is versatile and optimized for various platforms, ensuring a consistent and impactful brand message across websites, social media, and other digital channels.</p></div></div></div>
+        <div class="qa"><button data-cursor="Open"><span>How can your content contribute to increased sales for my business?</span><i class="pm"></i></button><div class="ans"><div><p>Our content is strategically designed to not only capture attention but also guide potential customers through the sales funnel, resulting in increased conversions and business growth.</p></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · CTA -->
+  <section class="cta" id="contact">
+    <div class="wrap">
+      <div class="eyebrow reveal" style="justify-content:center">Let's talk</div>
+      <h2 class="reveal">Don't worry, we make marketing <span class="grad-text">easier for you!</span></h2>
+      <p class="lead reveal">We use creativity and video quality to help your business increase its following, engagement, ROI and sales!</p>
+      <div class="cta-row reveal">
+        <span class="magnetic" data-magnetic><a class="btn btn-gold" href="https://www.successmedia.co.za/contact/" data-hover style="padding:18px 32px;font-size:16px">Get My Custom Quote <span class="arr">↗</span></a></span>
+        <a class="phone" href="tel:+27746966058" data-hover><small>Call us anytime</small><b>074 696 6058</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="f-grid">
+      <div>
+        <img src="assets/logo.png" alt="Success Media" />
+        <p>We provide one-stop solutions for all marketing needs; your bliss is just a click away.</p>
+      </div>
+      <div>
+        <h4>Links</h4>
+        <ul>
+          <li><a href="#top" data-hover>Home</a></li>
+          <li><a href="https://www.successmedia.co.za/services/" data-hover>Services</a></li>
+          <li><a href="https://www.successmedia.co.za/pricing/" data-hover>Packages</a></li>
+          <li><a href="https://www.successmedia.co.za/about-us/" data-hover>About Us</a></li>
+          <li><a href="https://www.successmedia.co.za/blog/" data-hover>Blog</a></li>
+          <li><a href="https://www.successmedia.co.za/contact-us/" data-hover>Contact us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.tiktok.com/@the_successequation" target="_blank" rel="noopener" data-hover>TikTok</a></li>
+          <li><a href="https://www.youtube.com/@The_SuccessEquation" target="_blank" rel="noopener" data-hover>YouTube</a></li>
+          <li><a href="https://www.instagram.com/the_successequation" target="_blank" rel="noopener" data-hover>Instagram</a></li>
+          <li><a href="https://www.facebook.com/thesuccessequationza" target="_blank" rel="noopener" data-hover>Facebook</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="f-bottom"><span>© 2026 Success Media. All rights reserved.</span><a href="tel:+27746966058" data-hover>074 696 6058</a></div>
+  </div>
+</footer>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const fine = matchMedia('(pointer: fine)').matches;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============ pointer ============ */
+const P = { x: innerWidth / 2, y: innerHeight * 0.4, px: innerWidth / 2, py: innerHeight * 0.4, vx: 0, vy: 0, moved: false, active: false };
+function setP(x, y) { P.x = x; P.y = y; P.moved = true; P.active = true; }
+addEventListener('pointermove', e => setP(e.clientX, e.clientY), { passive: true });
+addEventListener('touchmove', e => { const t = e.touches[0]; if (t) setP(t.clientX, t.clientY); }, { passive: true });
+
+/* ============ cursor ============ */
+const dot = document.querySelector('.c-dot'), ring = document.querySelector('.c-ring'), ringTxt = ring.querySelector('span');
+const R = { x: P.x, y: P.y };
+let hoverEl = null;
+document.addEventListener('pointerover', e => { hoverEl = e.target.closest('[data-cursor], [data-hover], a, button'); });
+addEventListener('pointerdown', () => ring.classList.add('is-down'));
+addEventListener('pointerup', () => ring.classList.remove('is-down'));
+function updateCursor() {
+  R.x += (P.x - R.x) * 0.2; R.y += (P.y - R.y) * 0.2;
+  dot.style.transform = `translate3d(${P.x}px,${P.y}px,0)`;
+  ring.style.transform = `translate3d(${R.x}px,${R.y}px,0)`;
+  const label = hoverEl && hoverEl.closest('[data-cursor]')?.dataset.cursor;
+  ring.classList.toggle('is-label', !!label);
+  ring.classList.toggle('is-hover', !!hoverEl && !label);
+  if (label) ringTxt.textContent = label;
+}
+
+/* ============ magnetic buttons ============ */
+const mags = [...document.querySelectorAll('[data-magnetic]')].map(el => ({ el, x: 0, y: 0 }));
+function updateMagnets() {
+  if (!fine) return;
+  for (const m of mags) {
+    const r = m.el.getBoundingClientRect();
+    if (r.bottom < -100 || r.top > innerHeight + 100) continue;
+    const cx = r.left + r.width / 2 - m.x, cy = r.top + r.height / 2 - m.y;
+    const dx = P.x - cx, dy = P.y - cy, reach = Math.max(r.width, r.height) / 2 + 70;
+    const inside = Math.hypot(dx, dy) < reach;
+    const tx = inside ? dx * 0.32 : 0, ty = inside ? dy * 0.38 : 0;
+    m.x += (tx - m.x) * 0.18; m.y += (ty - m.y) * 0.18;
+    m.el.style.transform = `translate3d(${m.x.toFixed(2)}px,${m.y.toFixed(2)}px,0)`;
+  }
+}
+
+/* ============ tilt + spotlight cards ============ */
+document.querySelectorAll('.tilt, .chapter').forEach(el => {
+  el.addEventListener('pointermove', e => {
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--mx', `${px * 100}%`); el.style.setProperty('--my', `${py * 100}%`);
+    if (el.classList.contains('tilt') && fine) {
+      el.classList.add('is-tilting');
+      el.style.setProperty('--ry', `${(px - .5) * 10}deg`); el.style.setProperty('--rx', `${(.5 - py) * 10}deg`);
+    }
+  });
+  el.addEventListener('pointerleave', () => {
+    el.classList.remove('is-tilting');
+    el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg');
+  });
+});
+
+/* ============ chapters ============ */
+const chapters = [...document.querySelectorAll('.chapter')];
+chapters.forEach(c => {
+  const activate = () => chapters.forEach(o => o.classList.toggle('is-active', o === c));
+  c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') activate(); });
+  c.addEventListener('click', activate);
+});
+
+/* ============ hero word rotator ============ */
+const words = [...document.querySelectorAll('#rotator b')];
+let wi = 0;
+const rot = document.getElementById('rotator');
+const fitRot = () => { rot.style.width = words[wi].offsetWidth + 'px'; };
+document.fonts.ready.then(fitRot); addEventListener('resize', fitRot);
+setInterval(() => {
+  const cur = words[wi]; wi = (wi + 1) % words.length; const nxt = words[wi];
+  cur.classList.remove('is-on'); cur.classList.add('is-out');
+  nxt.classList.remove('is-out'); nxt.classList.add('is-on');
+  fitRot();
+  setTimeout(() => cur.classList.remove('is-out'), 50);
+  // reset the old word below without animation
+  setTimeout(() => { cur.style.transition = 'none'; cur.classList.remove('is-out'); cur.offsetWidth; cur.style.transition = ''; }, 820);
+}, 2200);
+
+/* ============ phones tilt ============ */
+const phones = document.getElementById('phones');
+const PT = { x: 0, y: 0 };
+function updatePhones() {
+  const nx = P.x / innerWidth - .5, ny = P.y / innerHeight - .5;
+  PT.x += (nx - PT.x) * 0.06; PT.y += (ny - PT.y) * 0.06;
+  if (!document.body.classList.contains('is-ready')) return;
+  phones.style.transform = `rotateY(${PT.x * 12}deg) rotateX(${-PT.y * 8 + 4}deg) translate3d(${PT.x * -20}px, ${scrollY * -0.08}px, 0)`;
+}
+
+/* ============ marquee ============ */
+const mq = document.getElementById('marquee'), mt = document.getElementById('mtrack');
+mt.innerHTML += mt.innerHTML + mt.innerHTML;
+let mx = 0, mSpeed = -70, mDir = -1, overMq = false;
+mq.addEventListener('pointerenter', () => overMq = true);
+mq.addEventListener('pointerleave', () => overMq = false);
+function updateMarquee(dt) {
+  if (overMq && Math.abs(P.vx) > 0.5) mDir = Math.sign(P.vx);
+  const target = mDir * 70 + (overMq ? P.vx * 14 : 0);
+  mSpeed += (target - mSpeed) * 0.08;
+  mx += mSpeed * dt;
+  const third = mt.scrollWidth / 3;
+  if (mx < -third) mx += third; if (mx > 0) mx -= third;
+  mt.style.transform = `translate3d(${mx}px,0,0)`;
+}
+
+/* ============ stats: count up + sheen ============ */
+const bigs = [...document.querySelectorAll('.stat .big')];
+const io = new IntersectionObserver(entries => {
+  for (const en of entries) {
+    if (!en.isIntersecting) continue;
+    io.unobserve(en.target);
+    if (en.target.classList.contains('big')) {
+      const el = en.target, to = +el.dataset.count, suf = el.dataset.suffix, t0 = performance.now();
+      (function step(now) {
+        const k = Math.min((now - t0) / 1800, 1), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = Math.round(to * e) + suf;
+        if (k < 1) requestAnimationFrame(step);
+      })(t0);
+    } else en.target.classList.add('is-in');
+  }
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+bigs.forEach(el => io.observe(el));
+function updateSheen() {
+  for (const b of bigs) {
+    const r = b.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) continue;
+    b.style.setProperty('--sx', `${((P.x - r.left) / r.width) * 100}%`);
+  }
+}
+
+/* ============ approach floating card ============ */
+const apFloat = document.getElementById('apFloat');
+const apT = apFloat.querySelector('b'), apD = apFloat.querySelector('span');
+const AF = { x: 0, y: 0 };
+let apOn = false;
+document.querySelectorAll('.ap-row').forEach(row => {
+  row.addEventListener('pointerenter', e => {
+    if (e.pointerType !== 'mouse') return;
+    apT.textContent = row.querySelector('h3').dataset.text; apD.textContent = row.dataset.desc;
+    apOn = true; apFloat.classList.add('is-on');
+  });
+  row.addEventListener('pointerleave', () => { apOn = false; apFloat.classList.remove('is-on'); });
+});
+function updateApFloat() {
+  const w = apFloat.offsetWidth, h = apFloat.offsetHeight;
+  let tx = P.x + 30, ty = P.y - h / 2;
+  if (tx + w > innerWidth - 16) tx = P.x - w - 30;
+  ty = Math.max(16, Math.min(innerHeight - h - 16, ty));
+  AF.x += (tx - AF.x) * 0.14; AF.y += (ty - AF.y) * 0.14;
+  apFloat.style.transform = `translate3d(${AF.x}px,${AF.y}px,0) scale(${apOn ? 1 : .9})`;
+}
+
+/* ============ testimonials drag ============ */
+const tView = document.getElementById('tView'), tTrack = document.getElementById('tTrack'), tBar = document.getElementById('tBar');
+let tx = 0, tv = 0, dragging = false, lastX = 0;
+const tMin = () => Math.min(0, tView.clientWidth - tTrack.scrollWidth - 40);
+tView.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; tv = 0; tView.setPointerCapture(e.pointerId); });
+tView.addEventListener('pointermove', e => { if (!dragging) return; const d = e.clientX - lastX; lastX = e.clientX; tx += d; tv = d; });
+const endDrag = () => { dragging = false; };
+tView.addEventListener('pointerup', endDrag); tView.addEventListener('pointercancel', endDrag);
+function updateTestimonials() {
+  if (!dragging) { tx += tv; tv *= 0.93; }
+  const min = tMin();
+  if (!dragging) { if (tx > 0) tx += (0 - tx) * 0.15; if (tx < min) tx += (min - tx) * 0.15; }
+  tTrack.style.transform = `translate3d(${tx}px,0,0)`;
+  const prog = min ? Math.min(Math.max(tx / min, 0), 1) : 0;
+  tBar.style.transform = `translateX(${prog * 233}%)`;
+}
+
+/* ============ FAQ ============ */
+document.querySelectorAll('.qa').forEach(qa => {
+  const b = qa.querySelector('button');
+  b.addEventListener('click', () => {
+    const open = !qa.classList.contains('is-open');
+    qa.classList.toggle('is-open', open);
+    b.dataset.cursor = open ? 'Close' : 'Open';
+    if (b.matches(':hover')) ringTxt.textContent = b.dataset.cursor;
+  });
+});
+
+/* ============ header / drawer ============ */
+const header = document.getElementById('header'), drawer = document.getElementById('drawer');
+addEventListener('scroll', () => header.classList.toggle('is-scrolled', scrollY > 40), { passive: true });
+document.getElementById('burger').addEventListener('click', () => drawer.classList.add('is-open'));
+document.getElementById('drawerClose').addEventListener('click', () => drawer.classList.remove('is-open'));
+drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => drawer.classList.remove('is-open')));
+
+/* ============ intro lens ============ */
+const intro = document.getElementById('intro'), glass = document.getElementById('glass');
+const G = { x: 50, y: 50 };
+let introOpen = true;
+function updateGlass() {
+  if (!introOpen) return;
+  const r = glass.getBoundingClientRect();
+  const dx = P.x - (r.left + r.width / 2), dy = P.y - (r.top + r.height / 2);
+  const d = Math.hypot(dx, dy) || 1, k = Math.min(d / 260, 1) * 26;
+  G.x += (50 + dx / d * k - G.x) * 0.12; G.y += (50 + dy / d * k - G.y) * 0.12;
+  glass.style.setProperty('--gx', `${G.x}%`); glass.style.setProperty('--gy', `${G.y}%`);
+}
+function openSite(instant) {
+  if (!introOpen) return;
+  introOpen = false;
+  document.body.classList.remove('is-locked');
+  const max = Math.hypot(innerWidth, innerHeight), t0 = performance.now(), dur = instant ? 0 : 1300;
+  setTimeout(() => document.body.classList.add('is-ready'), instant ? 0 : 350);
+  setTimeout(() => { phones.style.transition = 'opacity 1.4s'; }, instant ? 1600 : 2400);
+  (function grow(now) {
+    const k = dur ? Math.min((now - t0) / dur, 1) : 1, e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    intro.style.setProperty('--r', `${e * max}px`);
+    if (k < 1) requestAnimationFrame(grow); else intro.classList.add('is-gone');
+  })(t0);
+  try { sessionStorage.setItem('sm-intro', '1'); } catch (_) {}
+}
+document.getElementById('enter').addEventListener('click', () => { splashAt(P.x, P.y, 0.8); openSite(false); });
+document.getElementById('skip').addEventListener('click', () => openSite(true));
+let seen = false; try { seen = sessionStorage.getItem('sm-intro') === '1'; } catch (_) {}
+if (seen || reduce) openSite(true);
+
+/* ============ liquid background (WebGL ripple sim) ============ */
+const canvas = document.getElementById('liquid');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); }
+catch (_) { renderer = null; canvas.style.background = 'radial-gradient(60% 50% at 30% 70%, rgba(128,252,240,.25), transparent 70%), radial-gradient(50% 60% at 75% 35%, rgba(139,91,255,.35), transparent 70%), #04091E'; }
+
+let splashAt = () => {};
+const liquidTick = (() => {
+  if (!renderer) return () => {};
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setSize(innerWidth, innerHeight, false);
+
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const quad = new THREE.PlaneGeometry(2, 2);
+  const vert = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+  let SW = 0, SH = 0, rtA, rtB;
+  const opts = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
+  function makeTargets() {
+    const aspect = innerWidth / innerHeight;
+    SW = aspect >= 1 ? 320 : Math.round(320 * aspect);
+    SH = aspect >= 1 ? Math.round(320 / aspect) : 320;
+    rtA?.dispose(); rtB?.dispose();
+    rtA = new THREE.WebGLRenderTarget(SW, SH, opts); rtB = new THREE.WebGLRenderTarget(SW, SH, opts);
+  }
+  makeTargets();
+
+  const simMat = new THREE.ShaderMaterial({
+    uniforms: { prev: { value: null }, texel: { value: new THREE.Vector2() }, drop: { value: new THREE.Vector3(-9, -9, 0) }, radius: { value: .02 }, aspect: { value: 1 } },
+    vertexShader: vert,
+    fragmentShader: `
+      uniform sampler2D prev; uniform vec2 texel; uniform vec3 drop; uniform float radius; uniform float aspect; varying vec2 vUv;
+      void main(){
+        vec4 s = texture2D(prev, vUv);
+        float avg = ( texture2D(prev, vUv + vec2(texel.x,0.)).r + texture2D(prev, vUv - vec2(texel.x,0.)).r
+                    + texture2D(prev, vUv + vec2(0.,texel.y)).r + texture2D(prev, vUv - vec2(0.,texel.y)).r ) * .25;
+        float vel = (s.g + (avg - s.r) * 2.0) * 0.985;
+        float h = (s.r + vel) * 0.997;
+        vec2 d = vUv - drop.xy; d.x *= aspect;
+        float l = length(d);
+        if (l < radius) h += drop.z * (0.5 + 0.5 * cos(3.14159 * l / radius));
+        gl_FragColor = vec4(h, vel, 0., 1.);
+      }`
+  });
+  const simScene = new THREE.Scene(); simScene.add(new THREE.Mesh(quad, simMat));
+
+  const viewMat = new THREE.ShaderMaterial({
+    uniforms: { tRipple: { value: null }, texel: { value: new THREE.Vector2() }, time: { value: 0 }, aspect: { value: 1 }, scroll: { value: 0 }, glow: { value: 1 } },
+    vertexShader: vert,
+    fragmentShader: `
+      uniform sampler2D tRipple; uniform vec2 texel; uniform float time; uniform float aspect; uniform float scroll; uniform float glow; varying vec2 vUv;
+      float H(vec2 p){ return texture2D(tRipple, p).r; }
+      float blob(vec2 p, vec2 c, float s){ vec2 d = p - c; return exp(-dot(d,d) * s); }
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+      void main(){
+        vec2 e = texel * 1.5;
+        vec2 n = vec2(H(vUv - vec2(e.x,0.)) - H(vUv + vec2(e.x,0.)), H(vUv - vec2(0.,e.y)) - H(vUv + vec2(0.,e.y)));
+        vec2 uv = vUv + n * 0.35;
+        vec2 p = vec2(uv.x * aspect, uv.y);
+        float t = time * 0.08;
+        float sc = scroll * 0.9;
+        vec3 col = vec3(0.016, 0.035, 0.118);
+        col += vec3(0.50, 0.99, 0.94) * 0.30 * blob(p, vec2(aspect * (0.22 + 0.10 * sin(t * 1.3)), 0.22 + 0.08 * cos(t * 1.7) + sc), 3.2);
+        col += vec3(0.545, 0.357, 1.0) * 0.50 * blob(p, vec2(aspect * (0.74 + 0.08 * cos(t)), 0.62 + 0.10 * sin(t * 1.1) - sc * .6), 2.6);
+        col += vec3(0.675, 0.365, 0.98) * 0.28 * blob(p, vec2(aspect * (0.45 + 0.15 * sin(t * .7)), 0.95 + sc * .4), 4.0);
+        col += vec3(0.93, 0.80, 0.53) * 0.07 * blob(p, vec2(aspect * (0.9 + 0.05 * sin(t)), 0.08), 6.0);
+        col *= glow;
+        // ripple light: gold glints on one slope, shade on the other
+        float l = dot(n, normalize(vec2(-0.55, 0.85)));
+        col += vec3(0.93, 0.80, 0.53) * clamp(l * 9.0, 0.0, 0.45);
+        col -= vec3(0.03, 0.03, 0.06) * clamp(-l * 9.0, 0.0, 1.0);
+        col += (hash(vUv * 900.0 + time) - 0.5) * 0.025;
+        gl_FragColor = vec4(max(col, 0.0), 1.0);
+      }`
+  });
+  const viewScene = new THREE.Scene(); viewScene.add(new THREE.Mesh(quad, viewMat));
+
+  function step(u, v, s, r = 0.022) {
+    simMat.uniforms.prev.value = rtA.texture;
+    simMat.uniforms.texel.value.set(1 / SW, 1 / SH);
+    simMat.uniforms.aspect.value = innerWidth / innerHeight;
+    simMat.uniforms.drop.value.set(u, v, s);
+    simMat.uniforms.radius.value = r;
+    renderer.setRenderTarget(rtB); renderer.render(simScene, cam);
+    [rtA, rtB] = [rtB, rtA];
+  }
+  let splash = null;
+  splashAt = (x, y, s = .5) => { splash = { u: x / innerWidth, v: 1 - y / innerHeight, s }; };
+  addEventListener('pointerdown', e => {
+    if (e.target.closest('a, button, .t-viewport, .chapter, .svc, .pkg')) return;
+    splashAt(e.clientX, e.clientY, .35);
+  });
+  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); makeTargets(); });
+
+  let last = null, drip = 0;
+  return (dt, t) => {
+    if (splash) { step(splash.u, splash.v, splash.s, .05); splash = null; }
+    if (P.moved) {
+      const u = P.x / innerWidth, v = 1 - P.y / innerHeight;
+      const sp = Math.min(Math.hypot(P.vx, P.vy) / 40, 1);
+      if (last) step((u + last.u) / 2, (v + last.v) / 2, .015 + sp * .05);
+      step(u, v, .015 + sp * .05);
+      last = { u, v };
+    } else { step(-9, -9, 0); step(-9, -9, 0); last = null; }
+    drip -= dt;
+    if (drip < 0) { drip = 1.2 + Math.random() * 2; step(Math.random(), Math.random(), .04, .015); }
+    renderer.setRenderTarget(null);
+    viewMat.uniforms.tRipple.value = rtA.texture;
+    viewMat.uniforms.texel.value.set(1 / SW, 1 / SH);
+    viewMat.uniforms.time.value = t;
+    viewMat.uniforms.aspect.value = innerWidth / innerHeight;
+    const maxScroll = Math.max(document.documentElement.scrollHeight - innerHeight, 1);
+    viewMat.uniforms.scroll.value = scrollY / maxScroll;
+    renderer.render(viewScene, cam);
+  };
+})();
+
+/* ============ main loop ============ */
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min((now - lastT) / 1000, 0.05); lastT = now;
+  P.vx = P.x - P.px; P.vy = P.y - P.py; P.px = P.x; P.py = P.y;
+  updateCursor(); updateGlass(); updateMagnets(); updatePhones(); updateMarquee(dt);
+  updateSheen(); updateApFloat(); updateTestimonials();
+  liquidTick(dt, now / 1000);
+  P.moved = false;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
