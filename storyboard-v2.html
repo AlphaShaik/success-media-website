@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Success Media Storyboard v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy:#04091E; --navy2:#0a1230; --gold:#EDCB88; --grey:#DADADA; --cyan:#80FCF0; --violet:#8B5BFF; --purple:#AC5DFA;
+    --muted:rgba(218,218,218,.66); --line:rgba(218,218,218,.14);
+    --grad:linear-gradient(95deg,var(--cyan),var(--violet) 55%,var(--purple));
+    /* light-section tokens (all checked for contrast on white) */
+    --l-bg:#FFFFFF; --l-card:#F5F6FA; --l-text:#04091E; --l-muted:#5B6178; --l-gold:#8A6420; --l-line:rgba(4,9,30,.12);
+    --l-grad:linear-gradient(95deg,#0B7F77,#6A3DF0 55%,#8A3FE0);
+    --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--navy); }
+  body { font-family:Sora,system-ui,sans-serif; color:var(--grey); font-size:14px; line-height:1.55; overflow-x:hidden; }
+  @media (pointer:fine){ body, button { cursor:none; } }
+  button { font:inherit; color:inherit; background:none; border:0; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 16px; }
+
+  /* ---------- themes ---------- */
+  .band { position:relative; padding:64px 0; }
+  .dark { background:
+      radial-gradient(55% 60% at 18% 80%, rgba(128,252,240,.20), transparent 70%),
+      radial-gradient(50% 65% at 82% 25%, rgba(139,91,255,.34), transparent 70%),
+      radial-gradient(40% 50% at 50% 110%, rgba(172,93,250,.22), transparent 70%), var(--navy); }
+  .light { background:var(--l-bg); color:var(--l-text); }
+  .light .muted, .light dd { color:var(--l-muted); }
+  .muted { color:var(--muted); }
+
+  .eyebrow { display:inline-flex; align-items:center; gap:10px; font-size:11px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); }
+  .eyebrow::before { content:""; width:22px; height:1px; background:currentColor; }
+  .light .eyebrow { color:var(--l-gold); }
+  .grad-text { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .light .grad-text { background:var(--l-grad); -webkit-background-clip:text; background-clip:text; }
+  h1 { font-size:clamp(30px,4.4vw,50px); color:#fff; letter-spacing:-.03em; line-height:1.08; margin:10px 0 14px; }
+  .lede { max-width:760px; color:var(--muted); font-size:15px; }
+
+  /* ---------- frame header ---------- */
+  .fh { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 16px; margin-bottom:22px; }
+  .fh .num { font-size:12px; font-weight:700; letter-spacing:.12em; color:var(--gold); }
+  .light .fh .num { color:var(--l-gold); }
+  .fh h2 { font-size:26px; letter-spacing:-.02em; color:#fff; }
+  .light .fh h2 { color:var(--l-text); }
+  .tag { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; padding:4px 11px; border-radius:999px; border:1px solid var(--line); }
+  .tag.t-dark { background:rgba(139,91,255,.22); color:#fff; border-color:rgba(139,91,255,.5); }
+  .tag.t-light { background:#fff; color:var(--navy); border-color:var(--l-line); }
+  .dark .tag.t-light { border-color:transparent; }
+
+  .grid2 { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:28px; align-items:start; }
+  @media (max-width:860px){ .grid2 { grid-template-columns:1fr; } }
+
+  dl { display:grid; gap:12px; }
+  dt { font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:var(--gold); font-weight:600; }
+  .light dt { color:var(--l-gold); }
+  dd { color:var(--muted); }
+  dd b { color:#fff; font-weight:600; }
+  .light dd b { color:var(--l-text); }
+
+  /* ---------- mock section ---------- */
+  .mock { border-radius:18px; border:1px solid var(--line); padding:26px; position:relative; overflow:hidden; min-height:220px; }
+  .dark .mock { background:rgba(4,9,30,.35); }
+  .light .mock { border-color:var(--l-line); background:#fff; box-shadow:0 20px 50px -30px rgba(4,9,30,.35); }
+  .mock h3 { font-size:clamp(22px,2.6vw,30px); line-height:1.1; letter-spacing:-.03em; color:#fff; margin:10px 0 12px; }
+  .light .mock h3 { color:var(--l-text); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .btnm { display:inline-flex; padding:10px 18px; border-radius:999px; font-weight:600; font-size:13px; }
+  .btn-gold { background:var(--gold); color:var(--navy); }
+  .btn-navy { background:var(--navy); color:var(--gold); }
+  .btn-ghost-l { border:1px solid rgba(4,9,30,.3); color:var(--navy); }
+  .card-l { background:var(--l-card); border:1px solid var(--l-line); border-radius:14px; padding:16px; color:var(--l-text); }
+  .card-d { background:var(--navy2); border:1px solid var(--line); border-radius:14px; padding:16px; color:#fff; }
+
+  /* ---------- options ---------- */
+  .opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:26px; }
+  .opt { border-radius:16px; border:1px solid var(--line); overflow:hidden; display:flex; flex-direction:column; }
+  .dark .opt { background:rgba(10,18,48,.6); }
+  .light .opt { border-color:var(--l-line); background:#fff; }
+  .opt.rec { border-color:rgba(237,203,136,.6); }
+  .light .opt.rec { border-color:var(--l-gold); }
+  .stage { position:relative; height:190px; display:grid; place-items:center; overflow:hidden; padding:16px; text-align:center; }
+  .dark .stage { background:rgba(4,9,30,.55); }
+  .light .stage { background:var(--l-card); }
+  .opt-b { padding:14px 16px 16px; display:grid; gap:6px; }
+  .opt-h { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+  .opt-h .rec-pill { margin-left:auto; }
+  .code { font-weight:800; font-size:13px; letter-spacing:.04em; color:var(--gold); }
+  .light .code { color:var(--l-gold); }
+  .opt-h b { color:#fff; font-size:15px; }
+  .light .opt-h b { color:var(--l-text); }
+  .rec-pill { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; background:var(--gold); color:var(--navy); padding:3px 8px; border-radius:999px; white-space:nowrap; }
+  .light .rec-pill { background:var(--navy); color:var(--gold); }
+  .from { font-size:11px; color:var(--cyan); }
+  .light .from { color:#0B7F77; }
+  .replay { justify-self:start; margin-top:4px; font-size:12px; font-weight:600; padding:6px 12px; border-radius:999px; border:1px solid var(--line); }
+  .light .replay { border-color:var(--l-line); }
+  .replay:hover { border-color:var(--gold); }
+
+  /* demo pieces */
+  .d-title { font-size:28px; font-weight:800; letter-spacing:-.03em; color:#fff; line-height:1.05; }
+  .light .d-title { color:var(--l-text); }
+  .d-title .ch { display:inline-block; white-space:pre; }
+  .slam { font-family:Anton,Impact,sans-serif; font-size:64px; line-height:1; letter-spacing:.01em; color:var(--gold); text-transform:uppercase; }
+  .slam.sora { font-family:Sora; font-weight:800; letter-spacing:-.05em; }
+  .flash { position:absolute; inset:0; background:radial-gradient(circle at 50% 50%, rgba(237,203,136,.5), transparent 60%); opacity:0; pointer-events:none; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; font-weight:700; font-size:13px; }
+  .pill.g { background:var(--gold); color:var(--navy); }
+  .pill.v { background:var(--violet); color:#fff; }
+  .pill.c { background:var(--cyan); color:var(--navy); }
+  .pill.n { background:var(--navy); color:#fff; }
+  .mark { background:linear-gradient(transparent 58%, rgba(237,203,136,.75) 58%) no-repeat 0 0 / 0% 100%; padding:0 2px; }
+  .light .mark { background-image:linear-gradient(transparent 55%, #EDCB88 55%); }
+  .check { list-style:none; display:grid; gap:9px; text-align:left; font-size:14px; }
+  .check li { display:flex; gap:10px; align-items:center; }
+  .check i { width:20px; height:20px; border-radius:50%; display:grid; place-items:center; background:var(--gold); color:var(--navy); font-style:normal; font-size:11px; font-weight:800; flex:none; }
+  .icons { display:grid; grid-template-columns:repeat(3,52px); gap:12px; }
+  .ico { width:52px; height:52px; border-radius:14px; display:grid; place-items:center; background:rgba(106,61,240,.1); border:1px solid rgba(106,61,240,.3); }
+  .ico svg { width:24px; height:24px; stroke:#6A3DF0; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .deal { display:flex; gap:10px; }
+  .deal .card-l { width:92px; height:118px; display:flex; flex-direction:column; justify-content:flex-end; font-size:11px; font-weight:700; text-align:left; }
+  .deal .card-l span { width:26px; height:26px; border-radius:8px; background:rgba(106,61,240,.14); margin-bottom:auto; }
+  .split { position:absolute; inset:0; display:grid; grid-template-columns:1fr 1.3fr; }
+  .split > div { display:grid; place-items:center; padding:14px; }
+  .split .l { background:var(--navy); }
+  .split .l img { width:70px; border-radius:50%; }
+  .split .r { background:#fff; color:var(--l-text); text-align:left; font-size:13px; }
+  .split .r .ticks { list-style:none; display:grid; gap:6px; margin-top:8px; font-weight:600; font-size:12px; }
+  .split .r .ticks li::before { content:"✓ "; color:var(--l-gold); }
+  .quote { font-size:15px; line-height:1.5; max-width:290px; color:var(--l-text); }
+  .quote .w { display:inline-block; }
+  .num-row { display:flex; gap:22px; align-items:flex-end; }
+  .num-row .n { font-size:46px; font-weight:800; letter-spacing:-.05em; color:var(--gold); line-height:1; }
+  .num-row small { display:block; font-size:10px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; margin-top:4px; }
+  .ink { position:absolute; inset:0; background:#fff; color:var(--navy); display:grid; place-items:center; font-weight:800; font-size:22px; letter-spacing:-.02em; clip-path:circle(0% at 30% 60%); }
+  .wave { position:absolute; inset:0; }
+  .endcard { display:grid; place-items:center; gap:10px; }
+  .endcard img { width:120px; }
+  .shimmer { position:absolute; inset:0; background:linear-gradient(105deg, transparent 35%, rgba(237,203,136,.55) 50%, transparent 65%); transform:translateX(-120%); pointer-events:none; }
+
+  /* ---------- overview ---------- */
+  .rhythm { display:grid; gap:6px; margin-top:26px; max-width:560px; }
+  .rhythm a { display:flex; justify-content:space-between; align-items:center; padding:10px 16px; border-radius:10px; font-weight:600; font-size:13px; text-decoration:none; }
+  .rhythm .rd { background:linear-gradient(95deg, rgba(128,252,240,.25), rgba(139,91,255,.45), rgba(172,93,250,.35)); color:#fff; }
+  .rhythm .rl { background:#fff; color:var(--navy); }
+  .rhythm .rn { background:var(--navy2); color:var(--muted); border:1px solid var(--line); }
+  .rhythm small { font-weight:500; opacity:.75; }
+  .swatches { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  .sw { display:flex; align-items:center; gap:10px; background:#fff; color:var(--navy); border-radius:12px; padding:8px 12px 8px 8px; font-size:12px; border:1px solid var(--l-line); }
+  .sw i { width:26px; height:26px; border-radius:8px; display:block; border:1px solid var(--l-line); }
+  .sw b { display:block; font-size:12px; }
+  .box { border:1px solid var(--line); border-radius:16px; padding:22px; background:rgba(10,18,48,.55); }
+  .box h3 { color:#fff; font-size:17px; margin-bottom:10px; }
+  .box ul { margin-left:18px; display:grid; gap:6px; color:var(--muted); }
+  .box ul b { color:#fff; }
+  .approve { background:var(--gold); color:var(--navy); border-radius:16px; padding:20px 22px; margin-top:22px; }
+  .approve b { font-weight:800; }
+  .approve code { background:rgba(4,9,30,.1); padding:2px 6px; border-radius:6px; font-size:13px; }
+
+  /* sound toggle */
+  .sound { position:fixed; right:16px; bottom:16px; z-index:50; background:var(--navy); color:#fff; border:1px solid rgba(237,203,136,.5); border-radius:999px; padding:10px 16px; font-weight:600; font-size:12px; box-shadow:0 10px 30px -10px rgba(0,0,0,.5); }
+  .sound.on { background:var(--gold); color:var(--navy); }
+
+  /* cursor (shows the light-section rule live) */
+  .c-dot, .c-ring { position:fixed; left:0; top:0; z-index:100; pointer-events:none; border-radius:50%; transform:translate3d(-100px,-100px,0); transition:background .25s, border-color .25s; }
+  .c-dot { width:6px; height:6px; margin:-3px 0 0 -3px; background:var(--gold); }
+  .c-ring { width:38px; height:38px; margin:-19px 0 0 -19px; border:1.5px solid rgba(237,203,136,.8); }
+  .on-light .c-dot { background:var(--navy); }
+  .on-light .c-ring { border-color:rgba(4,9,30,.75); }
+  @media (pointer:coarse){ .c-dot, .c-ring { display:none; } }
+
+  footer.end { padding:50px 0 90px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="c-dot"></div><div class="c-ring"></div>
+<button class="sound" id="sound">Sound effects: off</button>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="band dark">
+  <div class="wrap">
+    <div class="eyebrow">Success Media · Home page · Storyboard v2</div>
+    <h1>Alternating sections: <span class="grad-text">aurora</span> / <span style="background:#fff;color:var(--navy);padding:0 10px;border-radius:8px">white</span></h1>
+    <p class="lede">The page starts on the purple-and-blue aurora as it does now, then alternates <b style="color:#fff">aurora → white → aurora → white</b> all the way down. The dark sections let the reactive liquid background show through. The white sections are calm "reading" spaces with their own darker, readable versions of the brand colours. Scroll this page: it alternates the same way, and the cursor changes colour on the white bands just as it will on the site.</p>
+
+    <div class="grid2" style="margin-top:30px">
+      <div>
+        <div class="eyebrow">The rhythm</div>
+        <div class="rhythm">
+          <a class="rd" href="#f1">01 Hero <small>aurora</small></a>
+          <a class="rn" href="#f1">Platform marquee <small>dark strip, the seam</small></a>
+          <a class="rl" href="#f2">02 What we do <small>white</small></a>
+          <a class="rd" href="#f3">03 Stats <small>aurora</small></a>
+          <a class="rl" href="#f4">04 Services <small>white</small></a>
+          <a class="rd" href="#f5">05 Our approach <small>aurora</small></a>
+          <a class="rl" href="#f6">06 Testimonials <small>white</small></a>
+          <a class="rd" href="#f7">07 Packages <small>aurora</small></a>
+          <a class="rl" href="#f8">08 FAQ <small>white</small></a>
+          <a class="rd" href="#f9">09 Call to action <small>aurora</small></a>
+          <a class="rn" href="#f9">Footer <small>navy</small></a>
+        </div>
+      </div>
+      <div class="box">
+        <h3>How everything stays visible on white</h3>
+        <ul>
+          <li><b>Headings</b> become navy #04091E, and <b>body text</b> slate #5B6178 (6.1:1 contrast).</li>
+          <li><b>The gold eyebrows</b> (pale gold is almost invisible on white, at 1.6:1) become <b>deep gold #8A6420</b> (5.4:1).</li>
+          <li><b>The gradient words</b> switch from cyan→purple (cyan is invisible on white) to <b>teal #0B7F77 → violet #6A3DF0 → purple #8A3FE0</b>. All three are above 4.8:1.</li>
+          <li><b>Gold buttons</b> become <b>navy buttons with gold text</b>; outline buttons get a navy outline.</li>
+          <li><b>Cards</b> become soft grey #F5F6FA with a hairline border, and the cursor spotlight on them turns violet instead of gold.</li>
+          <li><b>The cursor</b> turns navy over white sections and gold over the aurora. Try it on this page.</li>
+          <li><b>Dark sections</b> drop from 90% to about 55% navy so the aurora shows through, which makes the contrast between bands stronger.</li>
+        </ul>
+        <div class="swatches">
+          <span class="sw"><i style="background:#04091E"></i><span><b>Navy text</b>19.8:1</span></span>
+          <span class="sw"><i style="background:#5B6178"></i><span><b>Slate body</b>6.1:1</span></span>
+          <span class="sw"><i style="background:#8A6420"></i><span><b>Deep gold</b>5.4:1</span></span>
+          <span class="sw"><i style="background:linear-gradient(95deg,#0B7F77,#6A3DF0,#8A3FE0)"></i><span><b>Light gradient</b>4.9:1+</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="box" style="margin-top:22px">
+      <h3>Where the animation options come from</h3>
+      <p class="muted">The motion vocabulary comes from the installed <b style="color:#fff">sitdown-talking-head</b> video skill. It's built on the GSAP animation engine, which HyperFrames uses, and the same engine runs these demos. Its moves are a <b style="color:#fff">letter-assemble title</b>, an <b style="color:#fff">Anton headline slam</b>, <b style="color:#fff">pill pops</b>, a <b style="color:#fff">keyword highlight</b>, a <b style="color:#fff">checklist blur-through</b>, an <b style="color:#fff">icon grid</b>, a <b style="color:#fff">split screen with ticks</b> and a <b style="color:#fff">logo end card</b>. They also come with its <b style="color:#fff">sound-effect style</b> (whoosh, pop, boom, chime). Sound is optional and off by default; use the button at the bottom right to hear it in the demos. Each demo plays when you scroll to it; press <b style="color:#fff">Replay</b> to watch it again.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRANSITIONS ============ -->
+<section class="band dark" id="ft" style="padding-top:0">
+  <div class="wrap">
+    <div class="fh"><span class="num">T</span><h2>How one band turns into the next</h2><span class="tag t-dark">applies to every seam</span></div>
+    <div class="opts">
+      <div class="opt">
+        <div class="stage" style="background:linear-gradient(180deg, rgba(4,9,30,.6) 50%, #fff 50%)"></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">T1</span><b>Straight cut</b></div><p class="muted">A clean horizontal edge. It's the simplest option and keeps the focus on the content.</p></div>
+      </div>
+      <div class="opt rec" data-demo="ink">
+        <div class="stage" data-cursorfollow><div class="ink">White band arrives</div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">T2</span><b>Ink reveal from the cursor</b><span class="rec-pill">Recommended</span></div><p class="muted">As a white section scrolls in, it spreads out as a circle <b style="color:#fff">from wherever the cursor is</b>, like ink dropped into the liquid. It's reactive, ties into the water theme, and only happens once per section.</p><span class="from">Built on: card wipe · whoosh SFX</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt" data-demo="wave">
+        <div class="stage" data-wave><svg class="wave" viewBox="0 0 400 190" preserveAspectRatio="none"><path id="wavePath" fill="#fff" d="M0,110 Q200,110 400,110 L400,190 L0,190 Z"/></svg></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">T3</span><b>Liquid edge that bends to the cursor</b></div><p class="muted">The edge between bands is a soft curve that <b style="color:#fff">bulges toward the cursor</b> and wobbles back when you move away. Move your cursor over the box above.</p><span class="from">Built on: the liquid-background idea</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 01 HERO ============ -->
+<section class="band dark" id="f1">
+  <div class="wrap">
+    <div class="fh"><span class="num">01</span><h2>Hero</h2><span class="tag t-dark">aurora (as now)</span></div>
+    <div class="grid2">
+      <div class="mock">
+        <h3 style="text-align:center">We know what<br>works on <span class="grad-text">TikTok</span></h3>
+        <p class="muted" style="text-align:center;font-size:13px">Content Creation Opens Doors To New Possibilities…</p>
+        <div class="chips" style="justify-content:center"><span class="btnm btn-gold">Our Services ↗</span><span class="btnm" style="border:1px solid var(--line);color:#fff">Contact Us</span></div>
+      </div>
+      <dl><dt>Colour</dt><dd><b>No change.</b> This is the purple and blue the page opens on.</dd><dt>Choose an entrance for the headline</dt><dd>It plays once, after the lens intro opens.</dd></dl>
+    </div>
+    <div class="opts">
+      <div class="opt rec" data-demo="assemble">
+        <div class="stage"><div class="d-title" data-split>We know what works</div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">1A</span><b>Letter-assemble headline</b><span class="rec-pill">Recommended</span></div><p class="muted">Letters fly in from scattered positions and snap into the headline, then the platform word starts rotating.</p><span class="from">From the skill: {T:} letter-assemble title · whoosh</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt" data-demo="pills">
+        <div class="stage"><div class="chips" style="justify-content:center;max-width:280px"><span class="pill c">TikTok</span><span class="pill v">Instagram</span><span class="pill g">YouTube</span><span class="pill v">Facebook</span><span class="pill c">LinkedIn</span></div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">1B</span><b>Platform pills pop around the phones</b></div><p class="muted">The five platforms pop in as coloured pills that float around the phone mockup and drift away from the cursor.</p><span class="from">From the skill: [n:] pill pops · pop SFX</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt">
+        <div class="stage"><div class="d-title">Keep as is</div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">1C</span><b>Keep the current rise-in</b></div><p class="muted">The headline lines slide up as they do today.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 WHAT WE DO (WHITE) ============ -->
+<section class="band light" id="f2">
+  <div class="wrap">
+    <div class="fh"><span class="num">02</span><h2>What we do</h2><span class="tag t-light">white</span></div>
+    <div class="grid2">
+      <div class="mock">
+        <div class="eyebrow">What we do</div>
+        <h3>Content that gets<br><span class="grad-text">people talking.</span></h3>
+        <div style="display:flex;gap:8px;margin-top:14px;height:110px">
+          <div class="card-d" style="flex:3"><b style="font-size:13px">01 · Craft engaging content</b><p style="font-size:11px;color:var(--muted);margin-top:6px">Need standout content for your brand?…</p></div>
+          <div class="card-l" style="flex:.6;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600;font-size:12px">Get people talking</div>
+          <div class="card-l" style="flex:.6;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600;font-size:12px">Ideal customer</div>
+        </div>
+        <div class="chips"><span class="btnm btn-navy">Get Started ↗</span></div>
+      </div>
+      <dl>
+        <dt>Colour</dt><dd>A <b>white</b> background. The closed panels are soft grey with navy text; <b>the open panel turns navy</b>, a dark card on white, so it stands out strongly. The Get Started button becomes navy with gold text.</dd>
+        <dt>Cursor</dt><dd>It turns <b>navy</b> here and the "View" label fills navy.</dd>
+      </dl>
+    </div>
+    <div class="opts">
+      <div class="opt rec" data-demo="mark">
+        <div class="stage"><div class="d-title">Content that gets <span class="mark">people talking.</span></div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">2A</span><b>Highlighter sweep on the key phrase</b><span class="rec-pill">Recommended</span></div><p class="muted">A gold marker stroke sweeps behind "people talking." as the title scrolls in. It works especially well on white.</p><span class="from">From the skill: *keyword* highlight · soft pop</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt" data-demo="assemble">
+        <div class="stage"><div class="d-title" data-split>Content that gets people talking.</div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">2B</span><b>Letter-assemble title</b></div><p class="muted">The same move as 1A, but in navy on white. Choose either 1A or 2B so it isn't repeated too often.</p><span class="from">From the skill: {T:} letter-assemble</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt" data-demo="pills">
+        <div class="stage"><div class="chips" style="justify-content:center"><span class="pill n">Engagement</span><span class="pill n">Following</span><span class="pill g">Sales</span></div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">2C</span><b>Outcome pills pop</b></div><p class="muted">When a panel opens, the "Engagement · Following · Sales" ticks pop in one after another as pills.</p><span class="from">From the skill: [w:] pills</span><button class="replay">↻ Replay</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 STATS ============ -->
+<section class="band dark" id="f3">
+  <div class="wrap">
+    <div class="fh"><span class="num">03</span><h2>Stats</h2><span class="tag t-dark">aurora</span></div>
+    <div class="grid2">
+      <div class="mock">
+        <div class="eyebrow">The results speak</div>
+        <h3>Our clients describe us as simply <span class="grad-text">“Amazing”.</span></h3>
+        <div class="num-row"><div><div class="n">5M</div><small>Organic views</small></div><div><div class="n">100%</div><small>Sales increase</small></div><div><div class="n">100%</div><small>Satisfaction</small></div></div>
+      </div>
+      <dl><dt>Colour</dt><dd><b>Aurora.</b> The navy overlay is lighter, so the cursor ripples are clearly visible behind the gold numbers.</dd><dt>Choose how the numbers land</dt><dd>This is the biggest "impact" moment on the page.</dd></dl>
+    </div>
+    <div class="opts">
+      <div class="opt rec" data-demo="slam">
+        <div class="stage"><div class="flash"></div><div class="slam">5M</div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">3A</span><b>Headline slam</b><span class="rec-pill">Recommended</span></div><p class="muted">Each number slams down from large to normal size with a gold flash and a small shake, one after another. It's loud and confident.</p><span class="from">From the skill: {H:} Anton headline slam · boom SFX</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt" data-demo="slam2">
+        <div class="stage"><div class="flash"></div><div class="slam sora">100%</div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">3B</span><b>Slam in the brand font</b></div><p class="muted">The same slam in Sora (your current font) instead of Anton, so the typeface stays consistent.</p><span class="from">From the skill: {H:} slam, brand font</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt" data-demo="count">
+        <div class="stage"><div class="num-row"><div><div class="n" data-to="5" data-suf="M">0M</div></div><div><div class="n" data-to="100" data-suf="%">0%</div></div></div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">3C</span><b>Keep the count-up + cursor shine</b></div><p class="muted">The numbers roll up as they do now, and a shine follows the cursor across them.</p><button class="replay">↻ Replay</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 SERVICES (WHITE) ============ -->
+<section class="band light" id="f4">
+  <div class="wrap">
+    <div class="fh"><span class="num">04</span><h2>Services</h2><span class="tag t-light">white</span></div>
+    <div class="grid2">
+      <div class="mock">
+        <div class="eyebrow">Services</div>
+        <h3>This is what we're <span class="grad-text">good at…</span></h3>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <div class="card-l"><b style="font-size:12px">Content Creation</b></div><div class="card-l"><b style="font-size:12px">Influencer Marketing</b></div><div class="card-l"><b style="font-size:12px">Social Media</b></div>
+        </div>
+      </div>
+      <dl><dt>Colour</dt><dd><b>White</b>, with soft grey cards. The icons switch from cyan to <b>violet</b>; on hover each card tilts and catches a <b>violet spotlight</b> and border glow. The arrow button fills navy on hover.</dd></dl>
+    </div>
+    <div class="opts">
+      <div class="opt rec" data-demo="icons">
+        <div class="stage"><div class="icons">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></div>
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M17 4l1 2 2 .3-1.5 1.4.4 2.1L17 8.8 15.1 9.8l.4-2.1L14 6.3l2-.3z"/></svg></div>
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></div>
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="4"/><path d="M4 8h3l2-3h6l2 3h3v11H4z"/></svg></div>
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg></div>
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></div>
+        </div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">4A</span><b>Icon grid pop</b><span class="rec-pill">Recommended</span></div><p class="muted">The six service icons pop in from the centre outward with a little spin, then the cards fill in around them.</p><span class="from">From the skill: icon-grid card · pop SFX</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt" data-demo="deal">
+        <div class="stage"><div class="deal"><div class="card-l"><span></span>Content</div><div class="card-l"><span></span>Influencer</div><div class="card-l"><span></span>Social</div></div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">4B</span><b>Cards dealt like a hand</b></div><p class="muted">The cards fly up from below, slightly rotated and fanned out, then settle into the grid.</p><span class="from">From the skill: card stagger · whoosh</span><button class="replay">↻ Replay</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 APPROACH ============ -->
+<section class="band dark" id="f5">
+  <div class="wrap">
+    <div class="fh"><span class="num">05</span><h2>Our approach</h2><span class="tag t-dark">aurora</span></div>
+    <div class="grid2">
+      <div class="mock">
+        <div class="eyebrow">Our approach</div>
+        <h3 style="font-size:34px;color:transparent;-webkit-text-stroke:1px rgba(218,218,218,.5)">Inspired Insights</h3>
+        <h3 style="font-size:34px" class="grad-text">Ingenious Ideas</h3>
+        <h3 style="font-size:34px;color:transparent;-webkit-text-stroke:1px rgba(218,218,218,.5)">Intelligent Measurement</h3>
+      </div>
+      <dl><dt>Colour</dt><dd><b>Aurora.</b> The outlined words fill with the cyan→purple gradient on hover, which shows up well against the aurora.</dd></dl>
+    </div>
+    <div class="opts">
+      <div class="opt rec" data-demo="assemble">
+        <div class="stage"><div class="d-title" data-split style="font-size:30px">Ingenious Ideas</div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">5A</span><b>Each word assembles as it scrolls in</b><span class="rec-pill">Recommended</span></div><p class="muted">Each of the three big words assembles letter by letter as it reaches the middle of the screen. The hover fill and the floating description card stay.</p><span class="from">From the skill: {T:} letter-assemble</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt" data-demo="split">
+        <div class="stage" style="padding:0"><div class="split"><div class="l"><b style="font-family:Anton;font-size:34px;color:var(--gold)">01</b></div><div class="r"><div><b>Inspired Insights</b><ul class="ticks"><li>Data analysis</li><li>Research</li><li>Clear strategy</li></ul></div></div></div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">5B</span><b>Split-screen step cards</b></div><p class="muted">Each step opens as a split card: the big number on navy on one side, white with ticks sliding in on the other.</p><span class="from">From the skill: split screen + feature ticks</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt">
+        <div class="stage"><div class="d-title" style="font-size:22px">Keep outline → fill on hover</div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">5C</span><b>Keep as is</b></div><p class="muted">The current hover effect, with no entrance animation.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 TESTIMONIALS (WHITE) ============ -->
+<section class="band light" id="f6">
+  <div class="wrap">
+    <div class="fh"><span class="num">06</span><h2>Testimonials</h2><span class="tag t-light">white</span></div>
+    <div class="grid2">
+      <div class="mock">
+        <div class="eyebrow">Meet our happy clients</div>
+        <h3>Simply <span class="grad-text">amazing.</span></h3>
+        <div class="card-l" style="max-width:340px"><b style="font-size:34px;color:var(--l-gold);line-height:.6;display:block">“</b><p style="font-size:13px">They are so creative! They turned our brand into something visually stunning…</p><p style="font-size:11px;color:var(--l-gold);margin-top:8px;font-weight:700;letter-spacing:.08em">BAKARI MENSWEAR</p></div>
+      </div>
+      <dl><dt>Colour</dt><dd><b>White</b>, with soft grey quote cards and navy quote text. Quote marks and client names are deep gold. The drag progress bar is navy.</dd><dt>Cursor</dt><dd>A navy "Drag" label over the carousel.</dd></dl>
+    </div>
+    <div class="opts">
+      <div class="opt rec" data-demo="words">
+        <div class="stage"><p class="quote" data-words>“They turned our brand into something visually stunning and crazy engaging.”</p></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">6A</span><b>Quote blurs into focus word by word</b><span class="rec-pill">Recommended</span></div><p class="muted">Each quote comes into focus word by word, like captions on a reel, the first time a card is dragged into view.</p><span class="from">From the skill: word-timed captions · blur-through</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt" data-demo="split">
+        <div class="stage" style="padding:0"><div class="split"><div class="l"><img src="assets/Bakarilogo.jpeg.jpg" alt="Bakari MensWear logo" /></div><div class="r"><div><b>Bakari MensWear</b><ul class="ticks"><li>Visually stunning</li><li>Crazy engaging</li><li>Audience loves it</li></ul></div></div></div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">6B</span><b>Client split card</b></div><p class="muted">The client logo slides in on navy, and the quote's key points tick in on white.</p><span class="from">From the skill: split screen with logo + ticks</span><button class="replay">↻ Replay</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 PACKAGES ============ -->
+<section class="band dark" id="f7">
+  <div class="wrap">
+    <div class="fh"><span class="num">07</span><h2>Packages</h2><span class="tag t-dark">aurora</span></div>
+    <div class="grid2">
+      <div class="mock">
+        <div class="eyebrow">Custom monthly pricing</div>
+        <h3>Packages that <span class="grad-text">grow with you.</span></h3>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px">
+          <div class="card-d"><b>Starter Spark</b><div style="font-size:17px;font-weight:800;white-space:nowrap">R6 250</div></div>
+          <div class="card-d" style="border-color:rgba(237,203,136,.5)"><b>Growth Guru</b><div style="font-size:17px;font-weight:800;color:var(--gold);white-space:nowrap">R12 000</div></div>
+          <div class="card-d"><b>Elite Expressions</b><div style="font-size:17px;font-weight:800;white-space:nowrap">R30 000</div></div>
+        </div>
+      </div>
+      <dl><dt>Colour</dt><dd><b>Aurora.</b> The pricing cards stay dark and glassy and Growth Guru stays gold, so the prices stand out against the colour behind.</dd></dl>
+    </div>
+    <div class="opts">
+      <div class="opt rec" data-demo="check">
+        <div class="stage"><ul class="check"><li><i>✓</i>4 Short-Form Videos</li><li><i>✓</i>4 Static Posts</li><li><i>✓</i>Strategic Content Calendar</li><li><i>✓</i>Performance Reporting</li></ul></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">7A</span><b>Checklist blur-through</b><span class="rec-pill">Recommended</span></div><p class="muted">Each package's features come into focus one by one, each with a tick pop, so it reads like a list being checked off.</p><span class="from">From the skill: checklist blur-through · pop SFX</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt" data-demo="slam3">
+        <div class="stage"><div class="flash"></div><div class="slam sora" style="font-size:48px;white-space:nowrap">R12 000</div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">7B</span><b>Price slam on Growth Guru</b></div><p class="muted">Only the featured price slams in with a gold flash, which draws the eye to the most popular package.</p><span class="from">From the skill: {H:} slam · boom</span><button class="replay">↻ Replay</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 FAQ (WHITE) ============ -->
+<section class="band light" id="f8">
+  <div class="wrap">
+    <div class="fh"><span class="num">08</span><h2>FAQ</h2><span class="tag t-light">white</span></div>
+    <div class="grid2">
+      <div class="mock">
+        <div class="eyebrow">FAQ</div>
+        <h3>Any questions?<br><span class="grad-text">We have answers!</span></h3>
+        <div style="border-top:1px solid var(--l-line);padding:12px 0;display:flex;justify-content:space-between;font-weight:600;font-size:13px">How can your video creation services benefit my business? <span style="color:var(--l-gold)">+</span></div>
+        <div style="border-top:1px solid var(--l-line);padding:12px 0;display:flex;justify-content:space-between;font-weight:600;font-size:13px">Can your content help my business gain visibility? <span style="color:var(--l-gold)">+</span></div>
+      </div>
+      <dl><dt>Colour</dt><dd><b>White</b>, with navy questions, slate answers, deep-gold +/× icons and navy dividers at 12%.</dd></dl>
+    </div>
+    <div class="opts">
+      <div class="opt rec" data-demo="mark">
+        <div class="stage"><div class="d-title" style="font-size:24px">Any questions? <span class="mark">We have answers!</span></div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">8A</span><b>Highlighter on the title</b><span class="rec-pill">Recommended</span></div><p class="muted">The 2A highlighter again, for a calm and consistent look on the white "reading" sections.</p><span class="from">From the skill: *keyword* highlight</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt">
+        <div class="stage"><div class="d-title" style="font-size:22px">Keep the smooth accordion</div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">8B</span><b>No extra animation</b></div><p class="muted">The FAQ is for reading, so it's fine for it to stay still.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 09 CTA ============ -->
+<section class="band dark" id="f9">
+  <div class="wrap">
+    <div class="fh"><span class="num">09</span><h2>Call to action + footer</h2><span class="tag t-dark">aurora → navy footer</span></div>
+    <div class="grid2">
+      <div class="mock" style="text-align:center">
+        <div class="eyebrow">Let's talk</div>
+        <h3>Don't worry, we make marketing <span class="grad-text">easier for you!</span></h3>
+        <div class="chips" style="justify-content:center"><span class="btnm btn-gold">Contact Us ↗</span><span style="color:var(--gold);font-weight:700">074 696 6058</span></div>
+      </div>
+      <dl><dt>Colour</dt><dd><b>Aurora at full strength.</b> The page ends on the same colour it starts on, and the footer stays solid navy.</dd></dl>
+    </div>
+    <div class="opts">
+      <div class="opt rec" data-demo="slam4">
+        <div class="stage"><div class="flash"></div><div class="d-title" style="font-size:30px">we make marketing <span class="grad-text slamw" style="display:inline-block">easier for you!</span></div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">9A</span><b>Slam on "easier for you!"</b><span class="rec-pill">Recommended</span></div><p class="muted">The gradient phrase slams in last with a flash, which ends the page on a strong note.</p><span class="from">From the skill: {H:} slam · boom</span><button class="replay">↻ Replay</button></div>
+      </div>
+      <div class="opt" data-demo="end">
+        <div class="stage"><div class="endcard"><img src="assets/logo.png" alt="Success Media logo" /><span class="muted" style="font-size:12px">Content Creation Opens Doors</span></div><div class="shimmer"></div></div>
+        <div class="opt-b"><div class="opt-h"><span class="code">9B</span><b>Logo end card in the footer</b></div><p class="muted">The footer logo comes into focus and a gold shimmer passes over it, like the end card of a reel.</p><span class="from">From the skill: logo end card · chime SFX</span><button class="replay">↻ Replay</button></div>
+      </div>
+    </div>
+
+    <div class="approve">
+      <b>How to approve:</b> reply with the codes you want, for example <code>T2, 1A, 2A, 3A, 4A, 5A, 6A, 7A, 8A, 9A, sound off</code>, or just say <b>"approve recommended"</b>. You can mix them and add notes on any section. Nothing changes on the live site until you approve.
+    </div>
+  </div>
+</section>
+<footer class="end"><div class="wrap">Storyboard v2 · the colour rules and options above · the current site stays unchanged until approval.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/* ---------- cursor: gold on aurora, navy on white ---------- */
+const dot = document.querySelector('.c-dot'), ring = document.querySelector('.c-ring');
+let mx = -100, my = -100, rx = -100, ry = -100;
+addEventListener('pointermove', e => {
+  mx = e.clientX; my = e.clientY;
+  const el = document.elementFromPoint(mx, my);
+  document.body.classList.toggle('on-light', !!(el && el.closest('.light, .stage .ink, .split .r, .rl, .sw')));
+}, { passive: true });
+(function tick() { rx += (mx - rx) * .2; ry += (my - ry) * .2;
+  dot.style.transform = `translate3d(${mx}px,${my}px,0)`; ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+  requestAnimationFrame(tick); })();
+
+/* ---------- sound (generated, like the skill's SFX bed) ---------- */
+let ac = null, soundOn = false;
+const sBtn = document.getElementById('sound');
+sBtn.onclick = () => { soundOn = !soundOn; if (soundOn && !ac) ac = new (window.AudioContext || window.webkitAudioContext)(); ac?.resume();
+  sBtn.classList.toggle('on', soundOn); sBtn.textContent = 'Sound effects: ' + (soundOn ? 'on' : 'off'); };
+function sfx(type) {
+  if (!soundOn || !ac) return; const t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
+  if (type === 'whoosh') { const len = ac.sampleRate * .45, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3000, t + .4); g.gain.value = .18; s.connect(f).connect(g); s.start(t); return; }
+  const o = ac.createOscillator(); o.connect(g);
+  if (type === 'pop') { o.type = 'sine'; o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(1300, t + .05);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .12); o.start(t); o.stop(t + .14); }
+  if (type === 'boom') { o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + .45);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.4, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .6); o.start(t); o.stop(t + .65); }
+  if (type === 'chime') { [880, 1320, 1760].forEach((fq, i) => { const oo = ac.createOscillator(), gg = ac.createGain(); oo.type = 'sine'; oo.frequency.value = fq;
+    gg.gain.setValueAtTime(.0001, t + i * .08); gg.gain.exponentialRampToValueAtTime(.08, t + i * .08 + .01); gg.gain.exponentialRampToValueAtTime(.0001, t + i * .08 + 1.2);
+    oo.connect(gg).connect(ac.destination); oo.start(t + i * .08); oo.stop(t + i * .08 + 1.3); }); }
+}
+
+/* ---------- helpers ---------- */
+function splitChars(el) { if (el.dataset.done) return [...el.querySelectorAll('.ch')]; el.dataset.done = 1;
+  el.innerHTML = el.textContent.split(' ').map(w => `<span style="display:inline-block;white-space:nowrap">${[...w].map(c => `<span class="ch">${c}</span>`).join('')}</span>`).join(' ');
+  return [...el.querySelectorAll('.ch')]; }
+function splitWords(el) { if (el.dataset.done) return [...el.querySelectorAll('.w')]; el.dataset.done = 1;
+  el.innerHTML = el.textContent.split(' ').map(w => `<span class="w">${w}</span>`).join(' '); return [...el.querySelectorAll('.w')]; }
+function slamIt(stage, target) { const fl = stage.querySelector('.flash');
+  const tl = gsap.timeline();
+  tl.fromTo(target, { scale: 2.6, opacity: 0, filter: 'blur(6px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: .32, ease: 'expo.in', onComplete: () => sfx('boom') })
+    .fromTo(fl, { opacity: .9 }, { opacity: 0, duration: .6 }, '>-0.02')
+    .fromTo(stage, { x: -7 }, { x: 0, duration: .45, ease: 'elastic.out(1,.25)' }, '<');
+  return tl; }
+
+/* ---------- demos ---------- */
+const demos = {
+  assemble(s) { const ch = splitChars(s.querySelector('[data-split]')); sfx('whoosh');
+    gsap.fromTo(ch, { x: () => gsap.utils.random(-160, 160), y: () => gsap.utils.random(-90, 90), rotation: () => gsap.utils.random(-90, 90), opacity: 0, scale: .4 },
+      { x: 0, y: 0, rotation: 0, opacity: 1, scale: 1, duration: .9, ease: 'back.out(1.6)', stagger: { each: .025, from: 'random' } }); },
+  pills(s) { const p = s.querySelectorAll('.pill');
+    gsap.fromTo(p, { scale: 0, opacity: 0, y: 14 }, { scale: 1, opacity: 1, y: 0, duration: .5, ease: 'back.out(2.6)', stagger: { each: .13, onStart: () => sfx('pop') } }); },
+  mark(s) { const m = s.querySelector('.mark'); gsap.set(m, { backgroundSize: '0% 100%' });
+    gsap.fromTo(s.querySelector('.d-title'), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' });
+    gsap.to(m, { backgroundSize: '100% 100%', duration: .8, ease: 'power2.inOut', delay: .5, onStart: () => sfx('pop') }); },
+  slam(s) { slamIt(s, s.querySelector('.slam')); },
+  slam2(s) { slamIt(s, s.querySelector('.slam')); },
+  slam3(s) { slamIt(s, s.querySelector('.slam')); },
+  slam4(s) { gsap.fromTo(s.querySelector('.d-title'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .5 });
+    gsap.set(s.querySelector('.slamw'), { opacity: 0 }); gsap.delayedCall(.6, () => slamIt(s, s.querySelector('.slamw'))); },
+  count(s) { s.querySelectorAll('[data-to]').forEach(n => { const o = { v: 0 };
+    gsap.to(o, { v: +n.dataset.to, duration: 1.8, ease: 'power3.out', onUpdate: () => n.textContent = Math.round(o.v) + n.dataset.suf }); }); },
+  icons(s) { gsap.fromTo(s.querySelectorAll('.ico'), { scale: 0, rotation: -35, opacity: 0 },
+    { scale: 1, rotation: 0, opacity: 1, duration: .6, ease: 'back.out(2.2)', stagger: { each: .08, grid: [2, 3], from: 'center', onStart: () => sfx('pop') } }); },
+  deal(s) { sfx('whoosh'); gsap.fromTo(s.querySelectorAll('.deal .card-l'), { y: 160, rotation: i => (i - 1) * 16, opacity: 0 },
+    { y: 0, rotation: 0, opacity: 1, duration: .9, ease: 'power4.out', stagger: .12 }); },
+  split(s) { sfx('whoosh'); const l = s.querySelector('.l'), r = s.querySelector('.r');
+    gsap.timeline().fromTo(l, { xPercent: -100 }, { xPercent: 0, duration: .55, ease: 'power4.out' })
+      .fromTo(r, { xPercent: 100 }, { xPercent: 0, duration: .55, ease: 'power4.out' }, '<.08')
+      .fromTo(r.querySelectorAll('li'), { x: 20, opacity: 0 }, { x: 0, opacity: 1, duration: .35, stagger: { each: .14, onStart: () => sfx('pop') } }, '-=.1'); },
+  words(s) { const w = splitWords(s.querySelector('[data-words]'));
+    gsap.fromTo(w, { opacity: 0, filter: 'blur(10px)', y: 8 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: .45, ease: 'power2.out', stagger: .11 }); },
+  check(s) { const li = s.querySelectorAll('li');
+    gsap.fromTo(li, { opacity: 0, filter: 'blur(12px)', x: -10 }, { opacity: 1, filter: 'blur(0px)', x: 0, duration: .5, stagger: .22, ease: 'power2.out' });
+    gsap.fromTo(s.querySelectorAll('li i'), { scale: 0 }, { scale: 1, duration: .4, ease: 'back.out(3)', stagger: { each: .22, onStart: () => sfx('pop') }, delay: .2 }); },
+  end(s) { const img = s.querySelector('img');
+    gsap.timeline().fromTo(img, { scale: .6, opacity: 0, filter: 'blur(14px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: .9, ease: 'power3.out', onComplete: () => sfx('chime') })
+      .fromTo(s.querySelector('.shimmer'), { xPercent: -120 }, { xPercent: 120, duration: 1.1, ease: 'power2.inOut' }, '-=.3'); },
+  ink(s, x = 30, y = 60) { sfx('whoosh'); const ink = s.querySelector('.ink');
+    gsap.fromTo(ink, { clipPath: `circle(0% at ${x}% ${y}%)` }, { clipPath: `circle(150% at ${x}% ${y}%)`, duration: 1.1, ease: 'power3.inOut' }); },
+};
+
+document.querySelectorAll('[data-demo]').forEach(opt => {
+  const name = opt.dataset.demo, stage = opt.querySelector('.stage'), fn = demos[name];
+  if (!fn) return;
+  opt.querySelector('.replay')?.addEventListener('click', () => fn(stage));
+  new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(() => fn(stage), 200); } }, { threshold: .6 }).observe(stage);
+});
+/* ink: replay from where the cursor is in the box */
+const inkStage = document.querySelector('[data-cursorfollow]');
+inkStage.addEventListener('click', e => { const r = inkStage.getBoundingClientRect(); demos.ink(inkStage, (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100); });
+
+/* liquid edge follows the cursor */
+const wStage = document.querySelector('[data-wave]'), path = document.getElementById('wavePath');
+const W = { x: 200, y: 110, tx: 200, ty: 110 };
+wStage.addEventListener('pointermove', e => { const r = wStage.getBoundingClientRect(); W.tx = (e.clientX - r.left) / r.width * 400; W.ty = 110 + ((e.clientY - r.top) / r.height * 190 - 110) * .7; });
+wStage.addEventListener('pointerleave', () => { W.tx = 200; W.ty = 110; });
+(function wv() { W.x += (W.tx - W.x) * .08; W.y += (W.ty - W.y) * .08;
+  path.setAttribute('d', `M0,110 C${W.x - 120},110 ${W.x - 60},${W.y} ${W.x},${W.y} C${W.x + 60},${W.y} ${W.x + 120},110 400,110 L400,190 L0,190 Z`);
+  requestAnimationFrame(wv); })();
+</script>
+</body>
+</html>
