@@ -811,9 +811,10 @@ function updateMagnets() {
     const r = m.el.getBoundingClientRect();
     if (r.bottom < -100 || r.top > innerHeight + 100) continue;
     const cx = r.left + r.width / 2 - m.x, cy = r.top + r.height / 2 - m.y;
-    const dx = P.x - cx, dy = P.y - cy, reach = Math.max(r.width, r.height) / 2 + 70;
+    const dx = P.x - cx, dy = P.y - cy, reach = Math.max(r.width, r.height) / 2 + 30;
     const inside = Math.hypot(dx, dy) < reach;
-    const tx = inside ? dx * 0.32 : 0, ty = inside ? dy * 0.38 : 0;
+    const cap = v => Math.max(-6, Math.min(6, v));
+    const tx = inside ? cap(dx * 0.12) : 0, ty = inside ? cap(dy * 0.14) : 0;
     m.x += (tx - m.x) * 0.18; m.y += (ty - m.y) * 0.18;
     m.el.style.transform = `translate3d(${m.x.toFixed(2)}px,${m.y.toFixed(2)}px,0)`;
   }
@@ -1009,14 +1010,34 @@ const SFX = (() => {
   const btn = document.getElementById('soundBtn'), lbl = btn.querySelector('.lbl');
   const paint = () => { btn.classList.toggle('is-off', !on); btn.setAttribute('aria-pressed', String(on)); lbl.textContent = on ? 'Sound on' : 'Sound off'; };
   paint();
+  /* soft background music (pre-mastered quiet, then kept low here) */
+  const MUSIC_VOL = 0.22;
+  const music = new Audio('assets/ambient.mp3');
+  music.loop = true; music.preload = 'none';
+  let musicGain = null;
+  function startMusic() {
+    if (!on || !ctx || !music.paused) return;
+    if (!musicGain) {
+      musicGain = ctx.createGain(); musicGain.gain.value = 0;
+      ctx.createMediaElementSource(music).connect(musicGain).connect(ctx.destination);
+    }
+    music.play().then(() => musicGain.gain.setTargetAtTime(MUSIC_VOL, ctx.currentTime, 1.5)).catch(() => {});
+  }
+  function stopMusic() {
+    if (!musicGain) return;
+    musicGain.gain.setTargetAtTime(0, ctx.currentTime, .35);
+    setTimeout(() => { if (!on || document.hidden) music.pause(); }, 1400);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopMusic(); else if (on && ctx) startMusic(); });
   function unlock() {
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; } }
     if (ctx.state === 'suspended') ctx.resume();
+    startMusic();
   }
   ['pointerdown', 'keydown', 'touchstart'].forEach(t => addEventListener(t, unlock, { passive: true, capture: true }));
   btn.addEventListener('click', () => {
     on = !on; try { localStorage.setItem('sm-sound', on ? 'on' : 'off'); } catch (_) {}
-    paint(); if (on) { unlock(); setTimeout(() => play('pop'), 60); }
+    paint(); if (on) { unlock(); setTimeout(() => play('pop'), 60); } else stopMusic();
   });
   function play(type) {
     if (!on || !ctx || ctx.state !== 'running') return;
