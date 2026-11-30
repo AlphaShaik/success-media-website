@@ -7,7 +7,7 @@
 <meta name="description" content="Success Media is a results-driven content creation and social media agency in South Africa." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim');</script>
 <style>
   :root {
@@ -90,6 +90,26 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .intro-line { max-width: 380px; color: var(--muted); font-size: 15px; }
   .intro-skip { position: absolute; bottom: 28px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+  /* ---------- enter transition: Rec & Focus ---------- */
+  #recfx { position: fixed; inset: 0; z-index: 950; display: none; pointer-events: none; color: #F2F2F0; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  #recfx.is-on { display: block; }
+  .rf-frame { position: absolute; inset: 13% 7%; }
+  .rf-frame i { position: absolute; width: clamp(22px, 6vmin, 56px); height: clamp(22px, 6vmin, 56px); border: 0 solid #F2F2F0; }
+  .rf-frame .tl { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; }
+  .rf-frame .tr { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; }
+  .rf-frame .bl { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; }
+  .rf-frame .br { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
+  .rf-rec { position: absolute; left: 7%; top: 5%; display: flex; align-items: center; gap: 10px; font-size: clamp(11px, 1.4vmin, 14px); letter-spacing: .12em; }
+  .rf-rec b { width: 10px; height: 10px; border-radius: 50%; background: #FF4D3D; box-shadow: 0 0 12px rgba(255,77,61,.7); animation: rfBlink 1s steps(1) infinite; }
+  @keyframes rfBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .rf-tc { position: absolute; right: 7%; top: 5%; font-size: clamp(11px, 1.4vmin, 14px); color: #C9C9D0; letter-spacing: .08em; }
+  .rf-box { position: absolute; left: 50%; top: 50%; width: 30vmin; height: 30vmin; margin: -15vmin 0 0 -15vmin; border: 1.5px solid var(--gold); }
+  .rf-word { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-family: Sora, sans-serif; font-weight: 700; font-size: clamp(34px, 9vmin, 104px); line-height: 1.05; color: #fff; }
+  .rf-load { position: absolute; left: 7%; right: 7%; bottom: 5%; display: flex; flex-direction: column; gap: 10px; font-size: clamp(11px, 1.4vmin, 13px); color: #A6A6AF; letter-spacing: .08em; }
+  .rf-bar { height: 3px; background: rgba(255,255,255,.12); }
+  .rf-bar i { display: block; height: 3px; width: 0; background: var(--gold); }
+  .rf-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
 
   /* ---------- buttons ---------- */
   .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 26px; border-radius: 999px; font-weight: 600; font-size: 15px; white-space: nowrap; will-change: transform; transition: background .3s, color .3s, box-shadow .3s; }
@@ -434,6 +454,17 @@
   <p class="intro-line">Content Creation Opens Doors To New Possibilities.</p>
   <div class="magnetic" data-magnetic><button class="btn btn-gold" id="enter" data-cursor="Enter">Enter <span class="arr">↗</span></button></div>
   <button class="intro-skip" id="skip" data-hover>Skip intro</button>
+</div>
+
+<!-- Enter transition: "Rec & Focus" viewfinder -> shutter flash -->
+<div id="recfx" aria-hidden="true">
+  <div class="rf-frame"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+  <div class="rf-rec"><b></b>REC</div>
+  <div class="rf-tc" id="rfTc">00:00:00:00</div>
+  <div class="rf-box"></div>
+  <div class="rf-word">SUCCESS<br>MEDIA</div>
+  <div class="rf-load"><span id="rfPct">LOADING · 0%</span><div class="rf-bar"><i id="rfBar"></i></div></div>
+  <div class="rf-flash"></div>
 </div>
 
 <!-- Header -->
@@ -1009,7 +1040,50 @@ function openSite(instant) {
   })(t0);
   try { sessionStorage.setItem('sm-intro', '1'); } catch (_) {}
 }
-document.getElementById('enter').addEventListener('click', () => { splashAt(P.x, P.y, 0.8); openSite(false); });
+document.getElementById('enter').addEventListener('click', () => recEnter());
+
+/* Enter: viewfinder rolls, logo pulls into focus, shutter snaps, site appears */
+let recRunning = false;
+function recEnter() {
+  if (!introOpen || recRunning) return;
+  if (!window.gsap || reduce) { SFX.play('shutter'); splashAt(P.x, P.y, 0.8); openSite(false); return; }
+  recRunning = true;
+  hoverEl = null; // drop the "Enter" cursor label while the viewfinder plays
+  const fx =document.getElementById('recfx'), tc = document.getElementById('rfTc'), pct = document.getElementById('rfPct'), bar = document.getElementById('rfBar');
+  const word = fx.querySelector('.rf-word'), box = fx.querySelector('.rf-box'), frame = fx.querySelector('.rf-frame'), flash = fx.querySelector('.rf-flash');
+  fx.classList.add('is-on');
+  const fs = parseFloat(getComputedStyle(word).fontSize) || 64;
+  const fg =[...intro.children].filter(el => !el.classList.contains('intro-bg'));
+  const t0 = performance.now();
+  const tick = () => {
+    if (!recRunning) return;
+    const f = Math.floor((performance.now() - t0) / 40), pad = n => String(n).padStart(2, '0');
+    tc.textContent = `00:00:${pad(Math.floor(f / 25))}:${pad(f % 25)}`;
+    requestAnimationFrame(tick);
+  };
+  tick();
+  const load = { v: 0 };
+  gsap.timeline()
+    .to(fg, { opacity: 0, scale: .96, duration: .25, ease: 'power2.in' }, 0)
+    .fromTo(frame, { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'expo.out' }, 0)
+    .fromTo(['.rf-rec', '.rf-tc', '.rf-load'], { opacity: 0 }, { opacity: 1, duration: .3 }, .1)
+    .to(load, { v: 100, duration: 1.45, ease: 'none', onUpdate: () => { pct.textContent = `LOADING · ${Math.round(load.v)}%`; bar.style.width = load.v + '%'; } }, .1)
+    .fromTo(box, { scale: 1.5, opacity: 0 }, { scale: 1, opacity: 1, duration: .45, ease: 'power3.out' }, .35)
+    .fromTo(word, { filter: 'blur(14px)', opacity: .35, letterSpacing: fs * .32 + 'px' }, { filter: 'blur(0px)', opacity: 1, letterSpacing: fs * .08 + 'px', duration: 1.1, ease: 'power2.inOut' }, .35)
+    .to(box, { opacity: 0, duration: .2 }, 1.3)
+    /* shutter */
+    .add(() => SFX.play('shutter'), 1.6)
+    .to(flash, { opacity: .95, duration: .04 }, 1.6)
+    .to(frame, { scale: 1.2, opacity: 0, duration: .3, ease: 'power2.out' }, 1.6)
+    .add(() => {
+      ['.rf-rec', '.rf-tc', '.rf-load', '.rf-word', '.rf-box'].forEach(q => fx.querySelector(q).style.visibility = 'hidden');
+      openSite(true);
+      gsap.fromTo('.hero', { scale: 1.08 }, { scale: 1, duration: .7, ease: 'power3.out', clearProps: 'transform' });
+      splashAt(innerWidth / 2, innerHeight * .45, 0.8);
+    }, 1.66)
+    .to(flash, { opacity: 0, duration: .45, ease: 'power2.out' }, 1.68)
+    .add(() => { recRunning = false; fx.remove(); }, 2.2);
+}
 document.getElementById('skip').addEventListener('click', () => openSite(true));
 let seen = false; try { seen = sessionStorage.getItem('sm-intro') === '1'; } catch (_) {}
 if (seen || reduce) openSite(true);
@@ -1041,8 +1115,16 @@ const SFX = (() => {
     setTimeout(() => { if (!on || document.hidden) music.pause(); }, 1400);
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopMusic(); else if (on && ctx) startMusic(); });
+  /* shutter sample: fetched early, decoded once audio is unlocked */
+  const shutterData = fetch('assets/shutter.mp3').then(r => r.arrayBuffer()).catch(() => null);
+  let shutterBuf = null;
+  function loadShutter() {
+    if (shutterBuf || !ctx) return;
+    shutterData.then(d => d && ctx.decodeAudioData(d.slice(0))).then(b => { if (b) shutterBuf = b; }).catch(() => {});
+  }
   function unlock() {
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; } }
+    loadShutter();
     if (ctx.state === 'suspended') ctx.resume();
     startMusic();
   }
@@ -1054,6 +1136,10 @@ const SFX = (() => {
   function play(type) {
     if (!on || !ctx || ctx.state !== 'running') return;
     const t = ctx.currentTime, g = ctx.createGain(); g.connect(ctx.destination);
+    if (type === 'shutter') {
+      if (!shutterBuf) return;
+      const src = ctx.createBufferSource(); src.buffer = shutterBuf; g.gain.value = .7; src.connect(g); src.start(t); return;
+    }
     if (type === 'whoosh') {
       const len = Math.floor(ctx.sampleRate * .5), b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
