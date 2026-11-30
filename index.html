@@ -426,6 +426,13 @@
   @keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
   body.is-locked .sound-btn { opacity: 0; pointer-events: none; }
   .sound-btn { transition: opacity .6s; }
+  /* camera mascot */
+  .cam-bot { position: fixed; left: 14px; bottom: 6px; z-index: 65; width: 92px; pointer-events: none; transition: opacity .6s, translate .8s var(--ease);
+    filter: drop-shadow(0 8px 14px rgba(4,9,30,.45)); }
+  .cam-bot svg { width: 100%; height: auto; display: block; overflow: visible; }
+  body.is-locked .cam-bot { opacity: 0; translate: 0 40px; }
+  .cam-tally { animation: rfBlink 1.4s steps(1) infinite; }
+  @media (max-width: 600px) { .cam-bot { width: 68px; left: 8px; } }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
@@ -442,6 +449,42 @@
   </filter>
 </svg>
 <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" data-hover><span class="bars"><i></i><i></i><i></i></span><span class="lbl">Sound on</span></button>
+<!-- camera-on-tripod mascot: the head tracks the cursor -->
+<div class="cam-bot" id="camBot" aria-hidden="true">
+  <svg viewBox="0 0 120 140" width="120" height="140">
+    <defs>
+      <linearGradient id="camBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2550"/><stop offset="1" stop-color="#0a1230"/></linearGradient>
+      <radialGradient id="camGlass" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#8B5BFF"/><stop offset=".55" stop-color="#2a1f5c"/><stop offset="1" stop-color="#05081a"/></radialGradient>
+    </defs>
+    <!-- tripod (dark under-stroke keeps it visible on white sections) -->
+    <g stroke="#04091E" stroke-width="4.6" stroke-linecap="round" fill="none" opacity=".55">
+      <path d="M60 70 L24 134"/><path d="M60 70 L96 134"/><path d="M60 70 L60 136"/>
+      <path d="M41 104 L79 104" stroke-width="3.4"/><path d="M53 68 L36 80" stroke-width="4.2"/>
+    </g>
+    <g stroke="#EDCB88" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".9">
+      <path d="M60 70 L24 134"/><path d="M60 70 L96 134"/><path d="M60 70 L60 136"/>
+      <path d="M41 104 L79 104" stroke-width="1.4" opacity=".7"/>
+    </g>
+    <g fill="#EDCB88" stroke="#04091E" stroke-width="1" stroke-opacity=".55"><circle cx="24" cy="134" r="2.4"/><circle cx="96" cy="134" r="2.4"/><circle cx="60" cy="136" r="2.4"/></g>
+    <rect x="53" y="62" width="14" height="10" rx="2.5" fill="#0a1230" stroke="#EDCB88" stroke-width="1.6"/>
+    <!-- pan handle -->
+    <path d="M53 68 L36 80" stroke="#EDCB88" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+    <!-- camera head (drawn facing right, pivot at 0,0) -->
+    <g id="camHead" transform="translate(60 56)">
+      <g id="camAim">
+        <rect x="-6" y="4" width="12" height="4" rx="1.5" fill="#EDCB88"/>
+        <rect x="-26" y="-16" width="38" height="22" rx="5" fill="url(#camBody)" stroke="#EDCB88" stroke-width="1.6"/>
+        <rect x="-33" y="-13" width="8" height="11" rx="2" fill="#0a1230" stroke="#EDCB88" stroke-width="1.4"/>
+        <rect x="-18" y="-23" width="20" height="5" rx="2" fill="none" stroke="#EDCB88" stroke-width="1.4"/>
+        <circle cx="-17" cy="-8" r="2.6" fill="#FF4D3D" class="cam-tally"/>
+        <rect x="12" y="-12" width="14" height="16" rx="2.5" fill="#0a1230" stroke="#EDCB88" stroke-width="1.6"/>
+        <path d="M26 -14 L36 -18 L36 10 L26 6 Z" fill="#0a1230" stroke="#EDCB88" stroke-width="1.6" stroke-linejoin="round"/>
+        <ellipse cx="35.5" cy="-4" rx="3.2" ry="12" fill="url(#camGlass)"/>
+        <ellipse cx="35" cy="-10" rx="1.2" ry="3" fill="#fff" opacity=".8"/>
+      </g>
+    </g>
+  </svg>
+</div>
 <canvas id="liquid" aria-hidden="true"></canvas>
 <div class="c-dot"></div>
 <div class="c-ring"><span></span></div>
@@ -1005,7 +1048,8 @@ document.querySelectorAll('.qa').forEach(qa => {
 
 /* ============ header / drawer ============ */
 const header = document.getElementById('header'), drawer = document.getElementById('drawer');
-addEventListener('scroll', () => header.classList.toggle('is-scrolled', scrollY > 40), { passive: true });
+const setHeader = () => header.classList.toggle('is-scrolled', scrollY > 40);
+addEventListener('scroll', setHeader, { passive: true }); setHeader(); addEventListener('load', setHeader);
 document.getElementById('burger').addEventListener('click', () => drawer.classList.add('is-open'));
 document.getElementById('drawerClose').addEventListener('click', () => drawer.classList.remove('is-open'));
 drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => drawer.classList.remove('is-open')));
@@ -1385,12 +1429,30 @@ const liquidTick = (() => {
   };
 })();
 
+/* ============ camera mascot: head follows the cursor ============ */
+const camBot = document.getElementById('camBot'), camAim = document.getElementById('camAim');
+const CAM = { a: -30, flip: 1, fs: 1 };
+function updateCam() {
+  const r = camBot.getBoundingClientRect();
+  if (!r.width) return;
+  const k = r.width / 120;                       // svg units -> px
+  const px = r.left + 60 * k, py = r.top + 56 * k; // pivot on screen
+  let target = Math.atan2(P.y - py, P.x - px) * 180 / Math.PI;
+  const left = Math.abs(target) > 90;            // aim left: mirror so the camera stays upright
+  CAM.flip = left ? -1 : 1;
+  if (left) target = target > 0 ? 180 - target : -180 - target;
+  target = Math.max(-80, Math.min(35, target));   // keep a believable tilt range
+  CAM.a += (target - CAM.a) * .12;
+  CAM.fs += (CAM.flip - CAM.fs) * .2;            // quick squash when swapping sides
+  camAim.setAttribute('transform', `scale(${CAM.fs.toFixed(3)} 1) rotate(${CAM.a.toFixed(2)})`);
+}
+
 /* ============ main loop ============ */
 let lastT = performance.now();
 function loop(now) {
   const dt = Math.min((now - lastT) / 1000, 0.05); lastT = now;
   P.vx = P.x - P.px; P.vy = P.y - P.py; P.px = P.x; P.py = P.y;
-  updateCursor(); updateGlass(); updateMagnets(); updatePhones(); updateMarquee(dt);
+  updateCursor(); updateGlass(); updateMagnets(); updatePhones(); updateMarquee(dt); updateCam();
   updateSheen(); updateApFloat(); updateTestimonials();
   liquidTick(dt, now / 1000);
   P.moved = false;
