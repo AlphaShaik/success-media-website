@@ -1111,22 +1111,24 @@ function recEnter() {
     .to(fg, { opacity: 0, scale: .96, duration: .25, ease: 'power2.in' }, 0)
     .fromTo(frame, { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'expo.out' }, 0)
     .fromTo(['.rf-rec', '.rf-tc', '.rf-load'], { opacity: 0 }, { opacity: 1, duration: .3 }, .1)
-    .to(load, { v: 100, duration: 1.45, ease: 'none', onUpdate: () => { pct.textContent = `LOADING · ${Math.round(load.v)}%`; bar.style.width = load.v + '%'; } }, .1)
+    .add(() => SFX.playWhenReady('suspense'), 0)
+    .to(load, { v: 100, duration: 1.85, ease: 'none', onUpdate: () => { pct.textContent = `LOADING · ${Math.round(load.v)}%`; bar.style.width = load.v + '%'; } }, .1)
     .fromTo(box, { scale: 1.5, opacity: 0 }, { scale: 1, opacity: 1, duration: .45, ease: 'power3.out' }, .35)
     .fromTo(word, { filter: 'blur(14px)', opacity: .35, letterSpacing: fs * .32 + 'px' }, { filter: 'blur(0px)', opacity: 1, letterSpacing: fs * .08 + 'px', duration: 1.1, ease: 'power2.inOut' }, .35)
     .to(box, { opacity: 0, duration: .2 }, 1.3)
+    .add(() => SFX.play('hit'), 1.42)
     /* shutter */
-    .add(() => SFX.play('shutter'), 1.6)
-    .to(flash, { opacity: .95, duration: .04 }, 1.6)
-    .to(frame, { scale: 1.2, opacity: 0, duration: .3, ease: 'power2.out' }, 1.6)
+    .add(() => SFX.play('shutter'), 2.0)
+    .to(flash, { opacity: .95, duration: .04 }, 2.0)
+    .to(frame, { scale: 1.2, opacity: 0, duration: .3, ease: 'power2.out' }, 2.0)
     .add(() => {
       ['.rf-rec', '.rf-tc', '.rf-load', '.rf-word', '.rf-box'].forEach(q => fx.querySelector(q).style.visibility = 'hidden');
       openSite(true);
       gsap.fromTo('.hero', { scale: 1.08 }, { scale: 1, duration: .7, ease: 'power3.out', clearProps: 'transform' });
       splashAt(innerWidth / 2, innerHeight * .45, 0.8);
-    }, 1.66)
-    .to(flash, { opacity: 0, duration: .45, ease: 'power2.out' }, 1.68)
-    .add(() => { recRunning = false; fx.remove(); }, 2.2);
+    }, 2.06)
+    .to(flash, { opacity: 0, duration: .45, ease: 'power2.out' }, 2.08)
+    .add(() => { recRunning = false; fx.remove(); }, 2.6);
 }
 document.getElementById('skip').addEventListener('click', () => openSite(true));
 let seen = false; try { seen = sessionStorage.getItem('sm-intro') === '1'; } catch (_) {}
@@ -1167,9 +1169,10 @@ const SFX = (() => {
     whoosh: ['sfx/whoosh-1', 'sfx/whoosh-2', 'sfx/whoosh-3'],
     ink:    ['sfx/ink-1', 'sfx/ink-2', 'sfx/whoosh-3'],
     slam:   ['sfx/slam-1', 'sfx/slam-2'],
-    pkgTick: ['sfx/tick-1']
+    suspense: ['sfx/intro-suspense'],
+    hit:    ['sfx/intro-boom']
   };
-  const GAIN = { shutter: .7, pkgTick: .3, tick: .32, accent: .3, whoosh: .26, ink: .22, slam: .38 };
+  const GAIN = { shutter: .7, suspense: .5, hit: .6, tick: .32, accent: .3, whoosh: .26, ink: .22, slam: .38 };
   const raw = {}, bufs = {}, lastPick = {};
   Object.values(BANK).flat().forEach(p => { if (!raw[p]) raw[p] = fetch(`assets/${p}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); });
   let decoded = false;
@@ -1204,7 +1207,14 @@ const SFX = (() => {
     g.gain.value = (GAIN[kind] ?? .3) * (kind === 'shutter' ? 1 : .9 + Math.random() * .2);
     src.connect(g).connect(ctx.destination); src.start();
   }
-  return { play };
+  function playWhenReady(kind, maxWait = 600) {
+    const t0 = performance.now();
+    (function attempt() {
+      if (ctx && ctx.state === 'running' && (BANK[kind] || []).some(p => bufs[p])) return play(kind);
+      if (performance.now() - t0 < maxWait) setTimeout(attempt, 30);
+    })();
+  }
+  return { play, playWhenReady };
 })();
 
 /* ============ v2: section motion (GSAP) ============ */
@@ -1298,11 +1308,10 @@ if (anim) {
   pkgs.forEach(p => gsap.set(p.querySelectorAll('li'), { opacity: 0, filter: 'blur(12px)', x: -10 }));
   gsap.set(featuredPrice, { opacity: 0 });
   onView(document.querySelector('.pkg-grid'), () => {
-    let pkgClicked = false;
     pkgs.forEach((p, i) => gsap.to(p.querySelectorAll('li'), {
       opacity: 1, filter: 'blur(0px)', x: 0, duration: .5, ease: 'power2.out', delay: .4 + i * .3,
       onStart: () => SFX.play('whoosh'),
-      stagger: { each: .16, onStart() { this.targets()[0].classList.add('tk'); if (i === 1 && !pkgClicked) { pkgClicked = true; SFX.play('pkgTick'); } } }
+      stagger: { each: .16, onStart() { this.targets()[0].classList.add('tk'); } }
     }));
     slam(featuredPrice, { delay: .7, from: 2.2 });
   }, { threshold: .25 });
