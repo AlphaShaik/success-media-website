@@ -1092,7 +1092,7 @@ if (seen || reduce) openSite(true);
 /* ============ v2: sound effects (generated, on by default) ============ */
 const SFX = (() => {
   let ctx = null, on = true, lastPop = 0;
-  try { on = localStorage.getItem('sm-sound') !== 'off'; } catch (_) {}
+  try { localStorage.removeItem('sm-sound'); on = sessionStorage.getItem('sm-sound') !== 'off'; } catch (_) {}
   const btn = document.getElementById('soundBtn'), lbl = btn.querySelector('.lbl');
   const paint = () => { btn.classList.toggle('is-off', !on); btn.setAttribute('aria-pressed', String(on)); lbl.textContent = on ? 'Sound on' : 'Sound off'; };
   paint();
@@ -1130,7 +1130,7 @@ const SFX = (() => {
   }
   ['pointerdown', 'keydown', 'touchstart'].forEach(t => addEventListener(t, unlock, { passive: true, capture: true }));
   btn.addEventListener('click', () => {
-    on = !on; try { localStorage.setItem('sm-sound', on ? 'on' : 'off'); } catch (_) {}
+    on = !on; try { sessionStorage.setItem('sm-sound', on ? 'on' : 'off'); } catch (_) {}
     paint(); if (on) { unlock(); setTimeout(() => play('pop'), 60); } else stopMusic();
   });
   function play(type) {
