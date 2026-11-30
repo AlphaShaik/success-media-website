@@ -924,7 +924,7 @@ document.querySelectorAll('.tilt, .chapter').forEach(el => {
 const chapters = [...document.querySelectorAll('.chapter')];
 chapters.forEach(c => {
   const activate = () => chapters.forEach(o => o.classList.toggle('is-active', o === c));
-  c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') activate(); });
+  c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { activate(); SFX.play('hover'); } }); // sound repeats on every re-entry
   c.addEventListener('click', activate);
 });
 
