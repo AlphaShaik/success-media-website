@@ -176,6 +176,9 @@
 
   /* ---------- hero ---------- */
   .hero { min-height: 100vh; min-height: 100svh; padding-top: 150px; padding-bottom: 0; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; }
+  /* 3D phone floating partly in front of the headline */
+  #phone3d { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .6s; will-change: transform; }
+  #phone3d.is-on { opacity: 1; }
   .hero h1 { font-size: clamp(40px, 7.6vw, 112px); line-height: .98; font-weight: 800; letter-spacing: -.045em; color: #fff; }
   .hero h1 .ln { display: block; overflow: hidden; padding-bottom: .06em; }
   .hero h1 .ln > span { display: inline-block; transform: translateY(105%); transition: transform 1.2s var(--ease); }
@@ -552,6 +555,7 @@
 <main id="top">
   <!-- 01 · Hero -->
   <section class="hero">
+    <canvas id="phone3d" aria-hidden="true"></canvas>
     <h1>
       <span class="ln"><span>We know what</span></span>
       <span class="ln"><span>works on <span class="rotator" id="rotator"><b class="is-on">TikTok</b><b>Instagram</b><b>Facebook</b><b>YouTube</b><b>LinkedIn</b></span></span></span>
@@ -870,7 +874,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -1732,6 +1736,145 @@ const liquidTick = (() => {
     for (const it of items) if (it.clipped) { it.src.style.clipPath = ''; it.c.style.visibility = 'hidden'; it.clipped = false; }
   }
   requestAnimationFrame(draw);
+})();
+
+/* ============ 3D phone in the hero: pops up in front of the headline, parallax on scroll + cursor ============ */
+(async () => {
+  const canvas = document.getElementById('phone3d'), hero = document.querySelector('.hero'), h1 = hero.querySelector('h1');
+  let rnd;
+  try { rnd = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  catch (_) { return; }
+  let meta, bin, utils, RoomEnvironment;
+  try {
+    [meta, bin, utils, { RoomEnvironment }] = await Promise.all([
+      fetch('assets/phone/phone.json').then(r => r.json()),
+      fetch('assets/phone/phone.bin').then(r => r.arrayBuffer()),
+      import('three/addons/utils/BufferGeometryUtils.js'),
+      import('three/addons/environments/RoomEnvironment.js')
+    ]);
+  } catch (e) { console.warn('3D phone off:', e); return; }
+
+  rnd.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  rnd.outputColorSpace = THREE.SRGBColorSpace;
+  rnd.toneMapping = THREE.ACESFilmicToneMapping; rnd.toneMappingExposure = 1.05;
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(rnd);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+  const cam = new THREE.PerspectiveCamera(30, 1, .1, 100); cam.position.set(0, 0, 10);
+  // brand rim lights: gold from the top-right, violet from the left
+  const gold = new THREE.DirectionalLight(0xEDCB88, 2.2); gold.position.set(4, 5, 3); scene.add(gold);
+  const violet = new THREE.DirectionalLight(0x8B5BFF, 2.6); violet.position.set(-5, -1, 2); scene.add(violet);
+  scene.add(new THREE.AmbientLight(0xffffff, .25));
+
+  /* --- screen: a branded reel drawn on a canvas --- */
+  const sc = document.createElement('canvas'); sc.width = 540; sc.height = 1170;
+  const sx = sc.getContext('2d');
+  const screenTex = new THREE.CanvasTexture(sc); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 4;
+  const drawScreen = (logo) => {
+    const W = sc.width, H = sc.height;
+    const g = sx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0a1230'); g.addColorStop(1, '#04091E');
+    sx.fillStyle = g; sx.fillRect(0, 0, W, H);
+    const blob = (x, y, r, c) => { const rg = sx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); sx.fillStyle = rg; sx.fillRect(0, 0, W, H); };
+    blob(W * .2, H * .78, W * .9, 'rgba(128,252,240,.35)'); blob(W * .85, H * .3, W * .9, 'rgba(139,91,255,.6)'); blob(W * .5, H * .05, W * .6, 'rgba(172,93,250,.35)');
+    if (logo) { const lw = W * .36, lh = lw * logo.height / logo.width; sx.drawImage(logo, (W - lw) / 2, H * .2, lw, lh); }
+    sx.fillStyle = '#fff'; sx.textAlign = 'center';
+    sx.font = '800 58px Sora, sans-serif'; sx.fillText('Content that', W / 2, H * .5); sx.fillText('gets people', W / 2, H * .5 + 66);
+    const tg = sx.createLinearGradient(W * .2, 0, W * .8, 0); tg.addColorStop(0, '#80FCF0'); tg.addColorStop(.55, '#8B5BFF'); tg.addColorStop(1, '#AC5DFA');
+    sx.fillStyle = tg; sx.fillText('talking.', W / 2, H * .5 + 132);
+    // play button
+    sx.fillStyle = 'rgba(237,203,136,.95)'; sx.beginPath(); sx.arc(W / 2, H * .7, 54, 0, Math.PI * 2); sx.fill();
+    sx.fillStyle = '#04091E'; sx.beginPath(); sx.moveTo(W / 2 - 16, H * .7 - 24); sx.lineTo(W / 2 + 26, H * .7); sx.lineTo(W / 2 - 16, H * .7 + 24); sx.closePath(); sx.fill();
+    // reel UI
+    sx.font = '600 30px Sora, sans-serif'; sx.textAlign = 'left'; sx.fillStyle = '#fff';
+    sx.fillText('@the_successequation', 44, H * .88);
+    sx.font = '400 26px Sora, sans-serif'; sx.fillStyle = 'rgba(218,218,218,.8)'; sx.fillText('5M views · Success Media', 44, H * .88 + 40);
+    sx.fillStyle = 'rgba(255,255,255,.25)'; sx.fillRect(44, H * .95, W - 88, 6); sx.fillStyle = '#EDCB88'; sx.fillRect(44, H * .95, (W - 88) * .38, 6);
+    screenTex.needsUpdate = true;
+  };
+  drawScreen(null);
+  const logoImg = new Image(); logoImg.src = 'assets/logo.png';
+  Promise.all([logoImg.decode().catch(() => null), document.fonts ? document.fonts.ready : null]).then(() => drawScreen(logoImg.naturalWidth ? logoImg : null));
+
+  /* --- geometry from the compact binary --- */
+  const mn = meta.min, mx = meta.max;
+  const mat = name => {
+    if (name === 'Screen') return new THREE.MeshPhysicalMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 1.05, roughness: .12, metalness: 0, clearcoat: 1, clearcoatRoughness: .05 });
+    if (name === 'Body_Phone' || name.startsWith('All_Button') || name === 'Antena' || name === 'Sim_Card')
+      return new THREE.MeshPhysicalMaterial({ color: 0x1a1d2b, metalness: .75, roughness: .32, clearcoat: .4, clearcoatRoughness: .3 });
+    if (name.includes('Lens') || name.includes('Optic')) return new THREE.MeshPhysicalMaterial({ color: 0x0b0f24, metalness: .2, roughness: .05, clearcoat: 1, iridescence: .6 });
+    if (name.includes('Glass')) return new THREE.MeshPhysicalMaterial({ color: 0x15182a, metalness: .1, roughness: .08, clearcoat: 1 });
+    if (name === 'Flash') return new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: .4, emissive: 0x332e24 });
+    if (name.includes('Frame') || name.includes('Notch')) return new THREE.MeshPhysicalMaterial({ color: 0x2a2e40, metalness: .85, roughness: .25 });
+    return new THREE.MeshPhysicalMaterial({ color: 0x07080d, metalness: .3, roughness: .3, clearcoat: .6 });
+  };
+  const phone = new THREE.Group();
+  const center = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
+  for (const g of meta.groups) {
+    const q16 = new Int16Array(bin, g.pos, g.verts * 3), pos = new Float32Array(g.verts * 3);
+    for (let i = 0; i < g.verts * 3; i++) { const a = i % 3; pos[i] = (q16[i] + 32767) / 65534 * (mx[a] - mn[a]) + mn[a] - center[a]; }
+    let geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(new THREE.BufferAttribute(g.u32 ? new Uint32Array(bin, g.idx, g.count) : new Uint16Array(bin, g.idx, g.count), 1));
+    if (g.name === 'Screen') {
+      // planar UVs across the screen face
+      geo.computeBoundingBox(); const b = geo.boundingBox, uv = new Float32Array(g.verts * 2);
+      for (let i = 0; i < g.verts; i++) { uv[i * 2] = (pos[i * 3] - b.min.x) / (b.max.x - b.min.x); uv[i * 2 + 1] = (pos[i * 3 + 1] - b.min.y) / (b.max.y - b.min.y); }
+      geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    }
+    geo = utils.toCreasedNormals(geo, Math.PI / 5);   // smooth curves, crisp edges
+    phone.add(new THREE.Mesh(geo, mat(g.name)));
+  }
+  const modelH = mx[1] - mn[1];
+  const rig = new THREE.Group(); rig.add(phone); scene.add(rig);
+
+  /* --- placement: a small canvas box around the phone, near where the headline's first line ends,
+         so it sits partly in front of the text. Parallax moves the box (cheap) and turns the phone in 3D --- */
+  let box = 400, PH = 300, left = 0, top = 0, ch = 1, visH = 1, scale = 1;
+  function layout() {
+    const r = hero.getBoundingClientRect(), hr = h1.getBoundingClientRect();
+    ch = r.height;
+    const small = innerWidth < 700;
+    PH = small ? Math.min(innerHeight * .2, 160) : Math.max(250, Math.min(innerHeight * .38, 360));
+    box = Math.round(PH * 1.45);
+    const l1 = h1.querySelector('.ln > span'), textRight = l1 ? l1.getBoundingClientRect().right : hr.right;
+    const ax = small ? innerWidth - PH * .2 : Math.min(textRight + PH * .32, innerWidth - PH * .34);   // phones: peeks in from the right edge
+    const ay = small ? Math.max((hr.top - r.top) + PH * .35, 96 + PH / 2) : Math.max((hr.top - r.top) + PH * .1, 92 + PH / 2);   // stay below the header
+    left = ax - r.left - box / 2; top = ay - box / 2;
+    canvas.style.width = canvas.style.height = box + 'px';
+    rnd.setSize(box, box, false); cam.aspect = 1; cam.updateProjectionMatrix();
+    visH = 2 * cam.position.z * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    scale = (PH / box) * visH / modelH;
+  }
+  layout(); addEventListener('resize', layout); document.fonts && document.fonts.ready.then(layout);
+
+  /* --- motion --- */
+  const S = { pop: 0, rx: 0, ry: 0 };
+  let started = false, visible = true;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(hero);
+  const start = () => {
+    if (started) return; started = true; canvas.classList.add('is-on');
+    if (reduce || !window.gsap) { S.pop = 1; return; }
+    gsap.to(S, { pop: 1, duration: 1.4, ease: 'back.out(1.5)', delay: .45, onStart: () => SFX.play('whoosh') });
+  };
+  if (document.body.classList.contains('is-ready')) start();
+  else new MutationObserver((_, mo) => { if (document.body.classList.contains('is-ready')) { mo.disconnect(); start(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!started || !visible || document.hidden) return;
+    const t = now / 1000, k = S.pop;
+    const nx = P.x / innerWidth - .5, ny = P.y / innerHeight - .5;
+    S.ry += ((reduce ? 0 : nx * .55) - S.ry) * .06; S.rx += ((reduce ? 0 : ny * .35) - S.rx) * .06;
+    const bob = reduce ? 0 : Math.sin(t * 1.1) * 6;
+    // scroll parallax: the phone rises faster than the page and turns away as you scroll
+    const sp = Math.min(scrollY / Math.max(ch, 1), 1.2);
+    canvas.style.transform = `translate3d(${(left - sp * 40).toFixed(1)}px, ${(top + bob - sp * ch * .3 + (1 - k) * PH * .6).toFixed(1)}px, 0)`;
+    rig.position.set(0, 0, 0);
+    rig.scale.setScalar(scale * (.55 + .45 * k) * (1 + sp * .1));
+    rig.rotation.set(.12 + S.rx + sp * .35, -.42 + S.ry + sp * 1.1 - (1 - k) * 1.4, .1 - (1 - k) * .5);
+    rnd.render(scene, cam);
+  }
+  requestAnimationFrame(frame);
 })();
 
 /* ============ camera mascot: head follows the cursor ============ */
