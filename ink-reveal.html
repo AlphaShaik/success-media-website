@@ -81,7 +81,7 @@
   uniform sampler2D uText;
   out vec4 o;
 
-  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float h(vec2 p){ vec3 p3 = fract(vec3(mod(p, 289.).xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }  // sin-free, overflow-safe on 16-bit phone GPUs
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
     return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
   const mat2 R = mat2(1.6, 1.2, -1.2, 1.6);
