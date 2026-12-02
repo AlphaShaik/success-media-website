@@ -41,6 +41,13 @@
 
   /* ---------- liquid background ---------- */
   #liquid { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+  /* desktop: white sections are painted by the ink layer so the ink can spread behind their content */
+  #inkLayer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: none; pointer-events: none; }
+  .ink-on #inkLayer { display: block; }
+  .ink-on section.light { background: transparent; }
+  .ink-on .light .ink-panel { background: #fff; border-radius: 20px; padding: 16px 22px; margin: -16px -22px; width: fit-content; max-width: calc(100% + 44px); }
+  .ink-on .light #faq.ink-panel { width: auto; }
+  .ink-on .light .btn-ghost { background: #fff; }
   main, header.site, footer.site { position: relative; z-index: 2; }
 
   /* ---------- cursor ---------- */
@@ -486,6 +493,7 @@
   </svg>
 </div>
 <canvas id="liquid" aria-hidden="true"></canvas>
+<canvas id="inkLayer" aria-hidden="true"></canvas>
 <div class="c-dot"></div>
 <div class="c-ring"><span></span></div>
 
@@ -565,11 +573,11 @@
   <section class="solid light">
     <div class="wrap">
       <div class="chapters-head reveal">
-        <div>
+        <div class="ink-panel">
           <div class="eyebrow">What we do</div>
           <h2 class="title">Content that gets<br /><span class="mark"><span class="grad-text">people talking.</span></span></h2>
         </div>
-        <p class="lead">We understand that true success lies in not just attracting views but converting those views into tangible results.</p>
+        <p class="lead ink-panel">We understand that true success lies in not just attracting views but converting those views into tangible results.</p>
       </div>
       <div class="chapters reveal" id="chapters">
         <article class="chapter is-active">
@@ -625,7 +633,7 @@
   <!-- 05 · Services -->
   <section class="solid light" id="services">
     <div class="wrap">
-      <div class="reveal">
+      <div class="reveal ink-panel">
         <div class="eyebrow">Services</div>
         <h2 class="title">This is what we're<br /><span class="grad-text">good at&hellip;</span></h2>
       </div>
@@ -700,11 +708,11 @@
   <section class="solid light" style="overflow:hidden">
     <div class="wrap">
       <div class="t-head reveal">
-        <div>
+        <div class="ink-panel">
           <div class="eyebrow">Meet our happy clients</div>
           <h2 class="title">Simply <span class="grad-text">amazing.</span></h2>
         </div>
-        <p class="lead" style="max-width:360px">Drag to read what the brands we work with have to say.</p>
+        <p class="lead ink-panel" style="max-width:360px">Drag to read what the brands we work with have to say.</p>
       </div>
       <div class="t-viewport" id="tView" data-cursor="Drag">
         <div class="t-track" id="tTrack">
@@ -788,13 +796,13 @@
   <!-- 09 · FAQ -->
   <section class="solid light">
     <div class="wrap faq">
-      <div class="faq-side reveal">
+      <div class="faq-side reveal ink-panel">
         <div class="eyebrow">FAQ</div>
         <h2 class="title">Any questions?<br /><span class="mark"><span class="grad-text">We have answers!</span></span></h2>
         <p class="lead">Don't find your answer here? Just send us a message for any query.</p>
         <span class="magnetic" data-magnetic><a class="btn btn-ghost" href="https://www.successmedia.co.za/contact-us/" data-hover>Contact us <span class="arr">↗</span></a></span>
       </div>
-      <div class="reveal" id="faq">
+      <div class="reveal ink-panel" id="faq">
         <div class="qa is-open"><button data-cursor="Close"><span>How can your video creation services benefit my business?</span><i class="pm"></i></button><div class="ans"><div><p>Our video creation services are tailored to enhance your brand's visual identity, boost engagement, and ultimately drive sales by conveying your message in a compelling and memorable way.</p></div></div></div>
         <div class="qa"><button data-cursor="Open"><span>How do you ensure that the content created aligns with my brand identity?</span><i class="pm"></i></button><div class="ans"><div><p>We collaborate closely with you, understanding your brand's ethos, values, and goals to ensure that every piece of content reflects and enhances your unique identity.</p></div></div></div>
         <div class="qa"><button data-cursor="Open"><span>Can your content help my business gain visibility on social media?</span><i class="pm"></i></button><div class="ans"><div><p>Absolutely. Our content is strategically crafted to resonate with social media audiences, fostering increased visibility, engagement, and sharing.</p></div></div></div>
@@ -1264,16 +1272,17 @@ function playHero() {
 if (anim) {
   /* T2 · white sections spread in like ink from the cursor */
   const lights = [...document.querySelectorAll('section.light')];
-  lights.forEach(sec => gsap.set(sec, { clipPath: 'circle(0px at 50% 0px)' }));
+  lights.forEach(sec => { sec.style.clipPath = 'circle(0px at 50% 0px)'; sec._inkCirc = { x: 0, y: 0, r: 0 }; });
   onView(lights, sec => {
     const r = sec.getBoundingClientRect();
     const x = (P.active ? P.x : innerWidth / 2) - r.left, y = (P.active ? P.y : innerHeight * .8) - r.top;
     const R = Math.max(Math.hypot(x, y), Math.hypot(r.width - x, y), Math.hypot(x, r.height - y), Math.hypot(r.width - x, r.height - y)) + 20;
     SFX.play('ink');
-    gsap.fromTo(sec, { clipPath: `circle(0px at ${x}px ${y}px)` },
-      { clipPath: `circle(${R}px at ${x}px ${y}px)`, duration: 1.25, ease: 'power3.inOut', onComplete: () => gsap.set(sec, { clearProps: 'clipPath' }) });
+    const st = sec._inkCirc; st.x = x; st.y = y; st.r = 0;            // shared with the ink layer
+    const done = () => { gsap.killTweensOf(st); sec.style.clipPath = ''; sec._inkCirc = null; };
+    gsap.to(st, { r: R, duration: 1.25, ease: 'power3.inOut', onUpdate: () => { sec.style.clipPath = `circle(${st.r}px at ${x}px ${y}px)`; }, onComplete: done });
     // safety net: never leave a section hidden (e.g. tab backgrounded mid-reveal)
-    setTimeout(() => { gsap.killTweensOf(sec, 'clipPath'); gsap.set(sec, { clearProps: 'clipPath' }); }, 2500);
+    setTimeout(done, 2500);
   }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
 
   /* 3A · stats slam in, one after another */
@@ -1441,6 +1450,140 @@ const liquidTick = (() => {
     viewMat.uniforms.scroll.value = scrollY / maxScroll;
     renderer.render(viewScene, cam);
   };
+})();
+
+
+/* ============ ink in the white sections (desktop only) ============ */
+(() => {
+  if (reduce || !matchMedia('(pointer: fine) and (min-width: 900px)').matches) return;
+  const cv = document.getElementById('inkLayer');
+  const gl = cv.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true });
+  if (!gl) return;
+  const N = 10, S = 4;
+  const fs = `#version 300 es
+  precision highp float;
+  uniform vec2 uRes; uniform float uTime; uniform float uDpr;
+  uniform vec3 uPts[${N}];
+  uniform vec4 uRect[${S}]; uniform vec3 uCirc[${S}]; uniform int uCount;
+  out vec4 o;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+    return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+  const mat2 R = mat2(1.6, 1.2, -1.2, 1.6);
+  float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 4; i++){ v += a * n(p); p = R * p; a *= .5; } return v; }
+  float fbm3(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 3; i++){ v += a * n(p); p = R * p; a *= .5; } return v; }
+  vec2 warp(vec2 p){ vec2 q = p / uDpr;
+    vec2 w  = vec2(fbm3(q * .0028 + uTime * .09), fbm3(q * .0028 + 7.3 - uTime * .08)) - .5;
+    vec2 w2 = vec2(n(q * .011 + 3.1 + uTime * .2), n(q * .011 + 9.4 - uTime * .18)) - .5;
+    return (w * 200. + w2 * 40.) * uDpr; }
+  float field(vec2 p){ float f = 0.;
+    for (int i = 0; i < ${N}; i++){ vec2 d = p - uPts[i].xy; f += uPts[i].z * uPts[i].z / (dot(d, d) + 1.); } return f * .26; }
+  vec3 smoke(vec2 uv, vec2 sc){
+    float t = uTime * .05; uv *= 1.6;
+    vec2 q = vec2(fbm(uv + vec2(0., t)), fbm(uv + vec2(5.2, 1.3) - t));
+    vec2 r = vec2(fbm(uv + 4. * q + vec2(1.7, 9.2) + t * 1.4), fbm(uv + 4. * q + vec2(8.3, 2.8) - t * 1.1));
+    float d = fbm(uv * 1.7 + 4.2 * r);
+    float lit = smoothstep(.18, .72, d);
+    float detail = fbm(uv * 6. + 2. * r + t * 2.);
+    float hh = clamp(sc.x * .95 + sc.y * .3 - .18 + (fbm(uv * .5 + q * .5 + vec2(t * .5, -t * .3)) - .5) * 1.3, 0., 1.);
+    vec3 c = mix(vec3(.10, .22, 1.), vec3(.545, .357, 1.), smoothstep(0., .4, hh));
+    c = mix(c, vec3(.95, .30, .92), smoothstep(.38, .72, hh));
+    c = mix(c, vec3(1., .70, .30), smoothstep(.78, 1., hh) * .9);
+    c = mix(c, vec3(.50, .99, .94), smoothstep(.62, .86, q.y) * .45);
+    c *= .08 + 1.15 * lit * (.7 + .5 * detail);
+    c += pow(lit, 3.) * .28 * mix(vec3(.85, .9, 1.), vec3(1., .85, .95), hh);
+    return c; }
+  void main(){
+    vec2 p = gl_FragCoord.xy;
+    // only paint inside the white sections, and only the part their reveal has uncovered
+    bool inside = false; float cut = 1.;
+    for (int i = 0; i < ${S}; i++){
+      if (i >= uCount) break;
+      vec4 r = uRect[i];
+      if (p.x >= r.x && p.x <= r.z && p.y >= r.y && p.y <= r.w) {
+        inside = true;
+        vec3 c = uCirc[i];
+        if (c.z >= 0.) cut = clamp(c.z - length(p - c.xy) + .5, 0., 1.);
+      }
+    }
+    if (!inside || cut <= 0.) { o = vec4(0.); return; }
+    vec3 paper = vec3(1.);
+    float near = 1e9;
+    for (int i = 0; i < ${N}; i++) near = min(near, length(p - uPts[i].xy) - uPts[i].z * 2.);
+    if (near > 160. * uDpr) { o = vec4(paper * cut, cut); return; }
+    vec2 wp = p + warp(p);
+    float aa = 3. / max(uPts[0].z, 1.);
+    float m  = clamp((field(wp) - 1.) / aa + .5, 0., 1.);
+    float sh = clamp((field(wp - vec2(16., -14.) * uDpr) - 1.) / (aa * 2.) + .5, 0., 1.);
+    vec3 col = paper - sh * .06;
+    if (m > 0.) col = mix(col, smoke(p / uRes.y, p / uRes), m);
+    o = vec4(col * cut, cut);
+  }`;
+  const vs = `#version 300 es
+  in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+  const mk = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x);
+    if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  const prog = gl.createProgram();
+  try { gl.attachShader(prog, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog)); }
+  catch (e) { console.warn('ink layer off:', e.message); return; }
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const aL = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(aL); gl.vertexAttribPointer(aL, 2, gl.FLOAT, false, 0, 0);
+  const U = k => gl.getUniformLocation(prog, k);
+  const uRes = U('uRes'), uTime = U('uTime'), uDpr = U('uDpr'), uPts = U('uPts'), uRect = U('uRect'), uCirc = U('uCirc'), uCount = U('uCount');
+  gl.clearColor(0, 0, 0, 0);
+  document.documentElement.classList.add('ink-on');
+
+  const secs = [...document.querySelectorAll('section.light')].slice(0, S);
+  let q = 1, qMax = 1, W = 0, H = 0;
+  const setScale = v => { q = Math.max(.45, Math.min(qMax, v)); W = Math.floor(innerWidth * q); H = Math.floor(innerHeight * q); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };
+  const resize = () => { qMax = Math.min(devicePixelRatio || 1, 1, Math.sqrt(1.6e6 / (innerWidth * innerHeight))); setScale(qMax); };
+  addEventListener('resize', resize); resize();
+
+  const pts = Array.from({ length: N }, () => ({ x: P.x, y: P.y }));
+  const ptsA = new Float32Array(N * 3), rectA = new Float32Array(S * 4), circA = new Float32Array(S * 3);
+  const px = new Uint8Array(4);
+  let size = 0, gpu = 5, frameNo = 0, lastTune = 0, drew = false;
+
+  function draw(now) {
+    requestAnimationFrame(draw);
+    if (document.hidden) return;
+    // which white sections are on screen, and is the cursor over one of them?
+    let count = 0, over = false;
+    for (const sec of secs) {
+      const r = sec.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= innerHeight) continue;
+      if (P.active && P.x >= r.left && P.x <= r.right && P.y >= r.top && P.y <= r.bottom) over = true;
+      rectA.set([r.left * q, H - r.bottom * q, r.right * q, H - r.top * q], count * 4);
+      const c = sec._inkCirc;
+      if (c === undefined || c === null) circA.set([0, 0, -1], count * 3);
+      else circA.set([(r.left + c.x) * q, H - (r.top + c.y) * q, c.r * q], count * 3);
+      count++;
+    }
+    if (!count) { if (drew) { gl.clear(gl.COLOR_BUFFER_BIT); drew = false; } return; }
+    drew = true;
+    // the ink grows when the cursor is over a white section and drains away when it leaves
+    size += ((over ? 1 : 0) - size) * .08;
+    pts[0].x += (P.x - pts[0].x) * .16; pts[0].y += (P.y - pts[0].y) * .16;
+    for (let i = 1; i < N; i++) { pts[i].x += (pts[i - 1].x - pts[i].x) * .32; pts[i].y += (pts[i - 1].y - pts[i].y) * .32; }
+    const base = Math.max(120, Math.min(200, Math.min(innerWidth, innerHeight) * .17)) * size;
+    for (let i = 0; i < N; i++) ptsA.set([pts[i].x * q, H - pts[i].y * q, base * (1 - (i / N) * .7) * q], i * 3);
+
+    gl.uniform2f(uRes, W, H); gl.uniform1f(uTime, now / 1000); gl.uniform1f(uDpr, q);
+    gl.uniform3fv(uPts, ptsA); gl.uniform4fv(uRect, rectA); gl.uniform3fv(uCirc, circA); gl.uniform1i(uCount, count);
+    const timed = ++frameNo % 20 === 0, t0 = timed ? performance.now() : 0;
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (timed) {
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gpu += (performance.now() - t0 - gpu) * .35;
+      if (now - lastTune > 1200) {
+        if (gpu > 9 && q > .46) { setScale(q * .85); lastTune = now; }
+        else if (gpu < 4 && q < qMax) { setScale(q * 1.08); lastTune = now; }
+      }
+    }
+  }
+  requestAnimationFrame(draw);
 })();
 
 /* ============ camera mascot: head follows the cursor ============ */
