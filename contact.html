@@ -53,7 +53,7 @@
   /* header (same as the home page) */
   header.site { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 18px var(--gutter); transition: background .4s, padding .4s; }
   header.site.is-scrolled { background: rgba(4,9,30,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding-top: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-  .brand img { width: 128px; height: auto; }
+  .brand img { width: auto; height: 50px; }
   .menu { display: flex; align-items: center; gap: 30px; }
   .menu a.lnk { position: relative; font-size: 14px; font-weight: 500; color: var(--grey); }
   .menu a.lnk::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease); }
@@ -63,7 +63,7 @@
   .burger { display: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); place-items: center; }
   .burger i { display: block; width: 16px; height: 1.5px; background: var(--grey); box-shadow: 0 5px 0 var(--grey), 0 -5px 0 var(--grey); }
   @media (max-width: 900px) { .menu a.lnk { display: none; } .burger { display: grid; } .menu { gap: 10px; } }
-  @media (max-width: 480px) { .menu .btn { display: none; } .brand img { width: 108px; } }
+  @media (max-width: 480px) { .menu .btn { display: none; } .brand img { height: 42px; } }
   .drawer { position: fixed; inset: 0; z-index: 60; background: rgba(4,9,30,.97); display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 var(--gutter); transform: translateY(-100%); transition: transform .7s var(--ease); }
   .drawer.is-open { transform: none; }
   .drawer a { font-size: 34px; font-weight: 600; color: #fff; }
@@ -271,5 +271,6 @@
   document.getElementById('drawerClose').addEventListener('click', () => drawer.classList.remove('is-open'));
 })();
 </script>
+<script type="module" src="assets/fx.js"></script>
 </body>
 </html>

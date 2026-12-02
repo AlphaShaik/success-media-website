@@ -56,7 +56,7 @@
   /* ---------- header ---------- */
   header.site { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 18px var(--gutter); transition: background .4s, padding .4s; }
   header.site.is-scrolled { background: rgba(4,9,30,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding-top: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-  .brand img { width: 128px; height: auto; }
+  .brand img { width: auto; height: 50px; }
   .menu { display: flex; align-items: center; gap: 30px; }
   .menu a.lnk { position: relative; font-size: 14px; font-weight: 500; color: var(--grey); }
   .menu a.lnk::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease); }
@@ -70,7 +70,7 @@
     .burger { display: grid; }
     .menu { gap: 10px; }
   }
-  @media (max-width: 480px) { .menu .btn { display: none; } .brand img { width: 108px; } }
+  @media (max-width: 480px) { .menu .btn { display: none; } .brand img { height: 42px; } }
   .drawer { position: fixed; inset: 0; z-index: 60; background: rgba(4,9,30,.97); display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 var(--gutter); transform: translateY(-100%); transition: transform .7s var(--ease); }
   .drawer.is-open { transform: none; }
   .drawer a { font-size: 34px; font-weight: 600; color: #fff; }
@@ -206,7 +206,7 @@
   footer.site { background: var(--navy); border-top: 1px solid var(--line); padding: 70px var(--gutter) 34px; }
   .f-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px; }
   @media (max-width: 760px) { .f-grid { grid-template-columns: 1fr; } }
-  .f-grid img { width: 140px; margin-bottom: 20px; }
+  .f-grid img { width: 96px; margin-bottom: 20px; }
   .f-grid p { color: var(--muted); max-width: 340px; }
   .f-grid h4 { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
   .f-grid ul { list-style: none; display: grid; gap: 10px; }
@@ -293,7 +293,7 @@
       radial-gradient(30vmax 26vmax at 50% 100%, rgba(172,93,250,.26), transparent 70%), var(--navy);
     animation: drift 18s ease-in-out infinite alternate; }
   @keyframes drift { to { transform: translate3d(2vmax, -2vmax, 0) scale(1.05); } }
-  main, header.site, footer.site { position: relative; z-index: 2; }
+  main, footer.site { position: relative; z-index: 2; }
   .menu a.lnk.is-current { color: #fff; }
   .menu a.lnk.is-current::after { transform: scaleX(1); }
 

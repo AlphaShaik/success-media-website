@@ -91,7 +91,7 @@
   @keyframes introDrift { from { scale: 1.12; } to { scale: 1.03; } }
   #intro > :not(.intro-bg):not(.intro-skip) { position: relative; z-index: 1; }
   .intro-skip { z-index: 1; }
-  .intro-logo { width: 150px; opacity: .95; }
+  .intro-logo { width: 120px; opacity: .95; }
   .lens { width: 170px; height: 170px; border-radius: 50%; position: relative; display: grid; place-items: center;
     background: conic-gradient(from 0deg, rgba(237,203,136,.0), rgba(237,203,136,.9), rgba(237,203,136,.0) 40%, rgba(237,203,136,.8) 70%, rgba(237,203,136,0));
     padding: 2px; animation: spin 14s linear infinite; }
@@ -140,7 +140,7 @@
   /* ---------- header ---------- */
   header.site { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 18px var(--gutter); transition: background .4s, padding .4s; }
   header.site.is-scrolled { background: rgba(4,9,30,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding-top: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-  .brand img { width: 128px; height: auto; }
+  .brand img { width: auto; height: 50px; }
   .menu { display: flex; align-items: center; gap: 30px; }
   .menu a.lnk { position: relative; font-size: 14px; font-weight: 500; color: var(--grey); }
   .menu a.lnk::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease); }
@@ -154,7 +154,7 @@
     .burger { display: grid; }
     .menu { gap: 10px; }
   }
-  @media (max-width: 480px) { .menu .btn { display: none; } .brand img { width: 108px; } }
+  @media (max-width: 480px) { .menu .btn { display: none; } .brand img { height: 42px; } }
   .drawer { position: fixed; inset: 0; z-index: 60; background: rgba(4,9,30,.97); display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 var(--gutter); transform: translateY(-100%); transition: transform .7s var(--ease); }
   .drawer.is-open { transform: none; }
   .drawer a { font-size: 34px; font-weight: 600; color: #fff; }
@@ -175,11 +175,12 @@
   .tilt.reveal.is-tilting { transition: opacity 1s var(--ease), translate 1s var(--ease), transform .12s linear; }
 
   /* ---------- hero ---------- */
-  .hero { min-height: 100vh; min-height: 100svh; padding-top: 150px; padding-bottom: 0; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; }
+  .hero { min-height: 100vh; min-height: 100svh; padding-top: 150px; padding-bottom: 0; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+  .hero-copy { width: 100%; max-width: 1240px; text-align: left; }
   /* 3D phone floating partly in front of the headline */
   #phone3d { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .6s; will-change: transform; }
   #phone3d.is-on { opacity: 1; }
-  .hero h1 { font-size: clamp(40px, 7.6vw, 112px); line-height: .98; font-weight: 800; letter-spacing: -.045em; color: #fff; }
+  .hero h1 { font-size: clamp(40px, 6.4vw, 100px); line-height: .98; font-weight: 800; letter-spacing: -.045em; color: #fff; }
   .hero h1 .ln { display: block; overflow: hidden; padding-bottom: .06em; }
   .hero h1 .ln > span { display: inline-block; transform: translateY(105%); transition: transform 1.2s var(--ease); }
   .is-ready .hero h1 .ln > span { transform: none; }
@@ -188,16 +189,27 @@
   .rotator b { grid-area: 1 / 1; font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; transform: translateY(110%); transition: transform .8s var(--ease); padding-right: .04em; justify-self: start; white-space: nowrap; }
   .rotator b.is-on { transform: none; }
   .rotator b.is-out { transform: translateY(-110%); }
-  .hero .lead { margin: 26px auto 0; text-align: center; opacity: 0; transition: opacity 1s .5s; }
-  .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 30px; opacity: 0; transition: opacity 1s .7s; }
+  .hero .lead { margin: 26px 0 0; text-align: left; opacity: 0; transition: opacity 1s .5s; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; justify-content: flex-start; margin-top: 30px; opacity: 0; transition: opacity 1s .7s; }
   .is-ready .hero .lead, .is-ready .hero-ctas { opacity: 1; }
-  .socials { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
+  .socials { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-start; margin-top: 22px; }
   .socials a { font-size: 12px; font-weight: 500; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); transition: border-color .3s, color .3s; }
   .socials a:hover { border-color: var(--gold); color: var(--gold); }
   .stage { width: min(1100px, 100%); margin-top: 48px; perspective: 1400px; }
   .phones { transform-style: preserve-3d; will-change: transform; transform: translateY(80px); opacity: 0; transition: opacity 1.4s .6s, transform 1.4s .6s var(--ease); }
   .is-ready .phones { opacity: 1; transform: none; }
-  .phones img { width: 100%; filter: drop-shadow(0 40px 60px rgba(0,0,0,.55)); }
+  .phones { position: relative; aspect-ratio: 16 / 9; container-type: inline-size; clip-path: inset(-200px -200px 0 -200px); }
+  .ph { position: absolute; margin: 0; aspect-ratio: 9 / 19.5; border-radius: 4.6cqw; padding: .9cqw; background: #05070f;
+        box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 40px 70px -10px rgba(0,0,0,.6); }
+  .ph video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 3.8cqw; background: #0a1230; }
+  .ph::after { content: ""; position: absolute; top: 2.2cqw; left: 50%; width: 26%; height: 1.9cqw; translate: -50% 0; border-radius: 99px; background: #000; }
+  .ph-c { left: 50%; translate: -50% 0; top: 6%; width: 36%; z-index: 2; padding: 2.1cqw; border-radius: 6.4cqw; background: linear-gradient(135deg, #80FCF0, #8B5BFF 55%, #AC5DFA); }
+  .ph-c video { border-radius: 4.6cqw; }
+  .ph-c::after { top: 3.6cqw; }
+  .ph-l, .ph-r { top: 22%; width: 28%; z-index: 1; }
+  .ph-l { left: 9%; rotate: -4deg; }
+  .ph-r { right: 9%; rotate: 4deg; }
+  @media (max-width: 700px) { .phones { aspect-ratio: 4 / 3; } .ph-c { width: 46%; } .ph-l, .ph-r { width: 34%; top: 20%; } .ph-l { left: 1%; } .ph-r { right: 1%; } }
   .scroll-cue { position: absolute; left: var(--gutter); bottom: 28px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: flex; gap: 10px; align-items: center; }
   .scroll-cue i { width: 1px; height: 34px; background: linear-gradient(var(--gold), transparent); animation: drip 2s ease-in-out infinite; transform-origin: top; }
   @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
@@ -356,7 +368,7 @@
   footer.site { background: var(--navy); border-top: 1px solid var(--line); padding: 70px var(--gutter) 34px; }
   .f-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px; }
   @media (max-width: 760px) { .f-grid { grid-template-columns: 1fr; } }
-  .f-grid img { width: 140px; margin-bottom: 20px; }
+  .f-grid img { width: 96px; margin-bottom: 20px; }
   .f-grid p { color: var(--muted); max-width: 340px; }
   .f-grid h4 { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
   .f-grid ul { list-style: none; display: grid; gap: 10px; }
@@ -556,6 +568,7 @@
   <!-- 01 · Hero -->
   <section class="hero">
     <canvas id="phone3d" aria-hidden="true"></canvas>
+    <div class="hero-copy">
     <h1>
       <span class="ln"><span>We know what</span></span>
       <span class="ln"><span>works on <span class="rotator" id="rotator"><b class="is-on">TikTok</b><b>Instagram</b><b>Facebook</b><b>YouTube</b><b>LinkedIn</b></span></span></span>
@@ -571,7 +584,12 @@
       <a href="https://www.instagram.com/the_successequation" target="_blank" rel="noopener" data-hover>Instagram</a>
       <a href="https://www.facebook.com/thesuccessequationza" target="_blank" rel="noopener" data-hover>Facebook</a>
     </div>
-    <div class="stage"><div class="phones" id="phones"><img src="assets/phones.png" alt="Success Media client content on TikTok, YouTube and Instagram" /></div></div>
+    </div>
+    <div class="stage"><div class="phones" id="phones" aria-label="Videos Success Media made for clients">
+      <figure class="ph ph-l"><video src="assets/video/melt.mp4" poster="assets/video/melt.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Melt video"></video></figure>
+      <figure class="ph ph-c"><video src="assets/video/licurish.mp4" poster="assets/video/licurish.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Licurish Clinic Dainfern video"></video></figure>
+      <figure class="ph ph-r"><video src="assets/video/dev-data.mp4" poster="assets/video/dev-data.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Galaxy Dev and Data video"></video></figure>
+    </div></div>
     <div class="scroll-cue"><i></i>Scroll</div>
   </section>
 
@@ -964,6 +982,14 @@ setInterval(() => {
   // reset the old word below without animation
   setTimeout(() => { cur.style.transition = 'none'; cur.classList.remove('is-out'); cur.offsetWidth; cur.style.transition = ''; }, 820);
 }, 2200);
+
+/* ============ hero phone videos: muted, play only while the hero is on screen ============ */
+(() => {
+  const vids = [...document.querySelectorAll('.phones video')];
+  vids.forEach(v => { v.muted = true; v.defaultMuted = true; v.volume = 0; });
+  const play = on => vids.forEach(v => on ? v.play().catch(() => {}) : v.pause());
+  new IntersectionObserver(es => play(es[0].isIntersecting)).observe(document.getElementById('phones'));
+})();
 
 /* ============ phones tilt ============ */
 const phones = document.getElementById('phones');
@@ -1795,10 +1821,23 @@ const liquidTick = (() => {
   const logoImg = new Image(); logoImg.src = 'assets/logo.png';
   Promise.all([logoImg.decode().catch(() => null), document.fonts ? document.fonts.ready : null]).then(() => drawScreen(logoImg.naturalWidth ? logoImg : null));
 
+  /* --- the SM Animation reel plays on the screen (muted); the drawn screen shows until it is ready --- */
+  const vid = document.createElement('video');
+  Object.assign(vid, { src: 'assets/video/sm-animation.mp4', muted: true, defaultMuted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' });
+  vid.setAttribute('muted', ''); vid.setAttribute('playsinline', '');
+  const vidTex = new THREE.VideoTexture(vid); vidTex.colorSpace = THREE.SRGBColorSpace;
+  let screenMat = null, screenAspect = 540 / 1170;
+  const fitVideo = () => {            // cover-crop the 9:16 video to the screen's shape
+    const va = (vid.videoWidth || 9) / (vid.videoHeight || 16);
+    if (va > screenAspect) { vidTex.repeat.set(screenAspect / va, 1); vidTex.offset.set((1 - screenAspect / va) / 2, 0); }
+    else { vidTex.repeat.set(1, va / screenAspect); vidTex.offset.set(0, (1 - va / screenAspect) / 2); }
+  };
+  vid.addEventListener('playing', () => { fitVideo(); if (screenMat && screenMat.emissiveMap !== vidTex) { screenMat.emissiveMap = vidTex; screenMat.needsUpdate = true; } }, { once: true });
+
   /* --- geometry from the compact binary --- */
   const mn = meta.min, mx = meta.max;
   const mat = name => {
-    if (name === 'Screen') return new THREE.MeshPhysicalMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 1.05, roughness: .12, metalness: 0, clearcoat: 1, clearcoatRoughness: .05 });
+    if (name === 'Screen') return screenMat = new THREE.MeshPhysicalMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 1.05, roughness: .12, metalness: 0, clearcoat: 1, clearcoatRoughness: .05 });
     if (name === 'Body_Phone' || name.startsWith('All_Button') || name === 'Antena' || name === 'Sim_Card')
       return new THREE.MeshPhysicalMaterial({ color: 0x1a1d2b, metalness: .75, roughness: .32, clearcoat: .4, clearcoatRoughness: .3 });
     if (name.includes('Lens') || name.includes('Optic')) return new THREE.MeshPhysicalMaterial({ color: 0x0b0f24, metalness: .2, roughness: .05, clearcoat: 1, iridescence: .6 });
@@ -1819,6 +1858,7 @@ const liquidTick = (() => {
       // planar UVs across the screen face
       geo.computeBoundingBox(); const b = geo.boundingBox, uv = new Float32Array(g.verts * 2);
       for (let i = 0; i < g.verts; i++) { uv[i * 2] = (pos[i * 3] - b.min.x) / (b.max.x - b.min.x); uv[i * 2 + 1] = (pos[i * 3 + 1] - b.min.y) / (b.max.y - b.min.y); }
+      screenAspect = (b.max.x - b.min.x) / (b.max.y - b.min.y);
       geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     }
     geo = utils.toCreasedNormals(geo, Math.PI / 5);   // smooth curves, crisp edges
@@ -1833,12 +1873,17 @@ const liquidTick = (() => {
   function layout() {
     const r = hero.getBoundingClientRect(), hr = h1.getBoundingClientRect();
     ch = r.height;
-    const small = innerWidth < 700;
-    PH = small ? Math.min(innerHeight * .2, 160) : Math.max(250, Math.min(innerHeight * .38, 360));
+    // right edge of the copy, allowing for the longest word the rotator can show
+    let textRight = 0;
+    hero.querySelectorAll('.hero-copy .ln > span, .hero-copy .lead, .hero-copy .hero-ctas > *').forEach(el => { textRight = Math.max(textRight, el.getBoundingClientRect().right); });
+    const rot = hero.querySelector('.rotator');
+    if (rot) { const rl = rot.getBoundingClientRect().left; rot.querySelectorAll('b').forEach(b => { textRight = Math.max(textRight, rl + b.scrollWidth); }); }
+    const room = innerWidth - textRight;
+    const small = innerWidth < 900 || room < 300;
+    PH = small ? Math.min(innerHeight * .2, 160) : Math.max(250, Math.min(innerHeight * .42, 380, room * 1.1));
     box = Math.round(PH * 1.45);
-    const l1 = h1.querySelector('.ln > span'), textRight = l1 ? l1.getBoundingClientRect().right : hr.right;
-    const ax = small ? innerWidth - PH * .2 : Math.min(textRight + PH * .32, innerWidth - PH * .34);   // phones: peeks in from the right edge
-    const ay = small ? Math.max((hr.top - r.top) + PH * .35, 96 + PH / 2) : Math.max((hr.top - r.top) + PH * .1, 92 + PH / 2);   // stay below the header
+    const ax = small ? innerWidth - PH * .14 : textRight + room / 2;   // small screens: peeks in from the right edge
+    const ay = small ? Math.max((hr.top - r.top) + PH * .3, 96 + PH / 2) : Math.max((hr.top - r.top) + hr.height * .7, 120 + PH / 2);   // stay below the header
     left = ax - r.left - box / 2; top = ay - box / 2;
     canvas.style.width = canvas.style.height = box + 'px';
     rnd.setSize(box, box, false); cam.aspect = 1; cam.updateProjectionMatrix();
@@ -1850,9 +1895,9 @@ const liquidTick = (() => {
   /* --- motion --- */
   const S = { pop: 0, rx: 0, ry: 0 };
   let started = false, visible = true;
-  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(hero);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (started) visible ? vid.play().catch(() => {}) : vid.pause(); }).observe(hero);
   const start = () => {
-    if (started) return; started = true; canvas.classList.add('is-on');
+    if (started) return; started = true; canvas.classList.add('is-on'); vid.play().catch(() => {});
     if (reduce || !window.gsap) { S.pop = 1; return; }
     gsap.to(S, { pop: 1, duration: 1.4, ease: 'back.out(1.5)', delay: .45, onStart: () => SFX.play('whoosh') });
   };

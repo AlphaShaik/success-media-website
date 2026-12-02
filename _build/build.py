@@ -103,6 +103,7 @@ def footer(p):
   </div>
 </footer>
 <script src="{p}assets/site.js"></script>
+<script type="module" src="{p}assets/fx.js"></script>
 </body>
 </html>
 '''
