@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Contact Us | Success Media</title>
+<meta name="description" content="Talk to Success Media about content that gets people talking. Call 074 696 6058 or send us a message." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy: #04091E; --navy-2: #0a1230; --navy-3: #111a3d;
+    --gold: #EDCB88; --grey: #DADADA; --cyan: #80FCF0; --violet: #8B5BFF; --purple: #AC5DFA;
+    --muted: rgba(218,218,218,.66); --line: rgba(218,218,218,.12);
+    --grad: linear-gradient(95deg, var(--cyan) 0%, var(--violet) 55%, var(--purple) 100%);
+    --ease: cubic-bezier(.2,.8,.2,1); --gutter: clamp(16px, 4vw, 56px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--navy); }
+  body { font-family: Sora, system-ui, sans-serif; color: var(--grey); background: var(--navy); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  @media (pointer: fine) { html, body, a, button { cursor: none; } }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; }
+  img { display: block; max-width: 100%; }
+
+  /* aurora that drifts toward the cursor */
+  .aurora { position: fixed; inset: -20vmax; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(40vmax 34vmax at calc(22% + var(--ax, 0px)) calc(72% + var(--ay, 0px)), rgba(128,252,240,.20), transparent 70%),
+      radial-gradient(42vmax 38vmax at calc(78% - var(--ax, 0px)) calc(30% - var(--ay, 0px)), rgba(139,91,255,.42), transparent 70%),
+      radial-gradient(30vmax 26vmax at 50% 100%, rgba(172,93,250,.28), transparent 70%), var(--navy);
+    animation: drift 18s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate3d(2vmax, -2vmax, 0) scale(1.05); } }
+  main, header.site, footer.site { position: relative; z-index: 2; }
+
+  /* cursor */
+  .c-dot, .c-ring { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; border-radius: 50%; transform: translate3d(-100px,-100px,0); transition: opacity .25s; }
+  .c-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--gold); }
+  .c-ring { width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 1.5px solid rgba(237,203,136,.7); transition: width .4s var(--ease), height .4s var(--ease), margin .4s var(--ease), background .3s, opacity .25s; }
+  .c-ring.is-hover { width: 58px; height: 58px; margin: -29px 0 0 -29px; background: rgba(237,203,136,.12); }
+  .in-frame .c-dot, .in-frame .c-ring { opacity: 0; }
+  @media (pointer: coarse) { .c-dot, .c-ring { display: none; } }
+
+  /* buttons */
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 26px; border-radius: 999px; font-weight: 600; font-size: 15px; white-space: nowrap; transition: background .3s, color .3s, border-color .3s; }
+  .btn-gold { background: var(--gold); color: var(--navy); box-shadow: 0 10px 30px -10px rgba(237,203,136,.6); }
+  .btn-gold:hover { background: #f6dba3; }
+  .btn-ghost { border: 1px solid rgba(218,218,218,.35); color: #fff; }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .magnetic { display: inline-block; }
+
+  /* header (same as the home page) */
+  header.site { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 18px var(--gutter); transition: background .4s, padding .4s; }
+  header.site.is-scrolled { background: rgba(4,9,30,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding-top: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .brand img { width: 128px; height: auto; }
+  .menu { display: flex; align-items: center; gap: 30px; }
+  .menu a.lnk { position: relative; font-size: 14px; font-weight: 500; color: var(--grey); }
+  .menu a.lnk::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease); }
+  .menu a.lnk:hover, .menu a.lnk.is-current { color: #fff; }
+  .menu a.lnk:hover::after, .menu a.lnk.is-current::after { transform: scaleX(1); transform-origin: left; }
+  .menu .btn { padding: 11px 20px; font-size: 14px; }
+  .burger { display: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); place-items: center; }
+  .burger i { display: block; width: 16px; height: 1.5px; background: var(--grey); box-shadow: 0 5px 0 var(--grey), 0 -5px 0 var(--grey); }
+  @media (max-width: 900px) { .menu a.lnk { display: none; } .burger { display: grid; } .menu { gap: 10px; } }
+  @media (max-width: 480px) { .menu .btn { display: none; } .brand img { width: 108px; } }
+  .drawer { position: fixed; inset: 0; z-index: 60; background: rgba(4,9,30,.97); display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 var(--gutter); transform: translateY(-100%); transition: transform .7s var(--ease); }
+  .drawer.is-open { transform: none; }
+  .drawer a { font-size: 34px; font-weight: 600; color: #fff; }
+  .drawer .close { position: absolute; top: 22px; right: var(--gutter); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+
+  /* page */
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  .contact { padding: clamp(130px, 16vw, 180px) var(--gutter) clamp(80px, 10vw, 130px); }
+  .grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(36px, 6vw, 90px); align-items: start; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
+  .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--gold); }
+  h1 { font-size: clamp(38px, 5.4vw, 72px); line-height: 1.03; font-weight: 800; letter-spacing: -.04em; color: #fff; }
+  .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); font-size: clamp(15px, 1.4vw, 18px); max-width: 520px; margin-top: 22px; }
+  .info { display: grid; gap: 14px; margin-top: 36px; }
+  .info-card { --mx: 50%; --my: 50%; display: flex; gap: 18px; align-items: center; padding: 20px 22px; border-radius: 20px; border: 1px solid var(--line);
+    background: radial-gradient(320px circle at var(--mx) var(--my), rgba(237,203,136,.10), transparent 60%), rgba(10,18,48,.6); transition: border-color .3s; }
+  .info-card:hover { border-color: rgba(237,203,136,.4); }
+  .info-card .ico { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: rgba(128,252,240,.08); border: 1px solid rgba(128,252,240,.25); }
+  .info-card .ico svg { width: 22px; height: 22px; stroke: var(--cyan); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .info-card small { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .info-card b { display: block; color: #fff; font-size: 18px; font-weight: 600; }
+  .info-card b.gold { color: var(--gold); font-size: 22px; }
+  .socials { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .socials a { font-size: 12px; font-weight: 500; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); transition: border-color .3s, color .3s; }
+  .socials a:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* the window onto the original site's contact form */
+  .window { position: relative; border-radius: 26px; padding: 1px; background: linear-gradient(140deg, rgba(237,203,136,.55), rgba(139,91,255,.35) 45%, rgba(128,252,240,.25)); box-shadow: 0 40px 80px -40px rgba(0,0,0,.7), 0 0 80px -30px rgba(139,91,255,.5); }
+  .window-in { border-radius: 25px; background: rgba(4,9,30,.92); overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+  .bar .dots { display: flex; gap: 7px; }
+  .bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(218,218,218,.22); }
+  .bar .dots i:first-child { background: var(--gold); }
+  .bar b { color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; }
+  @media (max-width: 420px) { .bar span { display: none; } .bar { padding: 14px 18px; } .frame-box { margin: 16px; } }
+  .bar span { margin-left: auto; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .bar span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #48d597; box-shadow: 0 0 10px rgba(72,213,151,.8); }
+  .frame-box { position: relative; overflow: hidden; margin: 22px; transition: height .4s var(--ease);
+    /* room below the form for its notices; the old page's next section starts just past this, so fade the very bottom */
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
+  .frame-box iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; opacity: 0; transition: opacity .6s; }
+  .frame-box.is-loaded iframe { opacity: 1; }
+  .skeleton { position: absolute; inset: 0; display: grid; gap: 14px; grid-template-rows: auto auto 1fr auto; transition: opacity .4s; }
+  .frame-box.is-loaded .skeleton { opacity: 0; pointer-events: none; }
+  .skeleton .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .skeleton i { display: block; height: 52px; border-radius: 12px; background: linear-gradient(90deg, rgba(218,218,218,.06), rgba(218,218,218,.13), rgba(218,218,218,.06)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+  .skeleton i.tall { height: auto; min-height: 160px; }
+  .skeleton i.btnish { width: 170px; border-radius: 999px; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .fallback { display: none; padding: 26px; color: var(--muted); }
+  .fallback a { color: var(--gold); }
+  .window.is-failed .frame-box { display: none; }
+  .window.is-failed .fallback { display: block; }
+  .note { margin-top: 16px; font-size: 13px; color: var(--muted); text-align: center; }
+
+  /* footer */
+  footer.site { background: var(--navy); border-top: 1px solid var(--line); padding: 50px var(--gutter) 30px; }
+  .f-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); }
+  .f-bottom img { width: 110px; }
+  .f-bottom a:hover { color: var(--gold); }
+
+  .reveal { opacity: 0; translate: 0 30px; transition: opacity 1s var(--ease), translate 1s var(--ease); }
+  .reveal.is-in { opacity: 1; translate: 0 0; }
+  @media (prefers-reduced-motion: reduce) { .aurora { animation: none; } .reveal { translate: none; transition: opacity .3s; } }
+</style>
+</head>
+<body>
+<div class="aurora" id="aurora" aria-hidden="true"></div>
+<div class="c-dot"></div><div class="c-ring"></div>
+
+<header class="site" id="header">
+  <a href="index.html" class="brand" data-hover><img src="assets/logo.png" alt="Success Media home" /></a>
+  <nav class="menu">
+    <a class="lnk" href="index.html#services" data-hover>Services</a>
+    <a class="lnk" href="index.html#packages" data-hover>Packages</a>
+    <a class="lnk" href="https://www.successmedia.co.za/about-us/" data-hover>About</a>
+    <a class="lnk" href="https://www.successmedia.co.za/blog/" data-hover>Blog</a>
+    <a class="lnk is-current" href="contact.html" aria-current="page" data-hover>Contact</a>
+    <span class="magnetic" data-magnetic><a class="btn btn-gold" href="#message" data-hover>Get My Custom Quote <span aria-hidden="true">↗</span></a></span>
+    <button class="burger" id="burger" aria-label="Open menu" data-hover><i></i></button>
+  </nav>
+</header>
+<div class="drawer" id="drawer">
+  <button class="close" id="drawerClose" data-hover>Close ✕</button>
+  <a href="index.html">Home</a>
+  <a href="index.html#services">Services</a>
+  <a href="index.html#packages">Packages</a>
+  <a href="https://www.successmedia.co.za/about-us/">About</a>
+  <a href="https://www.successmedia.co.za/blog/">Blog</a>
+</div>
+
+<main>
+  <section class="contact">
+    <div class="wrap grid">
+      <div>
+        <div class="eyebrow reveal">Contact us</div>
+        <h1 class="reveal">Let's get your brand <span class="grad-text">talked about.</span></h1>
+        <p class="lead reveal">Tell us about your business and what you'd like to achieve. We'll come back to you with ideas and a custom quote.</p>
+        <div class="info">
+          <a class="info-card reveal" href="tel:+27746966058" data-hover>
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
+            <span><small>Open a chat or give us a call</small><b class="gold">074 696 6058</b></span>
+          </a>
+          <div class="info-card reveal">
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <span><small>Our address</small><b>Waterfall, Gauteng</b></span>
+          </div>
+        </div>
+        <div class="socials reveal">
+          <a href="https://www.tiktok.com/@the_successequation" target="_blank" rel="noopener" data-hover>TikTok</a>
+          <a href="https://www.youtube.com/@The_SuccessEquation" target="_blank" rel="noopener" data-hover>YouTube</a>
+          <a href="https://www.instagram.com/the_successequation" target="_blank" rel="noopener" data-hover>Instagram</a>
+          <a href="https://www.facebook.com/thesuccessequationza" target="_blank" rel="noopener" data-hover>Facebook</a>
+        </div>
+      </div>
+
+      <div id="message" class="reveal">
+        <div class="window" id="window">
+          <div class="window-in">
+            <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><b>Send us a message</b><span>Secure</span></div>
+            <!-- A window onto the contact form on successmedia.co.za, so enquiries keep going to the same place -->
+            <div class="frame-box" id="frameBox">
+              <div class="skeleton" aria-hidden="true"><div class="row"><i></i><i></i></div><i></i><i class="tall"></i><i class="btnish"></i></div>
+              <iframe id="cf" title="Contact form" src="https://www.successmedia.co.za/contact-us/" scrolling="no" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+            <div class="fallback">The form couldn't load right now. Please call us on <a href="tel:+27746966058">074 696 6058</a> or use the <a href="https://www.successmedia.co.za/contact-us/" target="_blank" rel="noopener">contact form on our main site</a>.</div>
+          </div>
+        </div>
+        <p class="note">Prefer to talk? Call <a href="tel:+27746966058" style="color: var(--gold)">074 696 6058</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap f-bottom">
+    <a href="index.html" data-hover><img src="assets/logo.png" alt="Success Media home" /></a>
+    <span>© 2026 Success Media. All rights reserved.</span>
+    <a href="tel:+27746966058" data-hover>074 696 6058</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const fine = matchMedia('(pointer: fine)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* --- the window: show only the form from the original contact page ---
+     The original page is loaded at a fixed width, then shifted and scaled so just its form fills the box.
+     Positions were measured on successmedia.co.za; they don't depend on screen height. */
+  const LAYOUTS = {
+    wide:   { w: 1200, h: 1300, x: 660, y: 539, cw: 540, ch: 650 },   // old site's desktop layout (next section starts at ~665)
+    narrow: { w: 420,  h: 1750, x: 10,  y: 951, cw: 400, ch: 620 }    // old site's phone layout (next section starts at ~628)
+  };
+  const box = document.getElementById('frameBox'), frame = document.getElementById('cf'), win = document.getElementById('window');
+  function fit() {
+    const bw = box.clientWidth, L = bw >= 470 ? LAYOUTS.wide : LAYOUTS.narrow;
+    const s = Math.min(bw / L.cw, 1.15);
+    frame.style.width = L.w + 'px'; frame.style.height = L.h + 'px';
+    frame.style.transform = `scale(${s}) translate(${-L.x}px, ${-L.y}px)`;
+    box.style.height = Math.round(L.ch * s) + 'px';
+  }
+  fit(); addEventListener('resize', fit);
+  let loaded = false;
+  frame.addEventListener('load', () => { loaded = true; setTimeout(() => box.classList.add('is-loaded'), 250); });
+  setTimeout(() => { if (!loaded) win.classList.add('is-failed'); }, 20000);   // never leave a blank box
+
+  /* --- cursor, magnetic button, card spotlight, aurora drift --- */
+  const dot = document.querySelector('.c-dot'), ring = document.querySelector('.c-ring');
+  const P = { x: innerWidth / 2, y: innerHeight / 2 }, R = { x: P.x, y: P.y }, A = { x: 0, y: 0 };
+  addEventListener('pointermove', e => { P.x = e.clientX; P.y = e.clientY; }, { passive: true });
+  document.addEventListener('pointerover', e => ring.classList.toggle('is-hover', !!e.target.closest('a, button, [data-hover]')));
+  // the cursor can't follow inside the form window (it belongs to the other site), so fade ours out there
+  box.addEventListener('pointerenter', () => document.body.classList.add('in-frame'));
+  box.addEventListener('pointerleave', () => document.body.classList.remove('in-frame'));
+  document.querySelectorAll('.info-card').forEach(c => c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+  const mags = [...document.querySelectorAll('[data-magnetic]')].map(el => ({ el, x: 0, y: 0 }));
+  const aurora = document.getElementById('aurora');
+  (function loop() {
+    R.x += (P.x - R.x) * .2; R.y += (P.y - R.y) * .2;
+    dot.style.transform = `translate3d(${P.x}px,${P.y}px,0)`; ring.style.transform = `translate3d(${R.x}px,${R.y}px,0)`;
+    if (fine) for (const m of mags) {
+      const r = m.el.getBoundingClientRect(), cx = r.left + r.width / 2 - m.x, cy = r.top + r.height / 2 - m.y;
+      const dx = P.x - cx, dy = P.y - cy, inside = Math.hypot(dx, dy) < Math.max(r.width, r.height) / 2 + 30;
+      const cap = v => Math.max(-6, Math.min(6, v));
+      m.x += ((inside ? cap(dx * .12) : 0) - m.x) * .18; m.y += ((inside ? cap(dy * .14) : 0) - m.y) * .18;
+      m.el.style.transform = `translate3d(${m.x.toFixed(2)}px,${m.y.toFixed(2)}px,0)`;
+    }
+    if (!reduce) { A.x += ((P.x / innerWidth - .5) * 60 - A.x) * .03; A.y += ((P.y / innerHeight - .5) * 40 - A.y) * .03;
+      aurora.style.setProperty('--ax', A.x.toFixed(1) + 'px'); aurora.style.setProperty('--ay', A.y.toFixed(1) + 'px'); }
+    requestAnimationFrame(loop);
+  })();
+
+  /* --- reveals, header, mobile menu --- */
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { threshold: .1 });
+  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = Math.min(i * 70, 420) + 'ms'; io.observe(el); });
+  const header = document.getElementById('header'), setHeader = () => header.classList.toggle('is-scrolled', scrollY > 40);
+  addEventListener('scroll', setHeader, { passive: true }); setHeader();
+  const drawer = document.getElementById('drawer');
+  document.getElementById('burger').addEventListener('click', () => drawer.classList.add('is-open'));
+  document.getElementById('drawerClose').addEventListener('click', () => drawer.classList.remove('is-open'));
+})();
+</script>
+</body>
+</html>
