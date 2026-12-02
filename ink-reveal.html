@@ -84,15 +84,18 @@
   float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
     return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
-  float fbm(vec2 p){ float v = 0., a = .5; mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
-    for (int i = 0; i < 5; i++){ v += a * n(p); p = m * p; a *= .5; } return v; }
+  const mat2 R = mat2(1.6, 1.2, -1.2, 1.6);
+  float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 4; i++){ v += a * n(p); p = R * p; a *= .5; } return v; }
+  float fbm3(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 3; i++){ v += a * n(p); p = R * p; a *= .5; } return v; }
 
-  float field(vec2 p){
-    // wobble the edge so it reads as liquid ink, not a circle
+  // wobble the edge so it reads as liquid ink, not a circle
+  vec2 warp(vec2 p){
     vec2 q = p / uDpr;
-    vec2 w  = vec2(fbm(q * .0028 + uTime * .09), fbm(q * .0028 + 7.3 - uTime * .08)) - .5;   // big lobes
-    vec2 w2 = vec2(fbm(q * .011 + 3.1 + uTime * .2), fbm(q * .011 + 9.4 - uTime * .18)) - .5; // ragged rim
-    p += (w * 230. + w2 * 46.) * uDpr;
+    vec2 w  = vec2(fbm3(q * .0028 + uTime * .09), fbm3(q * .0028 + 7.3 - uTime * .08)) - .5;   // big lobes
+    vec2 w2 = vec2(n(q * .011 + 3.1 + uTime * .2), n(q * .011 + 9.4 - uTime * .18)) - .5;      // ragged rim
+    return (w * 230. + w2 * 46.) * uDpr;
+  }
+  float field(vec2 p){
     float f = 0.;
     for (int i = 0; i < ${N}; i++){ vec2 d = p - uPts[i].xy; f += uPts[i].z * uPts[i].z / (dot(d, d) + 1.); }
     return f * .22;
@@ -127,13 +130,21 @@
     vec3 ink   = vec3(.016, .035, .118);
     float txt  = texture(uText, p / uRes).a;
 
-    float f  = field(p);
-    float aa = fwidth(f) + 1e-4;
-    float m  = clamp((f - 1.) / aa + .5, 0., 1.);                       // inside the blob
-    float sh = clamp((field(p - vec2(18., -16.) * uDpr) - 1.) / (fwidth(f) * 2. + 1e-4) + .5, 0., 1.);
+    // 1. cheap bounds test: most of the screen is nowhere near the ink, so skip all the noise there
+    float near = 1e9;
+    for (int i = 0; i < ${N}; i++) near = min(near, length(p - uPts[i].xy) - uPts[i].z * 1.9);
+    if (near > 175. * uDpr) { o = vec4(mix(paper, ink, txt), 1.); return; }
 
-    vec3 outside = mix(paper - sh * .055, ink, txt);                     // soft shadow + black word
-    vec3 inside  = mix(smoke(p / uRes.y, p / uRes), vec3(1.), txt);                // smoke + white word
+    // 2. blob + shadow share one wobble
+    vec2 wp  = p + warp(p);
+    float aa = 3. / uPts[0].z;                                            // ~1px edge, no derivatives needed
+    float m  = clamp((field(wp) - 1.) / aa + .5, 0., 1.);                  // inside the blob
+    float sh = clamp((field(wp - vec2(18., -16.) * uDpr) - 1.) / (aa * 2.) + .5, 0., 1.);
+    vec3 outside = mix(paper - sh * .055, ink, txt);                       // soft shadow + black word
+    if (m <= 0.) { o = vec4(outside, 1.); return; }
+
+    // 3. smoke only where the ink actually is
+    vec3 inside = mix(smoke(p / uRes.y, p / uRes), vec3(1.), txt);        // smoke + white word
     o = vec4(mix(outside, inside, m), 1.);
   }`;
 
@@ -167,13 +178,20 @@
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc);
   }
-  function resize() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
+  // render scale: soft smoke doesn't need Retina pixels; cap total pixels, then adapt to the device
+  let qMax = 1, q = 1;
+  function setScale(next) {
+    q = Math.max(.45, Math.min(qMax, next));
+    dpr = q;
     W = Math.floor(innerWidth * dpr); H = Math.floor(innerHeight * dpr);
     canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H);
     drawWord();
   }
-  addEventListener('resize', resize); resize();
+  function resize() {
+    qMax = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(1.6e6 / (innerWidth * innerHeight)));
+    setScale(Math.min(q, qMax) || qMax);
+  }
+  q = 1.25; addEventListener('resize', resize); resize();
   document.fonts && document.fonts.load('800 100px Sora').then(drawWord);
 
   /* ---------- pointer + ink trail ---------- */
@@ -187,7 +205,18 @@
   const arr = new Float32Array(N * 3);
   let speed = 0, look = { x: 0, y: 0 }, prev = { x: ptr.x, y: ptr.y };
 
+  // auto quality: every 20th frame, time how long the GPU really takes to draw (independent of the
+  // screen's refresh rate), then lower or raise the render resolution to keep it smooth
+  const px = new Uint8Array(4);
+  let gpu = 6, frameNo = 0, lastTune = 0;
+  function tune(now) {
+    if (now - lastTune < 1200) return;
+    if (gpu > 11 && q > .46) { setScale(q * .85); lastTune = now; }          // heavy: drop resolution
+    else if (gpu < 4.5 && q < qMax) { setScale(q * 1.08); lastTune = now; }  // headroom: sharpen back up
+  }
+
   function frame(now) {
+    tune(now);
     const t = now / 1000;
     // idle: the ink roams on its own; active: it chases the cursor
     const idle = !ptr.has || now - ptr.last > 2600 || reduce;
@@ -207,7 +236,9 @@
     gl.uniform2f(uRes, W, H); gl.uniform1f(uTime, reduce ? 0 : t); gl.uniform1f(uDpr, dpr);
     gl.uniform3fv(uPts, arr); gl.uniform2f(uLook, look.x, look.y);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(uText, 0);
+    const timed = ++frameNo % 20 === 0, t0 = timed ? performance.now() : 0;
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (timed) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gpu += (performance.now() - t0 - gpu) * .35; }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
