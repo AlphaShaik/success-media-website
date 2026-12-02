@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Success Media | Ink Reveal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --paper: #F3F2EF; --ink: #04091E; --muted: #6B6F80; --gold: #EDCB88; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: var(--paper); color: var(--ink); font-family: Sora, system-ui, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  @media (pointer: fine) { body, a { cursor: none; } }
+  #ink { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .ui { position: fixed; inset: 0; pointer-events: none; padding: clamp(16px, 2.6vw, 34px); display: grid; grid-template-rows: auto 1fr auto; }
+  .ui a, .ui button { pointer-events: auto; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+  .brand { display: grid; gap: 10px; max-width: 300px; }
+  .brand img { width: 92px; filter: invert(1) brightness(.15); }
+  .brand p { font-size: 15px; line-height: 1.35; }
+  .cta { justify-self: start; display: inline-flex; align-items: center; gap: 10px; background: var(--ink); color: #fff; text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 10px 16px 10px 18px; border-radius: 999px; transition: background .3s, color .3s; }
+  .cta:hover { background: var(--gold); color: var(--ink); }
+  nav { display: grid; gap: 6px; justify-items: start; }
+  nav a { display: flex; align-items: center; gap: 12px; color: var(--muted); text-decoration: none; font-size: 15px; transition: color .3s; }
+  nav a::before { content: ""; width: 16px; height: 6px; border-radius: 4px; background: #CFCFD4; transition: background .3s, width .3s; }
+  nav a:hover { color: var(--ink); }
+  nav a:hover::before { background: var(--ink); width: 22px; }
+  .bottom { display: flex; justify-content: space-between; align-items: flex-end; font-size: 12px; color: var(--muted); }
+  .bottom span { display: flex; align-items: center; gap: 10px; }
+  .bottom span::before { content: ""; width: 18px; height: 6px; border-radius: 4px; background: #CFCFD4; }
+  .bottom em { font-style: normal; }
+  .dot { position: fixed; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; mix-blend-mode: difference; pointer-events: none; z-index: 10; transform: translate3d(-50px, -50px, 0); }
+  @media (pointer: coarse) { .dot { display: none; } }
+  .fallback { position: fixed; inset: 0; display: none; place-items: center; font-size: 15vw; font-weight: 800; letter-spacing: -.05em; }
+  .no-gl .fallback { display: grid; }
+  @media (max-width: 600px) { nav { display: none; } .brand p { font-size: 13px; } }
+</style>
+</head>
+<body>
+<canvas id="ink" aria-hidden="true"></canvas>
+<div class="fallback">SUCCESS</div>
+<div class="dot" id="dot"></div>
+
+<div class="ui">
+  <div class="top">
+    <div class="brand">
+      <img src="assets/logo.png" alt="Success Media" />
+      <p>Content creation opens doors to new possibilities.</p>
+      <a class="cta" href="https://www.successmedia.co.za/contact/">Get a custom quote <span aria-hidden="true">›</span></a>
+    </div>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="index.html#services">Services</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+  <div></div>
+  <div class="bottom"><span>Success Media</span><em>Move to reveal</em></div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('ink');
+  const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false });
+  if (!gl) { document.body.classList.add('no-gl'); return; }
+
+  const WORD = 'SUCCESS';
+  const N = 14;                                  // trail points that make up the ink blob
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- shaders ---------- */
+  const vs = `#version 300 es
+  in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+  const fs = `#version 300 es
+  precision highp float;
+  uniform vec2 uRes; uniform float uTime; uniform float uDpr;
+  uniform vec3 uPts[${N}];                       // x, y, radius (device px)
+  uniform vec2 uLook;                            // cursor drift for the smoke
+  uniform sampler2D uText;
+  out vec4 o;
+
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+    return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+  float fbm(vec2 p){ float v = 0., a = .5; mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+    for (int i = 0; i < 5; i++){ v += a * n(p); p = m * p; a *= .5; } return v; }
+
+  float field(vec2 p){
+    // wobble the edge so it reads as liquid ink, not a circle
+    vec2 q = p / uDpr;
+    vec2 w  = vec2(fbm(q * .0028 + uTime * .09), fbm(q * .0028 + 7.3 - uTime * .08)) - .5;   // big lobes
+    vec2 w2 = vec2(fbm(q * .011 + 3.1 + uTime * .2), fbm(q * .011 + 9.4 - uTime * .18)) - .5; // ragged rim
+    p += (w * 230. + w2 * 46.) * uDpr;
+    float f = 0.;
+    for (int i = 0; i < ${N}; i++){ vec2 d = p - uPts[i].xy; f += uPts[i].z * uPts[i].z / (dot(d, d) + 1.); }
+    return f * .22;
+  }
+
+  vec3 smoke(vec2 uv, vec2 sc){        // sc = 0..1 screen position
+    float t = uTime * .05;
+    uv = uv * 1.6 + uLook * .12;
+    vec2 q = vec2(fbm(uv + vec2(0., t)), fbm(uv + vec2(5.2, 1.3) - t));
+    vec2 r = vec2(fbm(uv + 4. * q + vec2(1.7, 9.2) + t * 1.4), fbm(uv + 4. * q + vec2(8.3, 2.8) - t * 1.1));
+    float d = fbm(uv * 1.7 + 4.2 * r);                          // plume density
+    float lit = smoothstep(.18, .72, d);                         // mostly lit, black only in the thinnest gaps
+    float detail = fbm(uv * 6. + 2. * r + t * 2.);              // fine wisps
+    float h = clamp(sc.x * .95 + sc.y * .3 - .18 + (fbm(uv * .5 + q * .5 + vec2(t * .5, -t * .3)) - .5) * 1.3, 0., 1.);  // blue left -> purple middle -> gold top-right
+    vec3 blue   = vec3(.10, .22, 1.0);
+    vec3 violet = vec3(.545, .357, 1.0);   // #8B5BFF
+    vec3 purple = vec3(.95, .30, .92);
+    vec3 gold   = vec3(1.0, .70, .30);
+    vec3 cyan   = vec3(.50, .99, .94);     // #80FCF0
+    vec3 c = mix(blue, violet, smoothstep(.0, .4, h));
+    c = mix(c, purple, smoothstep(.38, .72, h));
+    c = mix(c, gold, smoothstep(.78, 1., h) * .9);
+    c = mix(c, cyan, smoothstep(.62, .86, q.y) * .45);
+    c *= .08 + 1.15 * lit * (.7 + .5 * detail);
+    c += pow(lit, 3.) * .28 * mix(vec3(.85, .9, 1.), vec3(1., .85, .95), h);   // bright plume cores
+    return c;
+  }
+
+  void main(){
+    vec2 p = gl_FragCoord.xy;
+    vec3 paper = vec3(.953, .949, .937);
+    vec3 ink   = vec3(.016, .035, .118);
+    float txt  = texture(uText, p / uRes).a;
+
+    float f  = field(p);
+    float aa = fwidth(f) + 1e-4;
+    float m  = clamp((f - 1.) / aa + .5, 0., 1.);                       // inside the blob
+    float sh = clamp((field(p - vec2(18., -16.) * uDpr) - 1.) / (fwidth(f) * 2. + 1e-4) + .5, 0., 1.);
+
+    vec3 outside = mix(paper - sh * .055, ink, txt);                     // soft shadow + black word
+    vec3 inside  = mix(smoke(p / uRes.y, p / uRes), vec3(1.), txt);                // smoke + white word
+    o = vec4(mix(outside, inside, m), 1.);
+  }`;
+
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  try { gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); }
+  catch (e) { console.error(e); document.body.classList.add('no-gl'); return; }
+  gl.linkProgram(prog); gl.useProgram(prog);
+
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const aLoc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+  const U = n => gl.getUniformLocation(prog, n);
+  const uRes = U('uRes'), uTime = U('uTime'), uDpr = U('uDpr'), uPts = U('uPts'), uLook = U('uLook'), uText = U('uText');
+
+  /* ---------- the word, drawn to a texture ---------- */
+  const tex = gl.createTexture(); const tc = document.createElement('canvas'), tctx = tc.getContext('2d');
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  let W = 0, H = 0, dpr = 1;
+  function drawWord() {
+    tc.width = W; tc.height = H; tctx.clearRect(0, 0, W, H);
+    let size = H * .3; tctx.font = `800 ${size}px Sora, sans-serif`;
+    const fit = W * .9 / tctx.measureText(WORD).width; size *= Math.min(fit, 1.6);
+    tctx.font = `800 ${size}px Sora, sans-serif`;
+    if ('letterSpacing' in tctx) tctx.letterSpacing = `${-size * .045}px`;
+    tctx.textAlign = 'center'; tctx.textBaseline = 'middle'; tctx.fillStyle = '#000';
+    tctx.fillText(WORD, W / 2, H * .53);
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc);
+  }
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = Math.floor(innerWidth * dpr); H = Math.floor(innerHeight * dpr);
+    canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H);
+    drawWord();
+  }
+  addEventListener('resize', resize); resize();
+  document.fonts && document.fonts.load('800 100px Sora').then(drawWord);
+
+  /* ---------- pointer + ink trail ---------- */
+  const ptr = { x: innerWidth * .5, y: innerHeight * .45, last: -1e9, has: false };
+  const dot = document.getElementById('dot');
+  const move = (x, y) => { ptr.x = x; ptr.y = y; ptr.last = performance.now(); ptr.has = true; dot.style.transform = `translate3d(${x}px,${y}px,0)`; };
+  addEventListener('pointermove', e => move(e.clientX, e.clientY), { passive: true });
+  addEventListener('touchmove', e => { const t = e.touches[0]; if (t) move(t.clientX, t.clientY); }, { passive: true });
+
+  const pts = Array.from({ length: N }, () => ({ x: innerWidth * .5, y: innerHeight * .45 }));
+  const arr = new Float32Array(N * 3);
+  let speed = 0, look = { x: 0, y: 0 }, prev = { x: ptr.x, y: ptr.y };
+
+  function frame(now) {
+    const t = now / 1000;
+    // idle: the ink roams on its own; active: it chases the cursor
+    const idle = !ptr.has || now - ptr.last > 2600 || reduce;
+    const tx = idle ? innerWidth * (.5 + .22 * Math.sin(t * .37)) : ptr.x;
+    const ty = idle ? innerHeight * (.47 + .16 * Math.sin(t * .61 + 1)) : ptr.y;
+    pts[0].x += (tx - pts[0].x) * .16; pts[0].y += (ty - pts[0].y) * .16;
+    for (let i = 1; i < N; i++) { pts[i].x += (pts[i - 1].x - pts[i].x) * .32; pts[i].y += (pts[i - 1].y - pts[i].y) * .32; }
+    const v = Math.hypot(pts[0].x - prev.x, pts[0].y - prev.y); prev = { x: pts[0].x, y: pts[0].y };
+    speed += (Math.min(v / 30, 1) - speed) * .08;
+    const base = Math.max(110, Math.min(230, Math.min(innerWidth, innerHeight) * .2)) * (1 + speed * .25);
+    for (let i = 0; i < N; i++) {
+      const k = 1 - (i / N) * .72;
+      arr[i * 3] = pts[i].x * dpr; arr[i * 3 + 1] = H - pts[i].y * dpr; arr[i * 3 + 2] = base * k * dpr;
+    }
+    look.x += ((pts[0].x / innerWidth - .5) - look.x) * .05; look.y += ((.5 - pts[0].y / innerHeight) - look.y) * .05;
+
+    gl.uniform2f(uRes, W, H); gl.uniform1f(uTime, reduce ? 0 : t); gl.uniform1f(uDpr, dpr);
+    gl.uniform3fv(uPts, arr); gl.uniform2f(uLook, look.x, look.y);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(uText, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
