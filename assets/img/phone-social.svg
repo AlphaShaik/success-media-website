@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 650" font-family="Sora, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a44"/><stop offset="1" stop-color="#04091E"/></linearGradient>
+    <radialGradient id="glow" cx=".85" cy=".1" r=".7"><stop offset="0" stop-color="#8B5BFF" stop-opacity=".45"/><stop offset="1" stop-color="#8B5BFF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5BFF" stop-opacity=".55"/><stop offset="1" stop-color="#80FCF0" stop-opacity="0"/></linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#80FCF0"/><stop offset="1" stop-color="#AC5DFA"/></linearGradient>
+  </defs>
+  <rect width="300" height="650" fill="url(#bg)"/><rect width="300" height="650" fill="url(#glow)"/>
+  <text x="24" y="92" fill="#EDCB88" font-size="12" font-weight="600" letter-spacing="2">LAST 30 DAYS</text>
+  <text x="24" y="122" fill="#fff" font-size="24" font-weight="800">Content growth</text>
+  <g font-size="13">
+    <g transform="translate(24 150)">
+      <rect width="252" height="70" rx="16" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-opacity=".1"/>
+      <circle cx="35" cy="35" r="19" fill="#80FCF0" fill-opacity=".15"/>
+      <path d="M23 35c4-7 8-10 12-10s8 3 12 10c-4 7-8 10-12 10s-8-3-12-10z" fill="none" stroke="#80FCF0" stroke-width="2.4"/><circle cx="35" cy="35" r="4" fill="#80FCF0"/>
+      <text x="66" y="29" fill="#9aa3c7">Views</text><text x="66" y="51" fill="#fff" font-size="20" font-weight="700">1.2M</text>
+      <rect x="178" y="22" width="62" height="26" rx="13" fill="#2bd67b" fill-opacity=".16"/><text x="209" y="40" fill="#4ee69a" font-size="12" font-weight="700" text-anchor="middle">▲ 248%</text>
+    </g>
+    <g transform="translate(24 232)">
+      <rect width="252" height="70" rx="16" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-opacity=".1"/>
+      <circle cx="35" cy="35" r="19" fill="#FE2C55" fill-opacity=".15"/>
+      <path d="M35 45l-9-9a5.5 5.5 0 0 1 9-6.5 5.5 5.5 0 0 1 9 6.5z" fill="#FE5C7C"/>
+      <text x="66" y="29" fill="#9aa3c7">Likes</text><text x="66" y="51" fill="#fff" font-size="20" font-weight="700">86.4K</text>
+      <rect x="178" y="22" width="62" height="26" rx="13" fill="#2bd67b" fill-opacity=".16"/><text x="209" y="40" fill="#4ee69a" font-size="12" font-weight="700" text-anchor="middle">▲ 132%</text>
+    </g>
+    <g transform="translate(24 314)">
+      <rect width="252" height="70" rx="16" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-opacity=".1"/>
+      <circle cx="35" cy="35" r="19" fill="#EDCB88" fill-opacity=".15"/>
+      <path d="M25 28a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-8l-6 5v-5a5 5 0 0 1-1-3z" fill="none" stroke="#EDCB88" stroke-width="2.4" stroke-linejoin="round"/>
+      <text x="66" y="29" fill="#9aa3c7">Comments</text><text x="66" y="51" fill="#fff" font-size="20" font-weight="700">9,130</text>
+      <rect x="178" y="22" width="62" height="26" rx="13" fill="#2bd67b" fill-opacity=".16"/><text x="209" y="40" fill="#4ee69a" font-size="12" font-weight="700" text-anchor="middle">▲ 96%</text>
+    </g>
+  </g>
+  <text x="24" y="424" fill="#9aa3c7" font-size="12">Views per week</text>
+  <g stroke="#fff" stroke-opacity=".08"><path d="M24 450H276M24 500H276M24 550H276M24 600H276"/></g>
+  <path d="M24 596 L60 588 L96 590 L132 570 L168 560 L204 528 L240 500 L276 452 L276 604 L24 604Z" fill="url(#area)"/>
+  <path d="M24 596 L60 588 L96 590 L132 570 L168 560 L204 528 L240 500 L276 452" fill="none" stroke="url(#line)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="276" cy="452" r="7" fill="#EDCB88" stroke="#04091E" stroke-width="3"/>
+  <g font-size="10" fill="#6d769c" text-anchor="middle"><text x="24" y="624">W1</text><text x="96" y="624">W2</text><text x="168" y="624">W3</text><text x="240" y="624">W4</text></g>
+</svg>
