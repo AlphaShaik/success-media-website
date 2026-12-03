@@ -176,7 +176,7 @@
 
   /* ---------- hero ---------- */
   .hero { min-height: 100vh; min-height: 100svh; padding-top: 150px; padding-bottom: 0; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
-  .hero-copy { width: 100%; max-width: 1240px; text-align: left; }
+  .hero-copy { width: 100%; max-width: 1240px; text-align: left; margin-bottom: 56px; }
   /* 3D phone floating partly in front of the headline */
   #phone3d { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .6s; will-change: transform; }
   #phone3d.is-on { opacity: 1; }
@@ -195,7 +195,39 @@
   .socials { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-start; margin-top: 22px; }
   .socials a { font-size: 12px; font-weight: 500; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); transition: border-color .3s, color .3s; }
   .socials a:hover { border-color: var(--gold); color: var(--gold); }
-  .stage { width: min(1100px, 100%); margin-top: 48px; perspective: 1400px; }
+  .stage { position: relative; width: min(1180px, 100%); margin-top: auto; perspective: 1400px; --mx: 0; --my: 0; }
+  .stage .phones { width: 66%; margin: 0 auto; z-index: 2; }
+  /* cloud bank behind the phones: soft puffs, roughened by an SVG turbulence filter, drifting slowly */
+  .clouds { position: absolute; left: 4%; right: 4%; top: 2%; bottom: 0; z-index: 0; pointer-events: none;
+            transform: translate3d(calc(var(--mx) * -14px), calc(var(--my) * -8px), 0); animation: cloudDrift 16s ease-in-out infinite alternate; }
+  .clouds-in { position: absolute; inset: 0; filter: url(#cloudy); will-change: transform; }
+  .clouds i { position: absolute; border-radius: 50%; width: var(--s); aspect-ratio: 1; left: var(--x); top: var(--y); translate: -50% -50%;
+              background: radial-gradient(circle at 42% 36%, rgba(255,246,252,.95), rgba(236,196,240,.82) 34%, rgba(176,128,240,.55) 58%, rgba(139,91,255,0) 72%); }
+  .clouds::before { content: ""; position: absolute; inset: 8% 14% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(139,91,255,.55), rgba(172,93,250,.18) 60%, transparent); filter: blur(30px); }
+  @keyframes cloudDrift { from { scale: 1; } to { scale: 1.04; translate: 1.2% -1.5%; } }
+  /* glowing orbit: back half behind the phones, front half in front */
+  .orbit { position: absolute; left: -3%; width: 106%; top: 0; height: 100%; pointer-events: none; overflow: visible;
+           transform: translate3d(calc(var(--mx) * 10px), calc(var(--my) * 6px), 0); }
+  .orbit-back { z-index: 1; } .orbit-front { z-index: 3; }
+  .orbit path { fill: none; stroke-linecap: round; }
+  .orbit .glow { stroke-width: 14; opacity: .5; filter: blur(7px); }
+  .orbit .core { stroke-width: 3; }
+  .orbit .run { stroke-width: 3.5; stroke-dasharray: 70 1400; opacity: .9; animation: orbitRun 6s linear infinite; }
+  @keyframes orbitRun { to { stroke-dashoffset: -1470; } }
+  /* floating icons */
+  .floaters { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+  .fi { position: absolute; left: var(--x); top: var(--y); width: clamp(44px, 7.4vw, 96px); translate: -50% -50%;
+        transform: translate3d(calc(var(--mx) * var(--d) * 1px), calc(var(--my) * var(--d) * .7px), 0); }
+  .fi svg { display: block; width: 100%; height: auto; overflow: visible; rotate: var(--r); filter: drop-shadow(0 14px 18px rgba(4,9,30,.55)) drop-shadow(0 0 14px var(--g, rgba(139,91,255,.45)));
+            animation: fiBob var(--t, 5s) ease-in-out var(--dl, 0s) infinite alternate; }
+  .fi.sm { width: clamp(36px, 5.6vw, 72px); }
+  @keyframes fiBob { from { translate: 0 -7px; rotate: var(--r); } to { translate: 0 8px; rotate: calc(var(--r) + 5deg); } }
+  .stage::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: 0; height: 2px; z-index: 3; border-radius: 2px;
+                  background: linear-gradient(90deg, transparent, #8B5BFF 20%, #e9d8ff 50%, #8B5BFF 80%, transparent); box-shadow: 0 0 24px 4px rgba(139,91,255,.6); }
+  .clouds, .orbit, .floaters { opacity: 0; transition: opacity 1.4s .6s; }
+  .is-ready .clouds, .is-ready .orbit, .is-ready .floaters { opacity: 1; }
+  @media (max-width: 700px) { .stage { padding-top: 64px; } .stage .phones { width: 82%; } .clouds { top: 14%; } .fi, .fi.sm { width: 40px; left: var(--xm, var(--x)); top: var(--ym, var(--y)); } .fi.m-hide { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .clouds, .fi svg, .orbit .run { animation: none; } }
   .phones { transform-style: preserve-3d; will-change: transform; transform: translateY(80px); opacity: 0; transition: opacity 1.4s .6s, transform 1.4s .6s var(--ease); }
   .is-ready .phones { opacity: 1; transform: none; }
   .phones { position: relative; aspect-ratio: 16 / 9; container-type: inline-size; clip-path: inset(-200px -200px 0 -200px); }
@@ -585,11 +617,41 @@
       <a href="https://www.facebook.com/thesuccessequationza" target="_blank" rel="noopener" data-hover>Facebook</a>
     </div>
     </div>
-    <div class="stage"><div class="phones" id="phones" aria-label="Videos Success Media made for clients">
+    <div class="stage" id="stage">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <filter id="cloudy" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".013" numOctaves="4" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="55" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="3"/></filter>
+      <linearGradient id="fiIg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".3" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient>
+      <linearGradient id="fiDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2550"/><stop offset="1" stop-color="#070c24"/></linearGradient>
+      <radialGradient id="fiLens" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#8B5BFF"/><stop offset=".6" stop-color="#2a1f5c"/><stop offset="1" stop-color="#05081a"/></radialGradient>
+      <linearGradient id="fiOrbit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFA24D"/><stop offset=".5" stop-color="#AC5DFA"/><stop offset="1" stop-color="#8B5BFF"/></linearGradient>
+    </defs></svg>
+    <div class="clouds" aria-hidden="true"><div class="clouds-in"><i style="--x:20%;--y:46%;--s:20%"></i><i style="--x:80%;--y:44%;--s:20%"></i><i style="--x:38%;--y:14%;--s:18%"></i><i style="--x:52%;--y:9%;--s:20%"></i><i style="--x:64%;--y:16%;--s:16%"></i><i style="--x:26%;--y:28%;--s:16%"></i><i style="--x:76%;--y:26%;--s:16%"></i><i style="--x:8%;--y:64%;--s:14%"></i><i style="--x:92%;--y:62%;--s:14%"></i><i style="--x:34%;--y:50%;--s:40%"></i><i style="--x:50%;--y:36%;--s:46%"></i><i style="--x:66%;--y:50%;--s:40%"></i><i style="--x:22%;--y:66%;--s:30%"></i><i style="--x:78%;--y:64%;--s:32%"></i><i style="--x:42%;--y:24%;--s:26%"></i><i style="--x:60%;--y:26%;--s:24%"></i><i style="--x:12%;--y:82%;--s:22%"></i><i style="--x:88%;--y:80%;--s:22%"></i><i style="--x:50%;--y:62%;--s:44%"></i><i style="--x:30%;--y:36%;--s:24%"></i><i style="--x:72%;--y:36%;--s:24%"></i></div></div>
+    <svg class="orbit orbit-back" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true"><g transform="rotate(-7 500 330)">
+      <path class="glow" vector-effect="non-scaling-stroke" stroke="url(#fiOrbit)" d="M30 330A470 150 0 0 1 970 330"/>
+      <path class="core" vector-effect="non-scaling-stroke" stroke="url(#fiOrbit)" d="M30 330A470 150 0 0 1 970 330"/>
+      <path class="run" vector-effect="non-scaling-stroke" stroke="#fff" d="M30 330A470 150 0 0 1 970 330"/></g></svg>
+    <div class="phones" id="phones" aria-label="Videos Success Media made for clients">
       <figure class="ph ph-l"><video src="assets/video/melt.mp4" poster="assets/video/melt.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Melt video"></video></figure>
       <figure class="ph ph-c"><video src="assets/video/licurish.mp4" poster="assets/video/licurish.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Licurish Clinic Dainfern video"></video></figure>
       <figure class="ph ph-r"><video src="assets/video/dev-data.mp4" poster="assets/video/dev-data.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Galaxy Dev and Data video"></video></figure>
-    </div></div>
+    </div>
+    <svg class="orbit orbit-front" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true"><g transform="rotate(-7 500 330)">
+      <path class="glow" vector-effect="non-scaling-stroke" stroke="url(#fiOrbit)" d="M970 330A470 150 0 0 1 30 330"/>
+      <path class="core" vector-effect="non-scaling-stroke" stroke="url(#fiOrbit)" d="M970 330A470 150 0 0 1 30 330"/>
+      <path class="run" vector-effect="non-scaling-stroke" stroke="#fff" d="M970 330A470 150 0 0 1 30 330"/></g></svg>
+    <div class="floaters" aria-hidden="true">
+      <div class="fi " style="--x:17%;--y:20%;--xm:8%;--ym:10%;--d:26;--r:-10deg;--t:5.2s;--dl:0s;--g:rgba(250,126,30,.55)"><svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#fiIg)"/><rect x="4" y="4" width="92" height="46" rx="24" fill="#fff" opacity=".12"/><rect x="27" y="27" width="46" height="46" rx="14" fill="none" stroke="#fff" stroke-width="6"/><circle cx="50" cy="50" r="11" fill="none" stroke="#fff" stroke-width="6"/><circle cx="64.5" cy="35.5" r="3.6" fill="#fff"/></svg></div>
+      <div class="fi m-hide" style="--x:35%;--y:6%;--d:18;--r:-14deg;--t:6s;--dl:.6s;--g:rgba(139,91,255,.5)"><svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#fiDark)"/><rect x="4" y="4" width="92" height="46" rx="24" fill="#fff" opacity=".12"/><path d="M24 46h52v26a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6z" fill="#1d2550" stroke="#EDCB88" stroke-width="3"/><path d="M22 30l50-12 3 12-50 12z" fill="#fff"/><path d="M32 27.6l6 9.6M44 24.7l6 9.6M56 21.8l6 9.6" stroke="#04091E" stroke-width="5"/><path d="M45 54l14 8-14 8z" fill="#fff"/></svg></div>
+      <div class="fi " style="--x:72%;--y:7%;--xm:80%;--ym:26%;--d:22;--r:10deg;--t:5.6s;--dl:.3s;--g:rgba(37,244,238,.45)"><svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="#000"/><rect x="4" y="4" width="92" height="46" rx="24" fill="#fff" opacity=".12"/><g transform="translate(26 24) scale(2.1)"><path d="M12.5 0h3.9c.1 1.5.6 3.1 1.8 4.2 1.1 1.1 2.7 1.6 4.2 1.8v4c-1.4 0-2.9-.4-4.2-1-.6-.3-1.1-.6-1.6-.9v8.7c-.1 1.4-.5 2.8-1.4 3.9-1.3 1.9-3.6 3.2-5.9 3.2-1.4.1-2.9-.3-4.1-1C1.2 21.7-.2 19.5-.4 17.2v-1.5c.2-1.9 1.1-3.7 2.6-5 1.7-1.4 4-2.1 6.2-1.7v4.4c-1-.3-2.2-.2-3 .4-.6.4-1.1 1-1.4 1.8-.2.5-.2 1.1-.1 1.6.2 1.6 1.8 3 3.5 2.9 1.1 0 2.2-.7 2.8-1.6.2-.3.4-.7.4-1.1.1-1.8.1-3.6.1-5.4V0z" fill="#25F4EE" transform="translate(-1 -1)"/><path d="M12.5 0h3.9c.1 1.5.6 3.1 1.8 4.2 1.1 1.1 2.7 1.6 4.2 1.8v4c-1.4 0-2.9-.4-4.2-1-.6-.3-1.1-.6-1.6-.9v8.7c-.1 1.4-.5 2.8-1.4 3.9-1.3 1.9-3.6 3.2-5.9 3.2-1.4.1-2.9-.3-4.1-1C1.2 21.7-.2 19.5-.4 17.2v-1.5c.2-1.9 1.1-3.7 2.6-5 1.7-1.4 4-2.1 6.2-1.7v4.4c-1-.3-2.2-.2-3 .4-.6.4-1.1 1-1.4 1.8-.2.5-.2 1.1-.1 1.6.2 1.6 1.8 3 3.5 2.9 1.1 0 2.2-.7 2.8-1.6.2-.3.4-.7.4-1.1.1-1.8.1-3.6.1-5.4V0z" fill="#FE2C55" transform="translate(1 1)"/><path d="M12.5 0h3.9c.1 1.5.6 3.1 1.8 4.2 1.1 1.1 2.7 1.6 4.2 1.8v4c-1.4 0-2.9-.4-4.2-1-.6-.3-1.1-.6-1.6-.9v8.7c-.1 1.4-.5 2.8-1.4 3.9-1.3 1.9-3.6 3.2-5.9 3.2-1.4.1-2.9-.3-4.1-1C1.2 21.7-.2 19.5-.4 17.2v-1.5c.2-1.9 1.1-3.7 2.6-5 1.7-1.4 4-2.1 6.2-1.7v4.4c-1-.3-2.2-.2-3 .4-.6.4-1.1 1-1.4 1.8-.2.5-.2 1.1-.1 1.6.2 1.6 1.8 3 3.5 2.9 1.1 0 2.2-.7 2.8-1.6.2-.3.4-.7.4-1.1.1-1.8.1-3.6.1-5.4V0z" fill="#fff"/></g></svg></div>
+      <div class="fi " style="--x:87%;--y:22%;--xm:92%;--ym:10%;--d:30;--r:12deg;--t:4.8s;--dl:1s;--g:rgba(255,40,40,.5)"><svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="#FF0033"/><rect x="4" y="4" width="92" height="46" rx="24" fill="#fff" opacity=".12"/><path d="M41 34l26 16-26 16z" fill="#fff"/></svg></div>
+      <div class="fi sm" style="--x:8%;--y:42%;--xm:20%;--ym:26%;--d:34;--r:-6deg;--t:5s;--dl:.9s;--g:rgba(10,102,194,.55)"><svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="#0A66C2"/><rect x="4" y="4" width="92" height="46" rx="24" fill="#fff" opacity=".12"/><text x="50" y="69" text-anchor="middle" font-family="Sora, Arial, sans-serif" font-weight="800" font-size="50" fill="#fff">in</text></svg></div>
+      <div class="fi sm m-hide" style="--x:92%;--y:47%;--d:28;--r:8deg;--t:5.4s;--dl:.2s;--g:rgba(24,119,242,.55)"><svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="#1877F2"/><rect x="4" y="4" width="92" height="46" rx="24" fill="#fff" opacity=".12"/><path d="M55 82V54h9l1.5-11H55v-7c0-3.2.9-5.4 5.5-5.4H66V21c-1-.1-4.4-.4-8.4-.4-8.3 0-14 5.1-14 14.4V43H34v11h9.6v28z" fill="#fff"/></svg></div>
+      <div class="fi m-hide" style="--x:9%;--y:72%;--d:40;--r:8deg;--t:6.2s;--dl:.4s;--g:rgba(237,203,136,.45)"><svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#fiDark)"/><rect x="4" y="4" width="92" height="46" rx="24" fill="#fff" opacity=".12"/><rect x="18" y="36" width="64" height="40" rx="8" fill="#1d2550" stroke="#EDCB88" stroke-width="3"/><path d="M32 36l5-8h16l5 8" fill="#1d2550" stroke="#EDCB88" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="56" r="13" fill="url(#fiLens)" stroke="#EDCB88" stroke-width="3"/><circle cx="46" cy="52" r="3" fill="#fff" opacity=".8"/><circle cx="72" cy="44" r="2.5" fill="#FF4D3D"/></svg></div>
+      <div class="fi m-hide" style="--x:91%;--y:74%;--d:36;--r:-8deg;--t:5.8s;--dl:.7s;--g:rgba(139,91,255,.5)"><svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#fiDark)"/><rect x="4" y="4" width="92" height="46" rx="24" fill="#fff" opacity=".12"/><rect x="39" y="18" width="22" height="38" rx="11" fill="#1d2550" stroke="#EDCB88" stroke-width="3"/><path d="M42 30h16M42 38h16M42 46h16" stroke="#EDCB88" stroke-width="2" opacity=".6"/><path d="M31 46a19 19 0 0 0 38 0M50 65v13M38 80h24" fill="none" stroke="#EDCB88" stroke-width="4" stroke-linecap="round"/></svg></div>
+      <div class="fi sm m-hide" style="--x:20%;--y:88%;--d:30;--r:-12deg;--t:5s;--dl:1.2s;--g:rgba(237,203,136,.5)"><svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#fiDark)"/><rect x="4" y="4" width="92" height="46" rx="24" fill="#fff" opacity=".12"/><path d="M26 76V62M42 76V52M58 76V44M74 76V32" stroke="#EDCB88" stroke-width="9" stroke-linecap="round"/><path d="M24 50l16-12 12 6 22-18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 24h10v10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="fi sm m-hide" style="--x:80%;--y:90%;--d:26;--r:10deg;--t:6.4s;--dl:.5s;--g:rgba(139,91,255,.5)"><svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#fiDark)"/><rect x="4" y="4" width="92" height="46" rx="24" fill="#fff" opacity=".12"/><rect x="20" y="24" width="38" height="52" rx="4" fill="none" stroke="#EDCB88" stroke-width="3.5"/><path d="M27 24v52M51 24v52M20 37h7M20 50h7M20 63h7M51 37h7M51 50h7M51 63h7" stroke="#EDCB88" stroke-width="3"/><circle cx="66" cy="64" r="7" fill="none" stroke="#fff" stroke-width="4"/><circle cx="66" cy="38" r="7" fill="none" stroke="#fff" stroke-width="4"/><path d="M71 59L84 30M71 43l13 29" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
+    </div>
+  </div>
     <div class="scroll-cue"><i></i>Scroll</div>
   </section>
 
@@ -992,12 +1054,13 @@ setInterval(() => {
 })();
 
 /* ============ phones tilt ============ */
-const phones = document.getElementById('phones');
+const phones = document.getElementById('phones'); const stage = document.getElementById('stage');
 const PT = { x: 0, y: 0 };
 function updatePhones() {
   const nx = P.x / innerWidth - .5, ny = P.y / innerHeight - .5;
   PT.x += (nx - PT.x) * 0.06; PT.y += (ny - PT.y) * 0.06;
   if (!document.body.classList.contains('is-ready')) return;
+  stage.style.setProperty('--mx', (PT.x * 2).toFixed(3)); stage.style.setProperty('--my', (PT.y * 2).toFixed(3));
   phones.style.transform = `rotateY(${PT.x * 12}deg) rotateX(${-PT.y * 8 + 4}deg) translate3d(${PT.x * -20}px, ${scrollY * -0.08}px, 0)`;
 }
 
