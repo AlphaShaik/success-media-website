@@ -229,6 +229,8 @@ const liquidTick = (() => {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.clearColor(0, 0, 0, 0);
   document.documentElement.classList.add('ink-on');
+  let lost = false;
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; document.documentElement.classList.remove('ink-on'); hideText(); });
 
   /* --- which text turns white: headings, paragraphs and lists in a white section that aren't inside a card
          (anything with its own background or border box) --- */
@@ -273,9 +275,11 @@ const liquidTick = (() => {
   document.fonts && document.fonts.ready.then(() => items.forEach(it => copyStyles(it.src, it.c)));
 
   let q = 1, qMax = 1, W = 0, H = 0;
-  const setScale = v => { q = Math.max(.45, Math.min(qMax, v)); W = Math.floor(innerWidth * q); H = Math.floor(innerHeight * q); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };
+  let pendingQ = 0;   // canvas size changes wait for the next draw: resizing clears the canvas, and a cleared frame flashes the dark background through the white sections
+  const applyScale = v => { q = Math.max(.45, Math.min(qMax, v)); W = Math.floor(innerWidth * q); H = Math.floor(innerHeight * q); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };
+  const setScale = v => { pendingQ = v; };
   const resize = () => { qMax = Math.min(devicePixelRatio || 1, 1, Math.sqrt(1.6e6 / (innerWidth * innerHeight))); setScale(qMax); };
-  addEventListener('resize', resize); resize();
+  addEventListener('resize', resize); resize(); applyScale(pendingQ); pendingQ = 0;
 
   const pts = Array.from({ length: N }, () => ({ x: P.x, y: P.y })), rad = new Float32Array(N);
   const rectA = new Float32Array(S * 4), px = new Uint8Array(4);
@@ -323,7 +327,8 @@ const liquidTick = (() => {
 
   function draw(now) {
     requestAnimationFrame(draw);
-    if (document.hidden) return;
+    if (document.hidden || lost) return;
+    if (pendingQ) { applyScale(pendingQ); pendingQ = 0; }
     const t = now / 1000;
     let count = 0, over = false;
     for (const sec of secs0) {
@@ -409,6 +414,19 @@ const liquidTick = (() => {
       it.clipped = true;
     }
   }
+  document.addEventListener('click', e => {
+    if (!e.isTrusted) return;
+    for (const it of items) {
+      if (!it.clipped) continue;
+      const r = it.src.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) continue;
+      const cp = it.src.style.clipPath; it.src.style.clipPath = '';
+      const el = document.elementFromPoint(e.clientX, e.clientY); it.src.style.clipPath = cp;
+      const t = el && it.src.contains(el) && el.closest('a, button, summary, label, input, [data-cursor]');
+      if (t && !t.contains(e.target)) { e.preventDefault(); e.stopPropagation(); t.click(); }
+      return;
+    }
+  }, true);
   function hideText() {
     if (layerOn) { layer.style.clipPath = ''; layerOn = false; }
     for (const it of items) if (it.clipped) { it.src.style.clipPath = ''; it.c.style.visibility = 'hidden'; it.clipped = false; }
