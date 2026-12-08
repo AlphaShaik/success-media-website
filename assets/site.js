@@ -46,8 +46,8 @@
     const el = en.target;
     if (el.dataset.count) {
       const to = +el.dataset.count, suf = el.dataset.suffix || '', t0 = performance.now();
-      if (reduce) { el.textContent = to.toLocaleString('en-ZA') + suf; return; }
-      (function step(now) { const k = Math.min((now - t0) / 1800, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString('en-ZA') + suf; if (k < 1) requestAnimationFrame(step); })(t0);
+      if (reduce) { el.textContent = to.toLocaleString('en-GB') + suf; return; }
+      (function step(now) { const k = Math.min((now - t0) / 1800, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString('en-GB') + suf; if (k < 1) requestAnimationFrame(step); })(t0);
     } else {
       el.classList.add('is-in');
       // package cards: tick each feature in turn

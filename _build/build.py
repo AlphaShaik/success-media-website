@@ -1,126 +1,183 @@
-"""Builds the inner pages of the Success Media site (About, Services + 9 service pages, Pricing, Blog + 4 posts, 404).
+"""Builds the Success Media site pages from _build/content.py (copy from docs/content-overhaul.md).
 
 Run from the site folder:   python3 _build/build.py
-Content comes from the original successmedia.co.za pages. Packages, testimonials and FAQ are copied from index.html
-so they always match the home page. GitHub Pages ignores this _build folder.
+
+Writes: services.html, services/*.html (8), pricing.html, work.html, about.html, contact.html, privacy.html,
+blog.html (Insights), 404.html, sitemap.xml, robots.txt, llms.txt.
+Also refreshes the shared blocks inside index.html between <!--@NAME--> and <!--/@NAME--> markers,
+so the menu, footer, testimonials, FAQ, Ask AI block and closing call to action match on every page.
+GitHub Pages ignores this _build folder.
 """
-import html, os, re
+import html, json, os, re, sys, urllib.parse
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from content import *  # noqa
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INDEX = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 e = html.escape
+PREVIEW_NOINDEX = True
+V = '20261208'   # bump to make browsers fetch fresh CSS and JS after a change   # the GitHub Pages copy is a preview: keep it out of search until it moves to successmedia.co.za
 
-# ----------------------------------------------------------------------------------------------- helpers
-def block(src, start_marker):
-    """Return the element that starts at start_marker, up to its matching closing </div>."""
-    i = src.index(start_marker); depth = 0; j = i
-    for m in re.finditer(r'<(/?)div\b[^>]*>', src[i:]):
-        depth += -1 if m.group(1) else 1
-        if depth == 0: j = i + m.end(); break
-    return src[i:j]
+# WordPress addresses the pages will live at (see the brief, Navigation and page structure)
+CANON = {'index.html': '/', 'work.html': '/work/', 'services.html': '/services/', 'pricing.html': '/pricing/', 'about.html': '/about-us/',
+         'contact.html': '/contact-us/', 'blog.html': '/blog/', 'privacy.html': '/privacy-policy/'}
+for s in SERVICES: CANON[f'services/{s["slug"]}.html'] = f'/services/{s["slug"]}/'
 
-def clean_home_block(s):
-    s = s.replace(' ink-panel', '').replace('class="ink-panel"', '')
-    s = re.sub(r'\s+id="(tTrack|tView|faq)"', '', s)
-    return s
+ARR = '<span class="arr" aria-hidden="true">↗</span>'
 
-PKG_GRID = clean_home_block(block(INDEX, '<div class="pkg-grid">'))
-FAQ_ITEMS = clean_home_block(block(INDEX, '<div class="reveal ink-panel" id="faq">'))
-T_TRACK = clean_home_block(block(INDEX, '<div class="t-track" id="tTrack">'))
+def write(rel, content):
+    path = os.path.join(ROOT, rel); os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'w', encoding='utf-8').write(content); print('wrote', rel)
 
-SOCIALS = [('TikTok', 'https://www.tiktok.com/@the_successequation'), ('YouTube', 'https://www.youtube.com/@The_SuccessEquation'),
-           ('Instagram', 'https://www.instagram.com/the_successequation'), ('Facebook', 'https://www.facebook.com/thesuccessequationza')]
+def ld(obj):
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False) + '</script>'
 
-def head(title, desc, p):
+ORG_ID = SITE + '/#organization'
+def org_ld():
+    return {'@context': 'https://schema.org', '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, 'name': 'Success Media',
+            'legalName': 'Success Media (Pty) Ltd', 'url': SITE + '/', 'logo': 'https://alphashaik.github.io/success-media-website/assets/logo.png',
+            'image': 'https://alphashaik.github.io/success-media-website/assets/img/share.jpg', 'description': POSITIONING,
+            'telephone': PHONE_TEL, 'email': EMAIL, 'foundingDate': '2024-02',
+            'founder': [{'@type': 'Person', 'name': 'Mikal Subramoney'}, {'@type': 'Person', 'name': 'Muhammad Shaik'}],
+            'address': {'@type': 'PostalAddress', 'streetAddress': ADDRESS[0], 'addressLocality': 'Midrand', 'addressRegion': 'Gauteng',
+                        'postalCode': ADDRESS[3], 'addressCountry': 'ZA'},
+            'areaServed': {'@type': 'Country', 'name': 'South Africa'}, 'priceRange': 'From R12,500 a month, excluding VAT',
+            'sameAs': [u for _, u in SOCIALS]}
+
+def crumbs_ld(trail):
+    items = [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'}]
+    for i, (name, rel) in enumerate(trail, 2):
+        items.append({'@type': 'ListItem', 'position': i, 'name': name, 'item': SITE + CANON[rel]})
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': items}
+
+def faq_ld(items):
+    return {'@context': 'https://schema.org', '@type': 'FAQPage',
+            'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in items]}
+
+def meta(title, desc, rel, p, lds=()):
+    url = SITE + CANON.get(rel, '/')
+    robots = '<meta name="robots" content="noindex, follow" />\n' if PREVIEW_NOINDEX else ''
+    return f'''<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}" />
+{robots}<link rel="canonical" href="{url}" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Success Media" />
+<meta property="og:title" content="{e(title)}" />
+<meta property="og:description" content="{e(desc)}" />
+<meta property="og:url" content="{url}" />
+<meta property="og:image" content="https://alphashaik.github.io/success-media-website/assets/img/share.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="en_ZA" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="{p}assets/logo.png" />
+''' + '\n'.join(ld(x) for x in lds)
+
+def head(title, desc, rel, p, lds=()):
     return f'''<!doctype html>
-<html lang="en">
+<html lang="en-ZA">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>{e(title)}</title>
-<meta name="description" content="{e(desc)}" />
+{meta(title, desc, rel, p, lds)}
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="{p}assets/site.css" />
+<link rel="stylesheet" href="{p}assets/site.css?v={V}" />
+<link rel="stylesheet" href="{p}assets/content.css?v={V}" />
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>'''
 
-def nav(p, current):
-    items = [('services', 'Services', 'services.html'), ('pricing', 'Packages', 'pricing.html'), ('about', 'About', 'about.html'),
-             ('blog', 'Blog', 'blog.html'), ('contact', 'Contact', 'contact.html')]
-    links = '\n'.join(f'    <a class="lnk{" is-current" if k == current else ""}" href="{p}{href}"{" aria-current=\"page\"" if k == current else ""}>{label}</a>' for k, label, href in items)
-    drawer = '\n'.join(f'  <a href="{p}{href}">{label}</a>' for k, label, href in [('home', 'Home', 'index.html')] + items)
+NAV_ITEMS = [('work', 'Work', 'work.html'), ('services', 'Services', 'services.html'), ('pricing', 'Pricing', 'pricing.html'),
+             ('about', 'About', 'about.html'), ('contact', 'Contact', 'contact.html')]
+
+def nav(p, current, home=False):
+    h = ' data-hover' if home else ''
+    links = '\n'.join(f'    <a class="lnk{" is-current" if k == current else ""}" href="{p}{href}"{" aria-current=\"page\"" if k == current else ""}{h}>{label}</a>'
+                      for k, label, href in NAV_ITEMS)
+    drawer = '\n'.join(f'  <a href="{p}{href}">{label}</a>' for k, label, href in [('home', 'Home', 'index.html')] + NAV_ITEMS)
+    brand = '#top' if home else f'{p}index.html'
     return f'''<header class="site" id="header">
-  <a href="{p}index.html" class="brand"><img src="{p}assets/logo.png" alt="Success Media home" /></a>
+  <a href="{brand}" class="brand"{h}><img src="{p}assets/logo.png" alt="Success Media home" /></a>
   <nav class="menu" aria-label="Main">
 {links}
-    <span class="magnetic" data-magnetic><a class="btn btn-gold" href="{p}contact.html">Get My Custom Quote <span class="arr" aria-hidden="true">↗</span></a></span>
-    <button class="burger" id="burger" aria-label="Open menu"><i></i></button>
+    <span class="magnetic" data-magnetic><a class="btn btn-gold" href="{p}{CTA_PRIMARY[1]}"{h}>{CTA_PRIMARY[0]} {ARR}</a></span>
+    <button class="burger" id="burger" aria-label="Open menu"{h}><i></i></button>
   </nav>
 </header>
 <div class="drawer" id="drawer">
-  <button class="close" id="drawerClose">Close ✕</button>
+  <button class="close" id="drawerClose"{h}>Close ✕</button>
 {drawer}
+  <a class="btn btn-gold drawer-cta" href="{p}{CTA_PRIMARY[1]}">{CTA_PRIMARY[0]} {ARR}</a>
 </div>'''
 
-def footer(p):
-    svc_links = '\n'.join(f'          <li><a href="{p}services/{s["slug"]}.html">{e(s["title"])}</a></li>' for s in SERVICES[:6])
-    soc = '\n'.join(f'          <li><a href="{u}" target="_blank" rel="noopener">{n}</a></li>' for n, u in SOCIALS)
-    return f'''<footer class="site">
+SOC_ICON = {
+    'Instagram': '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>',
+    'TikTok': '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.2 4.4 5 4.6"/>',
+    'LinkedIn': '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 10.5V17M7.5 7.2v.1M11 17v-6.5M11 13.5c0-2 1.2-3 2.7-3s2.8 1 2.8 3V17"/>',
+    'Facebook': '<path d="M14 21v-8h2.7l.4-3H14V8.2c0-.9.3-1.5 1.6-1.5H17V4.1c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V10H8.2v3h2.6v8"/>',
+}
+
+def socials_row(p=''):
+    return '<div class="soc-row">' + ''.join(
+        f'<a href="{u}" target="_blank" rel="noopener" aria-label="Success Media on {n}"><svg viewBox="0 0 24 24" aria-hidden="true">{SOC_ICON[n]}</svg></a>'
+        for n, u in SOCIALS) + '</div>'
+
+def footer(p, home=False, scripts=True):
+    svc = '\n'.join(f'          <li><a href="{p}services/{s["slug"]}.html">{e(s.get("short", s["name"]))}</a></li>' for s in SERVICES)
+    out = f'''<footer class="site">
   <div class="wrap">
-    <div class="f-grid f-grid4">
+    <div class="f-grid f-grid5">
       <div>
         <img src="{p}assets/logo.png" alt="Success Media" />
-        <p>We provide one-stop solutions for all marketing needs; your bliss is just a click away.</p>
+        <p>{e(POSITIONING)}</p>
+        {socials_row(p)}
+        <a class="ask-link" href="{p}index.html#ask-ai">Ask AI about Success Media {ARR}</a>
       </div>
       <div>
         <h4>Company</h4>
         <ul>
-          <li><a href="{p}index.html">Home</a></li>
-          <li><a href="{p}about.html">About us</a></li>
-          <li><a href="{p}pricing.html">Packages</a></li>
-          <li><a href="{p}blog.html">Blog</a></li>
-          <li><a href="{p}contact.html">Contact us</a></li>
+          <li><a href="{p}work.html">Work</a></li>
+          <li><a href="{p}about.html">About</a></li>
+          <li><a href="{p}pricing.html">Pricing</a></li>
+          <li><a href="{p}blog.html">Insights</a></li>
+          <li><a href="{p}contact.html">Contact</a></li>
         </ul>
       </div>
       <div>
         <h4>Services</h4>
         <ul>
-{svc_links}
-          <li><a href="{p}services.html">All services →</a></li>
+{svc}
         </ul>
       </div>
       <div>
-        <h4>Follow</h4>
+        <h4>Contact</h4>
         <ul>
-{soc}
+          <li><a href="tel:{PHONE_TEL}">{PHONE}</a></li>
+          <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+          <li><a href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp us</a></li>
+          <li class="addr">{"<br />".join(ADDRESS[:3])}, {ADDRESS[3]}</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="{p}contact.html#studio">Success Studios, our podcast and content studio</a></li>
         </ul>
       </div>
     </div>
-    <div class="f-bottom"><span>© 2026 Success Media. All rights reserved.</span><a href="tel:+27746966058">074 696 6058</a></div>
+    <div class="f-bottom"><span>© <span data-year>2026</span> {LEGAL} <a href="{p}privacy.html">Privacy policy.</a></span></div>
   </div>
-</footer>
-<script src="{p}assets/site.js"></script>
-<script type="module" src="{p}assets/fx.js"></script>
+</footer>'''
+    if scripts:
+        out += f'''
+<script src="{p}assets/content.js?v={V}" defer></script>
+<script src="{p}assets/site.js?v={V}"></script>
+<script type="module" src="{p}assets/fx.js?v={V}"></script>
 </body>
 </html>
 '''
-
-def cta_band(p, title='Don\'t worry, we make marketing <span class="grad-text">easier for you!</span>',
-             lead='We use creativity and video quality to help your business increase its following, engagement, ROI and sales!'):
-    return f'''  <section class="cta band">
-    <div class="wrap">
-      <div class="eyebrow reveal" style="justify-content:center">Let's talk</div>
-      <h2 class="reveal">{title}</h2>
-      <p class="lead reveal">{lead}</p>
-      <div class="cta-row reveal">
-        <span class="magnetic" data-magnetic><a class="btn btn-gold" href="{p}contact.html" style="padding:18px 32px;font-size:16px">Get My Custom Quote <span class="arr" aria-hidden="true">↗</span></a></span>
-        <a class="phone" href="tel:+27746966058"><small>Call us anytime</small><b>074 696 6058</b></a>
-      </div>
-    </div>
-  </section>'''
+    return out
 
 def crumbs(p, trail):
     parts = [f'<a href="{p}index.html">Home</a>']
@@ -129,472 +186,629 @@ def crumbs(p, trail):
         parts.append(f'<a href="{p}{href}">{e(label)}</a>' if href else f'<b>{e(label)}</b>')
     return '<nav class="crumbs reveal" aria-label="Breadcrumb">' + ''.join(parts) + '</nav>'
 
-def write(rel, content):
-    path = os.path.join(ROOT, rel); os.makedirs(os.path.dirname(path), exist_ok=True)
-    open(path, 'w', encoding='utf-8').write(content); print('wrote', rel)
+def btn_primary(p, style=''):
+    return f'<span class="magnetic" data-magnetic><a class="btn btn-gold" href="{p}{CTA_PRIMARY[1]}"{style}>{CTA_PRIMARY[0]} {ARR}</a></span>'
 
-# ----------------------------------------------------------------------------------------------- content
-# Each service: card text (Services page), headline + tagline, intro, feature blocks (title | subtitle | body), closing lines.
-SERVICES = [
-  dict(slug='content-creation', title='Content Creation', art='svc-camera.png',
-    card="Whether it's a new product that needs a head-turning launch, an event to sell out or simply to grow your following and brand awareness...",
-    h1='Content Creation and development', tag='We Want To Make Your Business Famous!',
-    intro='Embark on a creative journey with our Concept Development services, where we not only bring your ideas to life but craft compelling visual stories that captivate your audience. From scriptwriting to innovative short-form videos, we are your partners in creating content that stands out.',
-    features=[
-      ('Scriptwriting', 'Crafting Narratives with Impact', 'The heart of any great video lies in its script. Our expert scriptwriters work closely with you to understand your message, objectives, and target audience. We craft scripts that not only convey your story effectively but also resonate emotionally with your viewers, ensuring a lasting impact.'),
-      ('Storyboarding', 'Visualizing the Narrative', 'Before the camera starts rolling, we visualize your story through detailed storyboards. This essential step ensures that every shot is meticulously planned, aligning with the script and overall concept. Our storyboard artists bring your vision to life, providing a blueprint for seamless video production.'),
-      ('Video Shooting', 'Capturing the Essence', 'Our experienced videographers bring professionalism and creativity to every shoot. Whether it’s a corporate video, promotional content, or social media clips, we use state-of-the-art equipment to capture visuals that align with your brand. From on-location shoots to studio setups, we ensure your story is visually compelling.'),
-      ('Video Editing', 'Crafting Seamless Narratives', 'The magic happens in the editing room, where we transform raw footage into a polished masterpiece. Our video editing team pays attention to every detail, ensuring smooth transitions, impactful pacing, and a final product that aligns with your vision. We strive for perfection in every frame.'),
-      ('Motion Graphics and Animation', 'Adding Visual Flair', 'Elevate your videos with dynamic motion graphics and animations. Our skilled designers integrate visually stunning elements that enhance engagement and convey complex information in an engaging manner. From subtle animations to eye-catching graphics, we add that extra layer of creativity to your visual content.'),
-      ('Specialization in Short-Form Videos', 'Pioneering Social Media Growth', 'As the first in South Africa to specialize in short-form videos, we understand the power of concise and impactful content. Our team crafts videos tailored for social media platforms, leveraging trends and algorithms to ensure maximum reach and engagement. Stay ahead in the digital landscape with our expertise in creating short, attention-grabbing videos.'),
-    ],
-    cta='Ready to make your mark? Contact us today to explore how our Concept Development services can elevate your visual storytelling.',
-    outro='Choose our Concept Development services to turn your ideas into visually compelling narratives. From script to screen, we are committed to delivering content that not only meets but exceeds your expectations.',
-    related=['social-media-management', 'videography-photography', 'influencer-marketing']),
-  dict(slug='influencer-marketing', title='Influencer Marketing', art='svc-influencer.png',
-    card='Boost brand visibility effortlessly. Identify influencers, negotiate collaborations, manage relationships, and track campaigns seamlessly.',
-    h1='Influencer Marketing', tag='Why Not Let The Leading Influencers In Your Niche Promote Your Brand?',
-    intro='Join the influencer marketing revolution with our Influencer Collaborations services. We navigate the dynamic world of social media by not only connecting you with influencers but by also managing relationships, ensuring seamless collaborations, and providing detailed campaign tracking and reporting.',
-    features=[
-      ('Identifying and Reaching Out to Influencers', 'Strategic Partnerships', 'Unlock the potential of influencer marketing by partnering with the right individuals. Our team excels in identifying influencers whose audience aligns with your brand. We go beyond follower counts, focusing on relevance, engagement, and authenticity. By carefully curating influencers, we lay the foundation for impactful collaborations.'),
-      ('Negotiating Collaborations', 'Maximizing Value', 'Effective collaboration begins with fair and strategic negotiations. Our experienced team engages in transparent discussions, ensuring that both parties derive value from the collaboration. From defining deliverables to establishing timelines, we negotiate terms that set the stage for successful partnerships.'),
-      ('Managing Influencer Relationships', 'Nurturing Authentic Connections', 'Building lasting relationships with influencers is crucial for sustained success. We take a proactive approach to manage these relationships, ensuring clear communication, providing necessary support, and fostering an environment where influencers feel valued. Our goal is to cultivate authentic connections that extend beyond individual campaigns.'),
-      ('Campaign Tracking and Reporting', 'Measuring Impact', 'Every collaboration should be backed by measurable results. Our comprehensive tracking and reporting system provide insights into the performance of each influencer campaign. From reach and engagement metrics to conversion data, we offer detailed reports that not only showcase the success of the collaboration but also inform future strategies.'),
-    ],
-    cta='Ready to amplify your brand through influencers? Contact us today to explore how our Influencer Collaborations services can strategically position your brand in the online sphere.',
-    outro='Choose our Influencer Collaborations services to harness the power of authentic connections and elevate your brand in the digital landscape. We understand that successful influencer marketing goes beyond transactions; it’s about building relationships that resonate with your target audience.',
-    related=['branding', 'podcast-production', 'event-coverage']),
-  dict(slug='social-media-management', title='Social Media', art='svc-social.png',
-    card="Benefit from consistent posting, strategic content planning, and active community engagement. Optimize your brand's online impact.",
-    h1='Social Media Management', tag='You Have Better Things To Worry About Than Posting On Your Social Media… Let Us Handle That While You Take Care Of Other Things…',
-    intro='Welcome to our Social Media Management services, where we don’t just manage your social presence – we curate an online narrative that resonates with your audience. From strategic planning to community engagement, we are your partners in creating a dynamic and impactful social media presence.',
-    features=[
-      ('Regular Posting Schedules', 'Consistency That Counts', 'Stay top-of-mind with our Regular Posting Schedules. We understand the importance of consistency in the ever-evolving world of social media. Our team ensures that your content reaches your audience regularly, maintaining a steady flow of engaging posts that reflect your brand’s personality and values.'),
-      ('Content Calendar Creation', 'Planning for Success', 'Every great social media strategy starts with a well-crafted Content Calendar. We meticulously plan and organize your content, aligning it with your marketing goals, seasonal trends, and relevant events. Our content calendars are your roadmap to a cohesive and purposeful social media presence.'),
-      ('Social Media Strategy Development', 'Charting Your Success', 'Leverage the power of a robust Social Media Strategy tailored to your brand. We begin by understanding your business objectives, target audience, and industry landscape. Our strategy development encompasses content themes, posting schedules, and engagement tactics, ensuring a comprehensive approach that aligns with your overall marketing goals.'),
-      ('Community Engagement', 'Fostering Meaningful Connections', 'Social media is not just about broadcasting – it’s about building a community. Our Community Engagement services focus on creating meaningful connections with your audience. From responding to comments and messages to actively participating in relevant conversations, we foster a sense of community around your brand.'),
-    ],
-    cta='Ready to transform your social media presence? Contact us today to explore how our Social Media Management services can amplify your brand in the digital landscape.',
-    outro='Choose our Social Media Management services to turn your social channels into dynamic hubs of engagement and growth. We understand that each platform has its nuances, and our team is equipped to navigate them to maximize your online impact.',
-    related=['videography-photography', 'website-development', 'customised-packages']),
-  dict(slug='branding', title='Branding', art='svc-social.png',
-    card='Take your brand to another level with our services: logo design, brand identity development, strategic consulting, and creation of brand guidelines.',
-    h1='Branding services', tag='A Complete Overhaul For The Look and Feel Of Your Company!',
-    intro='Welcome to our comprehensive Branding Services, where we craft not just logos but powerful brand identities that resonate with your audience. Our expert team is committed to enhancing your brand’s presence through strategic consulting and precise guidelines.',
-    features=[
-      ('Logo Design', 'Crafting Your Visual Identity', 'In the vast digital landscape, a compelling logo is your brand’s visual ambassador. Our designers blend creativity with strategy, ensuring your logo is not just visually appealing but also communicates your brand’s essence. We create timeless logos that leave a lasting impression on your audience.'),
-      ('Brand Identity Development', 'Beyond the Logo', 'Building a brand is more than just designing a logo; it’s about creating a cohesive identity. Our Brand Identity Development services delve deep into understanding your values, mission, and target audience. We curate a consistent and memorable identity that extends across all touchpoints, establishing a strong and recognizable brand.'),
-      ('Brand Strategy Consulting', 'Navigating Your Market', 'Crafting a successful brand involves a strategic approach. Our consultants collaborate with you to understand your business objectives, competition, and market trends. Through in-depth analysis, we develop a customized brand strategy that positions your brand uniquely, ensuring a competitive edge in your industry.'),
-      ('Brand Guidelines Creation', 'Ensuring Consistency', 'Consistency is key to a strong brand presence. Our Brand Guidelines Creation service provides you with a comprehensive document that outlines the rules for using your brand elements cohesively. From color codes to typography, these guidelines ensure that every interaction with your brand maintains a unified and professional appearance.'),
-    ],
-    cta='Unlock the potential of your brand with our holistic Branding Services. Contact us today to embark on a journey of visual distinction and strategic impact.',
-    outro='By choosing our Branding Services, you’re not just investing in design; you’re investing in a strategic process that elevates your brand, captivates your audience, and sets you apart in the market.',
-    related=['content-creation', 'influencer-marketing', 'social-media-management']),
-  dict(slug='podcast-production', title='Podcast Production', art='svc-podcast.png',
-    card='From conceptualization to distribution, we offer podcast production services, including recording, editing, and custom cover design.',
-    h1='Podcast Production', tag='Let’s Take Your Discussions To The World…',
-    intro='Embark on a seamless podcasting journey with our comprehensive Podcast Production services. From conceptualization to distribution, we handle every aspect, ensuring your message is not just heard but resonates with your audience.',
-    features=[
-      ('Conceptualization and Planning', 'Shaping Your Narrative', 'Crafting a captivating podcast starts with a strong concept. Our team collaborates with you to understand your objectives, target audience, and key messages. We then develop a strategic plan, outlining episode topics, formats, and the overall narrative structure. This ensures that your podcast remains engaging and aligns with your brand or content goals.'),
-      ('Recording and Editing', 'Polishing Your Story', 'Quality matters in the world of podcasts. Our professional recording and editing services guarantee a polished and professional sound. From eliminating background noise to enhancing audio quality, we meticulously edit each episode, ensuring that your content is not only informative but also enjoyable for your listeners.'),
-      ('Distribution to Podcast Platforms', 'Amplifying Your Reach', 'We don’t just stop at recording – we ensure your podcast reaches a global audience. Our team handles the distribution process, submitting your episodes to popular podcast platforms such as Apple Podcasts, Spotify, and Google Podcasts. This broadens your reach and ensures that your message reaches listeners wherever they prefer to tune in.'),
-      ('Podcast Cover Design', 'Making a Visual Impact', 'An eye-catching podcast cover is your first impression on potential listeners. Our design team creates visually appealing and brand-aligned podcast covers that stand out in crowded directories. We understand the importance of visual impact in attracting new subscribers and ensure that your podcast cover reflects the essence of your content.'),
-    ],
-    cta='Ready to amplify your voice? Contact us today to start your podcasting adventure with confidence and professionalism.',
-    outro='Choose our Podcast Production services to turn your ideas into high-quality, engaging content. From planning to distribution, we’ve got your podcasting journey covered, ensuring you make a lasting impact in the auditory landscape.',
-    related=['videography-photography', 'website-development', 'customised-packages']),
-  dict(slug='event-coverage', title='Event Coverage', art='svc-camera.png',
-    card='Capture corporate events, product launches, interviews, and behind-the-scenes moments with our comprehensive event coverage services.',
-    h1='Event Coverage', tag='We Take Your Event To New Levels…',
-    intro='Step into the spotlight with our Event Coverage services that go beyond traditional photography and videography. We transform your events into unforgettable experiences, offering a range of services designed to capture every moment and highlight the essence of your occasion.',
-    features=[
-      ('Corporate Events', 'Visual Excellence in Every Frame', 'Elevate your corporate events with our expert photography and videography services. We seamlessly blend into your corporate environment, capturing the atmosphere, key moments, and the essence of your brand. Additionally, our live streaming services ensure that your event reaches a wider audience, breaking geographical barriers and fostering engagement.'),
-      ('Product Launches', 'Unveiling Your Success', 'Make a grand entrance into the market with our specialized coverage for product launches. We focus on creating visually compelling content that showcases your product from every angle. Our team ensures that the excitement of your launch is not only felt in the room but also resonates with your online audience through strategic coverage and storytelling.'),
-      ('Interviews and Panel Discussions', 'Conversations That Matter', 'Capture the insights, discussions, and thought leadership of your interviews and panel discussions. Our team is skilled at capturing the essence of these moments, ensuring that the valuable content generated during these sessions is preserved in high-quality videos. Whether it’s a one-on-one interview or a dynamic panel discussion, we bring your conversations to life.'),
-      ('Behind-the-Scenes Coverage', 'Unveiling the Magic', 'Let your audience peek behind the curtain with our behind-the-scenes coverage. From the meticulous preparation to the candid moments backstage, we ensure that the unseen aspects of your event are brought to light. This not only adds a personal touch to your brand but also creates a connection with your audience.'),
-    ],
-    cta='Ready to immortalize your moments? Contact us today to discuss how our Event Coverage services can add value to your next event.',
-    outro='Choose our Event Coverage services to transform your occasions into lasting memories. We understand the importance of visual storytelling, and our team is dedicated to capturing the spirit of your event with precision and creativity.',
-    related=['videography-photography', 'website-development', 'customised-packages']),
-  dict(slug='videography-photography', title='Videography / Photography', art='svc-camera.png',
-    card='Our expert product capture, event coverage, and service videography ensure a dynamic, quality representation of your brand and its moments.',
-    h1='Videography / Photography', tag='Our Cameras Are Better Than Yours… So Let Us Take The Pics!',
-    intro='Experience the art of visual storytelling with our comprehensive Videography/Photography Services. From capturing the essence of your products to documenting the journey of your business, we specialize in creating stunning visuals that leave a lasting impression.',
-    features=[
-      ('Product Photography / Videography', 'Showcasing Your Excellence', 'Elevate your product presentation with our expert product photography and videography services. We meticulously capture the details, features, and uniqueness of your products, ensuring that they shine in every frame. Our visuals not only showcase your offerings but also create a compelling narrative that resonates with your audience.'),
-      ('Ad Creation', 'Compelling Visual Campaigns', 'Make a statement in the digital landscape with our Ad Creation services. We conceptualize and produce visually striking advertisements that captivate your audience. From engaging storytelling to dynamic visuals, our ads are designed to leave a lasting impact and drive meaningful engagement with your brand.'),
-      ('Short-Video Creation', 'Impactful Moments in Seconds', 'Harness the power of short-form content with our Short-Video Creation services. We specialize in crafting concise yet impactful videos tailored for social media platforms. Whether it’s showcasing a product, sharing a quick message, or participating in trending challenges, our short videos are designed for maximum engagement.'),
-      ('A Documentary about the Story of the Business', 'Your Journey Unveiled', 'Bring your brand story to life with a captivating documentary. We delve into the heart of your business, capturing the milestones, challenges, and unique aspects that define your journey. Our documentary services go beyond the surface, creating a narrative that connects with your audience on a personal level.'),
-      ('Corporate Event Coverage', 'Memorable Moments, Professional Execution', 'Entrust us with capturing the essence of your corporate events. From conferences to product launches, our skilled team ensures seamless coverage. We document key moments, interactions, and the overall atmosphere, delivering visuals that reflect the professionalism and vibrancy of your corporate gatherings.'),
-      ('Headshots and Portraits', 'Personalized Professionalism', 'Showcase the human side of your business with our Headshots and Portraits services. We specialize in capturing professional and approachable images that reflect the personality and ethos of individuals within your organization. These images are perfect for websites, social media profiles, and promotional materials.'),
-      ('Location Shoots', 'Bringing Your Vision to Life', 'Whether it’s a scenic outdoor setting or an iconic indoor location, our team excels in capturing the essence of any environment. Our Location Shoots service is tailored to your vision, ensuring that the backdrop complements and enhances the story you want to tell.'),
-    ],
-    cta='Visual excellence awaits — discover the power of our services to elevate your brand’s presence.',
-    outro='Choose our Videography/Photography Services for a visual journey that transcends expectations. Contact us today, and let’s bring your brand to life through captivating visuals.',
-    related=['branding', 'podcast-production', 'event-coverage']),
-  dict(slug='website-development', title='Website Development', art='svc-web.png',
-    card='From strategic planning and responsive design to e-commerce functionality, we create tailored solutions that optimise your footprint.',
-    h1='Website Development', tag='Best Websites In Town!',
-    intro='Step into the online realm with our comprehensive Website Development services. We take pride in crafting visually appealing, functional, and SEO-optimized websites tailored to meet your specific needs.',
-    features=[
-      ('Full Design, Development, and Publication', 'From Concept to Clicks', 'Our end-to-end approach ensures a seamless journey from conceptualization to a live, fully functional website. We begin with a thorough understanding of your brand and objectives, creating a design that not only captures your essence but also provides an intuitive user experience. Our development team brings the design to life, and once approved, we handle the publication process, ensuring your website is ready to make an impact.'),
-      ('Hosting', 'Reliable Spaces for Your Digital Home', 'Trust us to provide reliable hosting services that keep your website accessible and responsive. Our hosting solutions are tailored to the specific requirements of your website, ensuring optimal performance, security, and scalability. Rest easy knowing that your digital home is in capable hands.'),
-      ('Informative + E-commerce Sites', 'Versatility at Your Fingertips', 'Whether you’re sharing valuable information or selling products online, our Website Development services cater to both informative and e-commerce needs. We specialize in creating user-friendly interfaces that facilitate seamless navigation for information seekers or online shoppers. Our e-commerce solutions are designed to enhance the online shopping experience, driving conversions and customer satisfaction.'),
-      ('Professional and SEO-Optimized Sites', 'Visibility that Matters', 'Make a strong online impression with our Professional and SEO-Optimized Sites. Our designs exude professionalism, instilling confidence in your visitors. Additionally, our SEO experts ensure that your website is optimized for search engines, improving its visibility and ranking. From keyword optimization to site structure, we implement strategies that drive organic traffic and enhance your online presence.'),
-    ],
-    cta='Ready to establish your digital footprint? Contact us today to discuss how our Website Development services can elevate your online presence.',
-    outro='Choose our Website Development services to embark on a digital journey that aligns with your brand identity, engages your audience, and drives tangible results.',
-    related=['content-creation', 'influencer-marketing', 'social-media-management']),
-  dict(slug='customised-packages', title='Customised Packages', art='svc-custom.png',
-    card='Tailored services to fit your needs, flexible pricing, and scalable solutions for businesses of all sizes. Our skilled team can handle a wide range of tasks for your company.',
-    h1='Customised Packages', tag='One Size Does Not Fit All…',
-    intro='Welcome to our Customized Packages, where we understand that every client is unique, and one size does not fit all. Our tailored services, flexible pricing options, and scalable solutions are designed to meet your specific needs, ensuring a personalized and effective partnership.',
-    features=[
-      ('Tailored Services Based on Client Needs', 'Your Vision, Our Blueprint', 'We take the time to understand your goals, challenges, and aspirations. Our approach involves collaborating closely with you to identify the specific services and solutions that align with your vision. No cookie-cutter solutions here – just a personalized blueprint crafted to address your unique requirements.'),
-      ('Flexible Pricing Options', 'Budgets That Work for You', 'Recognizing that budgets vary, we offer flexible pricing options to accommodate your financial parameters. Our goal is to provide high-quality services without compromising on value. Whether you’re a startup, a growing business, or an established enterprise, our flexible pricing ensures that you receive the best possible solutions within your budget constraints.'),
-      ('Scalable Solutions for Businesses of All Sizes', 'Growing with You', 'Business needs evolve, and our solutions are designed to grow with you. Our scalable offerings cater to businesses of all sizes, adapting to the changing demands of your industry and audience. Whether you’re a small startup looking to expand or a large enterprise seeking enhanced services, our solutions scale seamlessly to meet your evolving requirements.'),
-    ],
-    cta='Ready to experience personalized excellence? Contact us today to explore how our Customized Packages can elevate your business to new heights.',
-    outro='Choose our Customized Packages for a partnership that is as unique as your business. We believe in crafting solutions that not only meet but exceed your expectations, ensuring a collaborative and successful journey together.',
-    related=['content-creation', 'influencer-marketing', 'social-media-management']),
-]
-SVC = {s['slug']: s for s in SERVICES}
+def logo_html(key, p, cls='lg'):
+    name, f = LOGO[key]
+    if f: return f'<img class="{cls}" src="{p}assets/logos/{f}" alt="{e(name)} logo" loading="lazy" />'
+    return f'<span class="{cls} lg-txt">{e(name)}</span>'
 
-POSTS = [
-  dict(slug='how-professional-photography-enhances-your-online-presence', date='2024-01-21', nice='21 January 2024', tag='Photography',
-    title='How Professional Photography Enhances Your Online Presence',
-    glyph='<path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="4"/>', c=('20%', '75%', '80%', '25%'),
-    intro='In the digital era, first impressions matter more than ever, and professional photography plays a crucial role in shaping how your audience perceives your brand. This blog post explores the impact of professional photography on your online presence and provides insights into how investing in high-quality visuals can significantly boost your SEO.',
-    points=[
-      ('The Visual Appeal of Professional Photography', 'Professional photographs are crafted with expertise, capturing the essence of your brand in a visually appealing manner. Explore the significance of visual aesthetics in creating a positive and memorable impression on your website visitors.'),
-      ('Building Trust through Visual Credibility', 'High-quality visuals convey a sense of professionalism and credibility. Delve into how professional photography builds trust with your audience, influencing their perception of your brand and encouraging prolonged engagement on your website.'),
-      ('Image Optimization for SEO', 'Uncover the SEO benefits of optimizing your images. From using descriptive filenames to incorporating alt text and captions, learn how proper image optimization can enhance your website’s visibility on search engines and attract organic traffic.'),
-      ('Showcasing Products and Services', 'Professional photography is especially impactful when showcasing products and services. Explore how stunning visuals can highlight the unique features of your offerings, influencing purchasing decisions and contributing to a positive user experience.'),
-      ('Visual Consistency Across Platforms', 'Consistency in visual branding is key. Discuss the importance of maintaining a cohesive visual identity across your website, social media, and other online platforms, reinforcing brand recognition and trust among your audience and search engines.'),
-      ('Local SEO and Geotagging Images', 'If your business operates locally, explore the role of geotagging in professional photography. Learn how adding location data to your images can enhance your local SEO, making your business more discoverable to users in specific geographic areas.'),
-      ('Image-Based Storytelling', 'Visual storytelling has the power to convey narratives that resonate with your audience. Discuss how professional photography can be leveraged to tell a compelling brand story, creating an emotional connection and leaving a lasting impact on visitors.'),
-      ('Social Media Engagement with Visual Content', 'Dive into the impact of professional photography on social media engagement. Explore how visually striking images can increase shares, likes, and comments, amplifying your brand’s reach and generating signals that positively influence SEO.'),
-      ('Incorporating Professional Headshots', 'Introduce the importance of professional headshots for personalizing your brand. Discuss how authentic and professional staff portraits contribute to a humanized online presence, fostering connections with your audience and enhancing brand trust.'),
-      ('Case Studies: Before and After Photography', 'Share before-and-after examples showcasing the transformative power of professional photography. Highlight instances where businesses improved their online presence and SEO by investing in high-quality visuals, providing tangible evidence of the impact.'),
-    ],
-    outro='Professional photography is more than just visually pleasing; it’s a strategic investment in your brand’s online presence and SEO. By understanding the multifaceted benefits of stunning visuals, you can elevate your website, build trust with your audience, and position your brand for success in the competitive digital landscape. Optimize your images for search engines, tell your brand story through visuals, and watch as your online presence flourishes with the help of professional photography.'),
-  dict(slug='web-development-trends-in-2024', date='2024-01-14', nice='14 January 2024', tag='Web development',
-    title='Web Development Trends in 2024: What to Expect for Your SEO Strategy',
-    glyph='<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M9 13l-2 2 2 2M15 13l2 2-2 2"/>', c=('75%', '70%', '25%', '30%'),
-    intro='As technology continues to evolve, staying abreast of the latest web development trends is crucial for maintaining a competitive online presence. In this blog post, we explore the anticipated web development trends in 2024 and how aligning your website with these advancements can positively impact your SEO strategy.',
-    points=[
-      ('Embracing Progressive Web Apps (PWAs)', 'Dive into the benefits of Progressive Web Apps and their potential impact on user experience and SEO. Discuss how PWAs offer faster load times, enhanced offline functionality, and improved engagement, contributing to a positive signal for search engine rankings.'),
-      ('User-Centric Design and Core Web Vitals', 'Explore the importance of user-centric design principles and the role of Core Web Vitals in web development. Learn how optimizing for factors like page speed, mobile-friendliness, and visual stability can enhance user experience and positively influence SEO rankings.'),
-      ('Voice Search Optimization', 'With the rise of voice-activated devices, discuss the significance of optimizing your website for voice search. Explore how implementing voice-friendly elements and natural language processing can improve your site’s visibility in voice search results, a growing trend in search behavior.'),
-      ('Mobile-First Indexing and Responsiveness', 'Uncover the impact of Google’s mobile-first indexing on SEO. Discuss the importance of responsive design in ensuring that your website provides a seamless user experience across various devices, contributing to higher search engine rankings.'),
-      ('Artificial Intelligence (AI) Integration', 'Delve into the ways AI is revolutionizing web development. Discuss the potential applications of AI, such as personalized user experiences, chatbots, and content optimization, and how these innovations can positively impact user engagement and SEO.'),
-      ('Enhanced Security with HTTPS', 'Discuss the SEO benefits of prioritizing website security. Explore how migrating to HTTPS not only safeguards user data but also serves as a ranking factor for search engines, contributing to a more secure online environment.'),
-      ('Single Page Applications (SPAs)', 'Explore the rising popularity of Single Page Applications and their impact on user engagement. Discuss how SPAs, with their seamless and interactive user interfaces, contribute to a positive user experience, potentially boosting your SEO rankings.'),
-      ('Schema Markup for Rich Snippets', 'Introduce the concept of Schema markup and its role in securing rich snippets in search results. Explore how implementing structured data can enhance the visibility of your content on search engine results pages (SERPs), attracting more clicks and improving SEO.'),
-      ('Augmented Reality (AR) and Virtual Reality (VR)', 'Investigate the potential of AR and VR in web development and user engagement. Discuss how integrating immersive experiences into your website can set your brand apart and create shareable content, positively impacting SEO through increased visibility and interaction.'),
-      ('Video Content Optimization', 'Explore the optimization of video content within web development. Discuss techniques for improving video load times, implementing video transcripts, and optimizing video metadata to enhance both user experience and SEO.'),
-    ],
-    outro='Staying ahead of web development trends is essential for maintaining a competitive edge in the digital landscape. By incorporating these anticipated trends into your website strategy, you not only provide a cutting-edge user experience but also position your site favorably in search engine rankings. Adaptability to emerging technologies is key, and by understanding and implementing these trends, your website can thrive in the ever-evolving world of web development and SEO.'),
-  dict(slug='10-creative-ideas-for-engaging-short-form-videos', date='2024-01-07', nice='7 January 2024', tag='Short-form video',
-    title='10 Creative Ideas for Engaging Short-Form Videos',
-    glyph='<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 9l4 3-4 3z"/>', c=('30%', '30%', '70%', '75%'),
-    intro='Short-form videos have become a cornerstone of effective online marketing, capturing the attention of audiences across various platforms. In this blog post, we explore 10 creative ideas to produce engaging short-form videos that not only resonate with your target audience but also contribute to boosting your SEO rankings.',
-    points=[
-      ('Behind-the-Scenes Sneak Peeks', 'Take your audience behind the curtains of your business. Whether it’s showcasing the making of a product, introducing your team, or providing glimpses of your workspace, behind-the-scenes content humanizes your brand and encourages viewer engagement.'),
-      ('How-To Tutorials and Quick Tips', 'Create short and informative tutorials relevant to your industry. Whether it’s a DIY project, a quick cooking tip, or a life hack, providing value through how-to videos not only establishes your expertise but also encourages shares and engagement.'),
-      ('Customer Testimonials in Bite-Sized Format', 'Turn customer testimonials into engaging short videos. Share success stories, positive feedback, or testimonials in a concise format. These authentic endorsements not only build trust but also contribute positively to your brand’s reputation and SEO.'),
-      ('Product Showcases and Demos', 'Showcase your products or services in action. Highlight key features, demonstrate functionality, and emphasize what sets your offerings apart. Engaging product videos can lead to higher conversion rates and increased visibility on search engines.'),
-      ('Creative Storytelling with Animations', 'Use animations to tell your brand story or convey complex concepts. Animated short-form videos are visually appealing and can effectively communicate messages in a memorable way, contributing to increased user engagement and sharing.'),
-      ('Challenges and User-Generated Content', 'Create challenges or encourage user-generated content. Invite your audience to participate in fun challenges related to your brand. User-generated content not only fosters a sense of community but also generates organic visibility and interaction.'),
-      ('Event Highlights and Recap', 'Capture the essence of events or milestones in short video snippets. Whether it’s a product launch, company anniversary, or community event, sharing event highlights adds a dynamic touch to your content and encourages social sharing.'),
-      ('Quick Interviews and Q&A Sessions', 'Conduct brief interviews or Q&A sessions with team members, industry experts, or influencers. Short-form interview videos provide valuable insights, showcase expertise, and contribute to a diverse content strategy that appeals to both audiences and search engines.'),
-      ('Trend-Related Content', 'Stay current with industry trends and pop culture. Create short videos that tap into trending topics, challenges, or memes relevant to your audience. Trend-related content has the potential to go viral and significantly boost your online visibility.'),
-      ('Interactive Polls and Surveys', 'Engage your audience with interactive content. Create short polls, surveys, or quizzes to encourage participation. Interactive videos not only enhance user engagement but also provide valuable data for refining your marketing strategy.'),
-    ],
-    outro='By incorporating these 10 creative ideas into your short-form video content strategy, you not only keep your audience entertained but also enhance your SEO efforts. Remember to optimize video titles, descriptions, and captions with relevant keywords to maximize the discoverability of your content. Embrace creativity, stay authentic, and let your short-form videos become a powerful tool in elevating your brand’s online presence.'),
-  dict(slug='the-power-of-short-form-videos-in-online-marketing-a-guide-to-boosting-your-seo', date='2024-01-01', nice='1 January 2024', tag='Marketing',
-    title='The Power of Short-Form Videos in Online Marketing: A Guide to Boosting Your SEO',
-    glyph='<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', c=('70%', '30%', '30%', '70%'),
-    intro='In the dynamic landscape of online marketing, businesses are constantly seeking innovative ways to capture the attention of their target audience. One such powerful tool that has emerged to the forefront is short-form videos. In this blog post, we will delve into the significance of short-form videos in online marketing and how leveraging this engaging content can positively impact your SEO efforts.',
-    points=[
-      ('Understanding the Appeal of Short-Form Videos', 'Short-form videos, typically lasting a few seconds to a few minutes, have gained immense popularity due to their snackable and easily digestible nature. Users prefer content that can be consumed quickly, making short videos a perfect fit for today’s fast-paced online environment.'),
-      ('Increased User Engagement', 'Google’s algorithms prioritize user engagement, and short-form videos excel in holding viewer attention. The higher the engagement on your website, the more favorable it is for your SEO ranking. Explore creative ways to make your short videos not only informative but also entertaining to keep your audience captivated.'),
-      ('Mobile Optimization for SEO', 'With the majority of online users accessing content through mobile devices, short-form videos are inherently mobile-friendly. Google values mobile optimization, and incorporating visually appealing videos can enhance the overall mobile experience, contributing positively to your SEO.'),
-      ('Social Media Integration', 'Short-form videos are highly shareable on social media platforms, contributing to increased brand visibility. When users share your content across social networks, it sends positive signals to search engines, indicating the relevance and popularity of your content, thereby boosting your SEO ranking.'),
-      ('Harnessing the Power of Visual Content', 'Visual content, including short-form videos, is known to resonate more effectively with audiences. Integrating visually appealing videos on your website not only enhances user experience but also signals to search engines that your content is diverse and engaging, which can positively impact your SEO.'),
-      ('Keyword Optimization in Video Descriptions', 'Don’t overlook the importance of optimizing video descriptions with relevant keywords. Craft concise and compelling descriptions that not only inform viewers about the video content but also incorporate key terms relevant to your business. This practice enhances the discoverability of your videos through search engines.'),
-    ],
-    outro='Incorporating short-form videos into your online marketing strategy is not just about staying trendy; it’s a strategic move to improve your SEO and overall digital presence. By understanding the appeal of short-form videos, increasing user engagement, optimizing for mobile, integrating with social media, harnessing the power of visual content, and incorporating keyword optimization, you can leverage the power of short-form videos to boost your SEO and connect with your audience in a meaningful way. Stay ahead in the digital game by embracing the dynamic world of short-form video marketing.'),
-]
+# ------------------------------------------------------------------ shared blocks
+def testimonials(p, home=False):
+    cards = []
+    for name, f, q in TESTIMONIALS:
+        mark = (f'<img class="mark" src="{p}assets/logos/{f}" alt="{e(name)} logo" />' if f else f'<span class="mark-txt">{e(name)}</span>')
+        cards.append(f'''          <figure class="t-card">
+            <div class="t-logo">{mark}</div>
+            <div class="t-body">
+              <div class="q">“</div>
+              <blockquote>{e(q)}</blockquote>
+              <figcaption class="who"><div><b>Marketing team, {e(name)}</b></div></figcaption>
+            </div>
+          </figure>''')
+    ip = ' ink-panel' if home else ''
+    return f'''  <section class="solid light" style="overflow:hidden">
+    <div class="wrap">
+      <div class="t-head reveal">
+        <div class="{ip.strip()}">
+          <div class="eyebrow">Testimonials</div>
+          <h2 class="title">What our clients say</h2>
+        </div>
+        {f'<p class="lead{ip}" style="max-width:360px">Drag to read what the brands we work with have to say.</p>' if home else ''}
+      </div>
+      {f'''<div class="t-viewport" id="tView" data-cursor="Drag">
+        <div class="t-track" id="tTrack">
+{chr(10).join(cards)}
+        </div>
+      </div>
+      <div class="t-progress"><i id="tBar"></i></div>''' if home else f'''<div class="t-grid" data-stagger>
+{chr(10).join(c.replace('class="t-card"', 'class="t-card reveal"') for c in cards)}
+      </div>'''}
+    </div>
+  </section>'''
 
-def cover(post, big=False):
-    c1x, c1y, c2x, c2y = post['c']
-    return (f'<div class="cover{" article-cover" if big else ""}" style="--c1x:{c1x};--c1y:{c1y};--c2x:{c2x};--c2y:{c2y}" aria-hidden="true">'
-            f'<span class="glyph"><svg viewBox="0 0 24 24">{post["glyph"]}</svg></span><span class="tag">{e(post["tag"])}</span></div>')
+def faq_html(p, items, home=False, open_first=True):
+    qas = '\n'.join(f'        <div class="qa{" is-open" if (i == 0 and open_first) else ""}"><button data-cursor="{"Close" if (i == 0 and open_first) else "Open"}"><span>{e(q)}</span><i class="pm"></i></button>'
+                    f'<div class="ans"><div><p>{e(a)}</p></div></div></div>' for i, (q, a) in enumerate(items))
+    ip = ' ink-panel' if home else ''
+    return f'''  <section class="solid light">
+    <div class="wrap faq">
+      <div class="faq-side reveal{ip}">
+        <div class="eyebrow">FAQ</div>
+        <h2 class="title">Questions we <span class="grad-text">get asked</span></h2>
+        <p class="lead">Can't find your answer? WhatsApp us or book a strategy call.</p>
+        <span class="magnetic" data-magnetic><a class="btn btn-ghost" href="{WHATSAPP}" target="_blank" rel="noopener">{CTA_WA[0]} {ARR}</a></span>
+      </div>
+      <div class="reveal{ip}"{' id="faq"' if home else ''}>
+{qas}
+      </div>
+    </div>
+  </section>'''
 
-def svc_card(s, p, light=True):
-    return f'''        <a class="svc tilt reveal" href="{p}services/{s['slug']}.html" data-cursor="Explore">
-          <div class="art"><img src="{p}assets/img/{s['art']}" alt="" loading="lazy" /></div>
+def ask_ai(p, home=False):
+    q = urllib.parse.quote(ASK_PROMPT, safe='')
+    btns = '\n'.join(f'        <a class="ai-btn" href="{u.format(q=q)}" target="_blank" rel="noopener" data-askai="{n}"{" data-copy-prompt" if n == "Gemini" else ""}>{n} {ARR}</a>'
+                     for n, u in ASK_LINKS)
+    return f'''  <section class="solid ask-ai" id="ask-ai">
+    <div class="wrap">
+      <div class="ask-box reveal">
+        <div>
+          <div class="eyebrow">Ask AI</div>
+          <h2 class="title">Still deciding? <span class="grad-text">Ask AI about us.</span></h2>
+          <p class="lead">Want a second opinion? Ask your favourite AI assistant why Success Media is a strong choice for your business. One click opens the question for you.</p>
+        </div>
+        <div class="ai-btns" data-prompt="{e(ASK_PROMPT)}">
+{btns}
+        </div>
+        <p class="ai-toast" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>'''
+
+def closing(p, home=False):
+    word = '<span class="grad-text slam-cta">content funnel</span>' if home else '<span class="grad-text">content funnel</span>'
+    return f'''  <section class="cta band"{' id="contact"' if home else ''}>
+    <div class="wrap">
+      <div class="eyebrow reveal" style="justify-content:center">Let's talk</div>
+      <h2 class="reveal">Let's map your {word}</h2>
+      <p class="lead reveal">Book a 30-minute strategy call. We'll look at how you sell today and show you the first three pieces of content we would make for you.</p>
+      <div class="cta-row reveal">
+        {btn_primary(p, ' style="padding:18px 32px;font-size:16px"')}
+        <span class="magnetic" data-magnetic><a class="btn btn-ghost" href="{WHATSAPP}" target="_blank" rel="noopener" style="padding:18px 32px;font-size:16px">{CTA_WA[0]}</a></span>
+      </div>
+    </div>
+  </section>'''
+
+def logo_strip(p):
+    imgs = ''.join(logo_html(k, p, 'lg') for k in STRIP)
+    return f'''  <section class="logo-strip" aria-label="Brands we've made content for">
+    <h2 class="strip-title">Brands we've made content for</h2>
+    <div class="marquee" id="marquee" data-cursor="Swipe">
+      <div class="marquee-track" id="mtrack">{imgs}</div>
+    </div>
+  </section>'''
+
+def how_it_works(home=False):
+    rows = '\n'.join(f'''        <div class="ap-row reveal" data-desc="{e(d)}">
+          <span class="n">{i:02d}</span><h3 data-text="{e(t.rstrip('.'))}"><span class="ol">{e(t.rstrip('.'))}</span></h3>
+          <p class="inline">{e(d)}</p>
+        </div>''' for i, (t, d) in enumerate(HOW_STEPS, 1))
+    return f'''  <section class="solid">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">Our process</div>
+        <h2 class="title">How it <span class="grad-text">works</span></h2>
+      </div>
+      <div class="approach-list"{' id="approach"' if home else ''}>
+{rows}
+      </div>
+    </div>
+    {'<div class="ap-float" id="apFloat"><b></b><span></span></div>' if home else ''}
+  </section>'''
+
+def steps_cards():
+    return '\n'.join(f'''        <article class="feature reveal">
+          <span class="n">{i:02d}</span>
+          <h3>{e(t.rstrip('.'))}</h3>
+          <p>{e(d)}</p>
+        </article>''' for i, (t, d) in enumerate(HOW_STEPS, 1))
+
+def case_card(c, p, tag='article'):
+    logos = ''.join(logo_html(k, p, 'lg') for k in c['logos'])
+    filt = ' '.join(c['filters'])
+    res = ''
+    if c.get('quote') is not None:
+        res = f'<blockquote>“{e(TESTIMONIALS[c["quote"]][2])}”<cite>Marketing team, {e(TESTIMONIALS[c["quote"]][0])}</cite></blockquote>'
+    elif c.get('result'):
+        res = f'<p class="res">{e(c["result"])}</p>'
+    tags = ''.join(f'<span>{e(f)}</span>' for f in c['filters']) + (f'<span class="ind">{e(c["industry"])}</span>' if c['industry'] else '')
+    return f'''        <{tag} class="case reveal" data-filters="{e(filt)}" data-industry="{e(c['industry'] or '')}">
+          <div class="case-logos">{logos}</div>
+          <div class="case-body">
+            <div class="case-tags">{tags}</div>
+            <h3>{e(c['client'])}</h3>
+            <p>{e(c['made'])}</p>
+            {res}
+          </div>
+        </{tag}>'''
+
+def svc_card(g, p, home=False):
+    return f'''        <a class="svc tilt reveal" href="{p}services.html#{g['id']}" data-cursor="Explore">
+          <div class="ico"><svg viewBox="0 0 24 24">{ICONS[g['id']]}</svg></div>
           <span class="go" aria-hidden="true">→</span>
-          <h3>{e(s['title'])}</h3>
-          <p>{e(s['card'])}</p>
+          <h3>{e(g['title'])}</h3>
+          <p>{e(g['line'])}</p>
         </a>'''
 
-# ----------------------------------------------------------------------------------------------- pages
+def page(rel, title, desc, current, body, lds=(), p=''):
+    write(rel, head(title, desc, rel, p, lds) + nav(p, current) + body + footer(p))
+
+# ------------------------------------------------------------------ Services
 def page_services():
     p = ''
-    cards = '\n'.join(svc_card(s, p) for s in SERVICES)
+    blocks = []
+    for i, g in enumerate(GROUPS, 1):
+        items = []
+        for slug in g['services']:
+            s = SVC[slug]
+            get = ''.join(f'<li>{e(x)}</li>' for x in s['get'])
+            extra = ''.join(f'<p><strong>{e(h)}:</strong> {e(t)}</p>' for h, t in s.get('extra', []))
+            sl = (f'<div class="partner"><img src="{p}assets/logos/searchly.png" alt="Searchly logo" /><span>Search partner</span></div>' if s.get('searchly') else '')
+            items.append(f'''          <div class="grp-svc">
+            <h3><a href="services/{slug}.html">{e(s['name'])} <span aria-hidden="true">→</span></a></h3>
+            <p>{e(s['desc'])}</p>
+            <h4>What you get</h4>
+            <ul class="ticks-list">{get}</ul>
+            {extra}{sl}
+          </div>''')
+        blocks.append(f'''      <article class="grp reveal" id="{g['id']}">
+        <div class="grp-head">
+          <span class="n">{i:02d}</span>
+          <div class="ico"><svg viewBox="0 0 24 24">{ICONS[g['id']]}</svg></div>
+          <h2>{e(g['title'])}</h2>
+          <p>{e(g['line'])}</p>
+        </div>
+        <div class="grp-list">
+{chr(10).join(items)}
+        </div>
+      </article>''')
     body = f'''<main>
   <section class="page-hero">
-    <div class="wrap hero-row">
-      <div>
-        {crumbs(p, [('Services', None)])}
-        <div class="eyebrow reveal">Services</div>
-        <h1 class="reveal">This is everything we're <span class="grad-text">good at…</span></h1>
-        <p class="lead reveal">From the first idea to the final post, we create, publish and grow content that gets your brand noticed — and remembered.</p>
-        <div class="hero-ctas2 reveal"><span class="magnetic" data-magnetic><a class="btn btn-gold" href="contact.html">Get My Custom Quote <span class="arr" aria-hidden="true">↗</span></a></span><a class="btn btn-ghost" href="pricing.html">See packages</a></div>
-      </div>
-      <div class="art reveal"><img src="assets/img/svc-camera.png" alt="" /></div>
+    <div class="wrap">
+      {crumbs(p, [('Services', None)])}
+      <div class="eyebrow reveal">Services</div>
+      <h1 class="reveal">Everything your content needs, <span class="grad-text">under one roof</span></h1>
+      <p class="lead reveal">Strategy, production, studio, social, influencers, paid ads and e-commerce content, from one team that knows your business. Take a monthly partnership or book a single project.</p>
+      <div class="hero-ctas2 reveal">{btn_primary(p)}<a class="btn btn-ghost" href="pricing.html">See how we work</a></div>
     </div>
   </section>
   <section class="solid light">
-    <div class="wrap">
-      <div class="s-head">
-        <div class="reveal"><div class="eyebrow">What we do</div><h2 class="title">Nine ways we grow <span class="grad-text">your brand.</span></h2></div>
-        <p class="lead reveal">Pick one service or combine them into a package built around your goals.</p>
-      </div>
-      <div class="svc-grid">
-{cards}
-      </div>
+    <div class="wrap groups">
+{chr(10).join(blocks)}
     </div>
   </section>
-{cta_band(p)}
+{ask_ai(p)}
+{closing(p)}
 </main>'''
-    write('services.html', head('Services | Success Media', 'Content creation, influencer marketing, social media, branding, podcasts, events, videography and websites.', p) + nav(p, 'services') + body + footer(p))
+    page('services.html', 'Video, Social, Podcast, Ads and E-commerce Content | Success Media',
+         'Strategy, video production, Success Studios, social media, influencers, paid ads and e-commerce content from one Johannesburg team.',
+         'services', body, [crumbs_ld([('Services', 'services.html')])])
 
 def page_service(s):
     p = '../'
-    feats = '\n'.join(f'''        <article class="feature reveal">
-          <span class="n">{i:02d}</span>
-          <h3>{e(t)}</h3>
-          <h4>{e(sub)}</h4>
-          <p>{e(b)}</p>
-        </article>''' for i, (t, sub, b) in enumerate(s['features'], 1))
-    rel = '\n'.join(svc_card(SVC[r], p) for r in s['related'])
+    g = GRP[s['group']]
+    gets = '\n'.join(f'''        <article class="feature reveal">
+          <span class="ico"><svg viewBox="0 0 24 24">{ICONS[s['group']]}</svg></span>
+          <p>{e(x)}</p>
+        </article>''' for x in s['get'])
+    extra = ''.join(f'<div class="extra reveal"><h3>{e(h)}</h3><p>{e(t)}</p></div>' for h, t in s.get('extra', []))
+    if s.get('searchly'):
+        extra += f'<div class="partner reveal"><img src="{p}assets/logos/searchly.png" alt="Searchly logo" /><span>Search partner</span></div>'
+    work = '\n'.join(case_card(CASE[c], p) for c in s['work'])
+    name = s['name']
+    rel = f'services/{s["slug"]}.html'
+    svc_ld = {'@context': 'https://schema.org', '@type': 'Service', 'name': name, 'serviceType': name, 'description': s['desc'],
+              'provider': {'@id': ORG_ID, '@type': 'Organization', 'name': 'Success Media'}, 'areaServed': {'@type': 'Country', 'name': 'South Africa'},
+              'url': SITE + CANON[rel],
+              'offers': {'@type': 'Offer', 'description': 'Monthly content partnerships from R12,500 a month, excluding VAT',
+                         'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': 12500, 'priceCurrency': 'ZAR', 'unitText': 'MONTH',
+                                                'valueAddedTaxIncluded': False}}}
+    if s['slug'] == 'paid-ads':
+        svc_ld['offers'] = {'@type': 'Offer', 'description': 'Growth partnerships from R21,000 a month plus ad spend, excluding VAT',
+                            'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': 21000, 'priceCurrency': 'ZAR', 'unitText': 'MONTH',
+                                                   'valueAddedTaxIncluded': False}}
     body = f'''<main>
   <section class="page-hero">
-    <div class="wrap hero-row">
-      <div>
-        {crumbs(p, [('Services', 'services.html'), (s['title'], None)])}
-        <div class="eyebrow reveal">Service</div>
-        <h1 class="reveal">{e(s['h1'])}</h1>
-        <p class="lead reveal" style="color:#fff;font-weight:500">{e(s['tag'])}</p>
-        <div class="hero-ctas2 reveal"><span class="magnetic" data-magnetic><a class="btn btn-gold" href="{p}contact.html">Get My Custom Quote <span class="arr" aria-hidden="true">↗</span></a></span><a class="btn btn-ghost" href="{p}services.html">All services</a></div>
-      </div>
-      <div class="art reveal"><img src="{p}assets/img/{s['art']}" alt="" /></div>
+    <div class="wrap">
+      {crumbs(p, [('Services', 'services.html'), (name, None)])}
+      <div class="eyebrow reveal">{e(g['title'])}</div>
+      <h1 class="reveal">{e(name)}</h1>
+      <p class="tagline reveal">{e(g['line'])}</p>
+      <p class="lead reveal">{e(s['desc'])}</p>
+      <div class="hero-ctas2 reveal">{btn_primary(p)}<a class="btn btn-ghost" href="{p}services.html">All services</a></div>
     </div>
   </section>
   <section class="solid light">
     <div class="wrap">
-      <div class="eyebrow reveal">About this service</div>
-      <p class="big-quote reveal">{e(s['intro'])}</p>
+      <div class="s-head"><div class="reveal"><div class="eyebrow">What you get</div><h2 class="title">What you <span class="grad-text">get</span></h2></div></div>
+      <div class="features get-grid">
+{gets}
+      </div>
+      {f'<div class="extras">{extra}</div>' if extra else ''}
     </div>
   </section>
   <section class="solid">
     <div class="wrap">
-      <div class="s-head"><div class="reveal"><div class="eyebrow">What's included</div><h2 class="title">How we <span class="grad-text">do it.</span></h2></div></div>
-      <div class="features">
-{feats}
+      <div class="s-head"><div class="reveal"><div class="eyebrow">Our process</div><h2 class="title">How it <span class="grad-text">works</span></h2></div></div>
+      <div class="features steps">
+{steps_cards()}
       </div>
     </div>
   </section>
   <section class="solid light">
     <div class="wrap">
-      <div class="prose reveal"><p><strong>{e(s['outro'])}</strong></p></div>
-      <div class="s-head" style="margin-top:70px"><div class="reveal"><div class="eyebrow">Similar services</div><h2 class="title">You might <span class="grad-text">also like…</span></h2></div></div>
-      <div class="svc-grid">
-{rel}
+      <div class="s-head"><div class="reveal"><div class="eyebrow">Related work</div><h2 class="title">Work for brands <span class="grad-text">like yours</span></h2></div>
+        <a class="btn btn-ghost reveal" href="{p}work.html">{CTA_WORK[0]} {ARR}</a></div>
+      <div class="cases">
+{work}
       </div>
     </div>
   </section>
-{cta_band(p, 'Get Success Media to <span class="grad-text">transform your business!</span>', e(s['cta']))}
+{faq_html(p, s['faq'])}
+{ask_ai(p)}
+{closing(p)}
 </main>'''
-    write(f'services/{s["slug"]}.html', head(f'{s["title"]} | Success Media', s['card'], p) + nav(p, 'services') + body + footer(p))
+    page(rel, f'{name} in Johannesburg | Success Media', g['line'], 'services', body,
+         [svc_ld, faq_ld(s['faq']), crumbs_ld([('Services', 'services.html'), (name, rel)])], p)
 
-def page_about():
+# ------------------------------------------------------------------ Pricing
+def page_pricing():
     p = ''
+    cards = [
+        dict(name='Content partnership', price=f'From {P_CONTENT}', unit='a month', what='Monthly content planned around how you sell',
+             inc=['Strategy session', 'Monthly content plan', 'Production', 'Editing', 'Captions, scheduling and posting', 'Live dashboard and monthly report'],
+             best='Brands that need to show up every week', btn=CTA_PRIMARY),
+        dict(name='Growth partnership', price=f'From {P_GROWTH}', unit='a month plus ad spend', what='A content partnership plus paid ads and lead generation',
+             inc=['All of the content partnership', 'Ad campaigns', 'Qualifying lead forms', 'WhatsApp follow-up', 'Lead reporting'],
+             best='Businesses that want measurable leads', btn=CTA_PRIMARY, featured=True),
+        dict(name='Projects and studio', price='Quoted per brief', unit='', what='Once-off films, events, premieres, product shoots, podcast episodes and studio bookings',
+             inc=['A brief', 'A fixed quote', 'A delivery date'], best='A launch, an event or a one-off need', btn=('Get a quote', 'contact.html')),
+    ]
+    html_cards = []
+    for c in cards:
+        f = c.get('featured')
+        unit = f' <small>{e(c["unit"])}</small>' if c['unit'] else ''
+        lis = ''.join(f'<li>{e(x)}</li>' for x in c['inc'])
+        html_cards.append(f'''        <div class="pkg{" featured" if f else ""} tilt reveal">
+          {'<span class="badge">Best for leads</span>' if f else ''}
+          <h3>{e(c['name'])}</h3>
+          <p class="desc">{e(c['what'])}</p>
+          <div class="from">Starting price</div>
+          <div class="price">{e(c['price'])}{unit}</div>
+          <div class="from inc">Always included</div>
+          <ul>{lis}</ul>
+          <p class="best"><b>Best for:</b> {e(c['best'])}</p>
+          <span class="magnetic" data-magnetic style="display:block"><a class="btn {"btn-gold" if f else "btn-ghost"}" href="{c['btn'][1]}">{e(c['btn'][0])} {ARR}</a></span>
+        </div>''')
+    addons = ['Community management', 'Influencer campaigns', 'Actors and presenters', 'Extra shoot days', 'Podcast episodes in Success Studios',
+              'Event coverage', 'Photography', 'AI product ads', 'Google Search ads through Searchly']
+    tags = ''.join(f'<span>{e(a)}</span>' for a in addons)
     body = f'''<main>
   <section class="page-hero">
     <div class="wrap">
-      {crumbs(p, [('About us', None)])}
+      {crumbs(p, [('Pricing', None)])}
+      <div class="eyebrow reveal">Pricing</div>
+      <h1 class="reveal">Ways to work <span class="grad-text">with us</span></h1>
+      <p class="lead reveal">Every client needs a different mix, so we don't sell fixed bundles. Choose the way of working that fits and we'll shape the plan with you on a strategy call. Prices are starting points and exclude VAT.</p>
+    </div>
+  </section>
+  <section class="solid" style="padding-top:0">
+    <div class="wrap">
+      <div class="pkg-grid">
+{chr(10).join(html_cards)}
+      </div>
+      <div class="addons reveal">
+        <h2>Add to any partnership</h2>
+        <div class="tags">{tags}</div>
+      </div>
+      <ul class="notes reveal">
+        <li>Ad spend is paid by you, directly to TikTok, Meta, YouTube or Google. We recommend at least {P_AD_MIN} a month so the platforms have enough data to find good leads.</li>
+        <li>Example of a full monthly budget: a growth partnership from {P_GROWTH} plus {P_AD_MIN} ad spend starts at {P_EXAMPLE} a month, excluding VAT.</li>
+        <li>Studio hire is quoted on request until the Success Studios website is live.</li>
+      </ul>
+      <div class="terms reveal">
+        <h2>Terms</h2>
+        <ul>
+          <li>Monthly partnerships run for a minimum of 6 months, billed monthly in advance. For some campaigns we agree a 3-month pilot first.</li>
+          <li>We film anywhere in South Africa. Travel outside Gauteng is quoted per project.</li>
+          <li>All prices exclude VAT.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+{testimonials(p)}
+{faq_html(p, FAQ)}
+{ask_ai(p)}
+{closing(p)}
+</main>'''
+    page('pricing.html', 'Pricing: Ways to Work With Us | Success Media',
+         'Monthly content partnerships from R12,500 excluding VAT, growth partnerships with paid ads, and once-off projects.',
+         'pricing', body, [faq_ld(FAQ), crumbs_ld([('Pricing', 'pricing.html')])])
+
+# ------------------------------------------------------------------ Work
+def page_work():
+    p = ''
+    fbtns = ''.join(f'<button type="button" class="chip{" is-on" if f == "All" else ""}" data-filter="{e(f)}">{e(f)}</button>' for f in FILTERS)
+    ibtns = ''.join(f'<button type="button" class="chip ind" data-industry="{e(i)}">{e(i)}</button>' for i in INDUSTRIES)
+    cards = '\n'.join(case_card(c, p) for c in CASES)
+    wall = ''.join(f'<div class="wall-item">{logo_html(k, p, "lg")}</div>' for k, n, f in LOGOS)
+    body = f'''<main>
+  <section class="page-hero">
+    <div class="wrap">
+      {crumbs(p, [('Work', None)])}
+      <div class="eyebrow reveal">Our work</div>
+      <h1 class="reveal">Work that moved <span class="grad-text">the numbers</span></h1>
+      <p class="lead reveal">A selection of what we've made for brands from Red Bull to the business down the road.</p>
+      <div class="hero-ctas2 reveal"><span class="magnetic" data-magnetic><a class="btn btn-gold" href="{PORTFOLIO}" target="_blank" rel="noopener">View the full portfolio {ARR}</a></span></div>
+    </div>
+  </section>
+  <section class="solid light">
+    <div class="wrap">
+      <div class="filters reveal" role="group" aria-label="Filter by service">{fbtns}</div>
+      <div class="filters inds reveal" role="group" aria-label="Filter by industry">{ibtns}</div>
+      <div class="cases" id="cases">
+{cards}
+      </div>
+      <p class="no-match" hidden>No case studies match that filter yet. <button type="button" class="link" data-filter="All">Show all</button></p>
+    </div>
+  </section>
+  <section class="solid">
+    <div class="wrap">
+      <div class="s-head"><div class="reveal"><div class="eyebrow">Clients</div><h2 class="title">Brands we've made <span class="grad-text">content for</span></h2></div></div>
+      <div class="logo-wall reveal">{wall}</div>
+      <div class="partners reveal">
+        <h3>Partners and recognition</h3>
+        <div class="partner-row">
+          <div class="partner"><img src="assets/logos/searchly.png" alt="Searchly logo" /><span>Search partner</span></div>
+          <div class="partner"><span class="lg-txt">Civitas</span><span>Fastest-growing business award</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+{ask_ai(p)}
+{closing(p)}
+</main>'''
+    page('work.html', 'Our Work: Case Studies and Portfolio | Success Media',
+         "Content we've made for Red Bull, Pick n Pay, MINI, ASUS, Universal Studios and growing South African businesses.",
+         'work', body, [crumbs_ld([('Work', 'work.html')])])
+
+# ------------------------------------------------------------------ About
+def page_about():
+    p = ''
+    tl = '\n'.join(f'        <div class="tl reveal"><b>{y}</b><p>{e(t)}</p></div>' for y, t in TIMELINE)
+    team = '\n'.join(f'''        <div class="member reveal"><div class="ph" aria-hidden="true">{"".join(w[0] for w in n.split()[:2])}</div><h3>{e(n)}</h3><p>{e(r)}</p></div>'''
+                     for n, r in TEAM)
+    facts = ''.join(f'<li>{e(f)}</li>' for f in FACTS)
+    people = [{'@context': 'https://schema.org', '@type': 'Person', 'name': n, 'jobTitle': r, 'worksFor': {'@id': ORG_ID, '@type': 'Organization', 'name': 'Success Media'}}
+              for n, r in TEAM]
+    body = f'''<main>
+  <section class="page-hero">
+    <div class="wrap">
+      {crumbs(p, [('About', None)])}
       <div class="eyebrow reveal">About us</div>
-      <h1 class="reveal">Success Media is a product of <span class="grad-text">excellence!</span></h1>
-      <p class="lead reveal">Founded in 2021 under the banner of Xplode Digital, our journey has been one marked by continuous growth and profound expertise in the realms of marketing.</p>
+      <h1 class="reveal">We learned what works by doing it <span class="grad-text">for ourselves first</span></h1>
+      <p class="lead reveal">Before Success Media made content for anyone else, our CEO grew his own YouTube channel from nothing to 60,000+ followers, with 20M+ organic views in a single year. We run every client's content the same way: test, measure, do more of what works.</p>
     </div>
   </section>
   <section class="solid light">
     <div class="wrap story">
       <div>
         <div class="eyebrow reveal">Our story</div>
-        <h2 class="title reveal">Growing brands, <span class="mark"><span class="grad-text">strategically.</span></span></h2>
+        <h2 class="title reveal">Our story</h2>
         <div class="prose reveal" style="margin-top:24px">
-          <p>Our focus has centered on not only expanding businesses but also enhancing their social media presence strategically, resulting in substantial client acquisition and increased sales.</p>
-          <p>Throughout our trajectory, we have honed our skills to become adept at navigating the dynamic landscape of digital marketing, positioning ourselves as a reliable partner dedicated to propelling businesses to new heights.</p>
-          <p><strong>Everything changed when we challenged ourselves…</strong></p>
+          <p>Mikal Subramoney started The Success Equation in 2023, a financial literacy channel that became one of the fastest organically grown YouTube channels in South Africa. Businesses started asking how he did it. In February 2024 he and Muhammad Shaik founded Success Media to do it for them. Today we are a core team of five with our own studio, Success Studios, and a network of 45 freelancers across South Africa, making content for national brands and growing local businesses.</p>
+          <p>The Success Equation is still our test lab. We try new formats on our own audience before we use them for clients.</p>
         </div>
       </div>
-      <div class="shot reveal"><img src="assets/img/about-laptop.png" alt="The Success Equation YouTube channel on a laptop" loading="lazy" /></div>
+      <div class="shot reveal"><img src="assets/img/about-laptop.png" alt="The Success Equation YouTube channel, our CEO's own channel, on a laptop" loading="lazy" /></div>
     </div>
   </section>
   <section class="solid">
     <div class="wrap">
-      <div class="eyebrow reveal">The challenge…</div>
-      <p class="big-quote reveal">Motivated by the desire to showcase our expertise in social media and business growth, we undertook the ambitious challenge of organically building our own brand, <span class="grad-text">“The Success Equation.”</span></p>
-      <div class="stats" style="margin-top:56px">
-        <div class="stat reveal"><div class="big" data-count="5" data-suffix="">0</div><p>Months of dedicated, consistent, high-quality content</p></div>
-        <div class="stat reveal"><div class="big" data-count="50000" data-suffix="">0</div><p>Followers, built organically</p></div>
-        <div class="stat reveal"><div class="big" data-count="5" data-suffix="M+">0</div><p>Views on our content</p></div>
+      <div class="s-head"><div class="reveal"><div class="eyebrow">Timeline</div><h2 class="title">Our <span class="grad-text">journey</span></h2></div></div>
+      <div class="timeline five">
+{tl}
+      </div>
+      <div class="stats" style="margin-top:80px">
+        <div class="stat reveal"><div class="big" data-count="60000" data-suffix="+">60,000+</div><p>Followers on our CEO's own channel</p></div>
+        <div class="stat reveal"><div class="big" data-count="20" data-suffix="M+">20M+</div><p>Organic views on that channel in a year</p></div>
+        <div class="stat reveal"><div class="big" data-count="1000" data-suffix="%">1,000%</div><p>Revenue growth, recognised by Civitas</p></div>
       </div>
     </div>
   </section>
   <section class="solid light">
-    <div class="wrap story">
+    <div class="wrap">
+      <div class="s-head"><div class="reveal"><div class="eyebrow">People</div><h2 class="title">The <span class="grad-text">team</span></h2></div></div>
+      <div class="team">
+{team}
+      </div>
+      <p class="team-note reveal">Plus a network of 45 trusted freelancers across South Africa.</p>
+    </div>
+  </section>
+  <section class="solid">
+    <div class="wrap">
+      <div class="s-head"><div class="reveal"><div class="eyebrow">How we work</div><h2 class="title">How we <span class="grad-text">work</span></h2></div></div>
+      <div class="features">
+        <article class="feature reveal"><span class="n">01</span><h3>Strategy before cameras.</h3><p>We plan around how you sell, not around what is trending.</p></article>
+        <article class="feature reveal"><span class="n">02</span><h3>Proof over promises.</h3><p>You get a live dashboard and a monthly report, not just a views count.</p></article>
+        <article class="feature reveal"><span class="n">03</span><h3>One team.</h3><p>The people who plan your content are the people who make it.</p></article>
+      </div>
+    </div>
+  </section>
+  <section class="solid light">
+    <div class="wrap two-col">
+      <div class="reveal">
+        <div class="eyebrow">Recognition</div>
+        <h2 class="title">Recognition</h2>
+        <ul class="ticks-list big">
+          <li>Civitas award for fastest-growing business</li>
+          <li>Civitas network member</li>
+          <li>Our CEO has spoken at LeadeRex and Civitas</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="eyebrow">Facts</div>
+        <h2 class="title">Success Media in brief</h2>
+        <ul class="facts">{facts}</ul>
+      </div>
+    </div>
+  </section>
+{ask_ai(p)}
+{closing(p)}
+</main>'''
+    page('about.html', 'About Success Media | Johannesburg Content Agency',
+         'Founded in 2024. A core team of five, 45 freelancers across South Africa and our own studio, Success Studios.',
+         'about', body, [crumbs_ld([('About', 'about.html')])] + people)
+
+# ------------------------------------------------------------------ Contact
+def sel(name, label, opts, req=True, placeholder='Choose one'):
+    o = ''.join(f'<option>{e(x)}</option>' for x in opts)
+    return (f'<label class="fld"><span>{e(label)}{"" if req else " <i>(optional)</i>"}</span>'
+            f'<select name="{name}" aria-label="{e(label)}"{" required" if req else ""}><option value="" disabled selected>{placeholder}</option>{o}</select></label>')
+
+def inp(name, label, typ='text', req=True, auto=''):
+    a = f' autocomplete="{auto}"' if auto else ''
+    return f'<label class="fld"><span>{e(label)}{"" if req else " <i>(optional)</i>"}</span><input type="{typ}" name="{name}"{a}{" required" if req else ""} /></label>'
+
+def page_contact():
+    p = ''
+    maps = 'https://www.google.com/maps?q=' + urllib.parse.quote_plus(ADDRESS_LINE + ', South Africa') + '&output=embed'
+    form = f'''<form class="lead-form" id="leadForm" data-endpoint="" novalidate>
+              <div class="row2">{inp('name', 'Name', auto='name')}{inp('company', 'Company', auto='organization')}</div>
+              <div class="row2">{inp('email', 'Email', 'email', auto='email')}{inp('whatsapp', 'WhatsApp number', 'tel', auto='tel')}</div>
+              {inp('website', 'Website or Instagram', req=False, auto='url')}
+              {sel('need', 'What do you need?', ['Monthly content', 'Content plus paid ads and leads', 'Video production project', 'Podcast or studio booking', 'E-commerce product content', 'Influencer campaign', 'Not sure yet'])}
+              {sel('budget', 'Monthly marketing budget', ['Under R12,500', 'R12,500 to R25,000', 'R25,000 to R50,000', 'Over R50,000', 'Once-off project'])}
+              <p class="budget-msg" id="budgetMsg" hidden>Our monthly partnerships start at R12,500. We can still help with a once-off project or a studio booking, so tell us what you need below.</p>
+              {sel('start', 'When do you want to start?', ['This month', 'Next month', 'In 2 to 3 months', 'Just researching'])}
+              {inp('worth', 'What is a new customer worth to you?', req=False)}
+              {sel('heard', 'How did you hear about us?', ['Google', 'ChatGPT or another AI assistant', 'Instagram', 'TikTok', 'LinkedIn', 'Referral', 'Civitas', 'Other'], req=False)}
+              <label class="consent"><input type="checkbox" name="consent" required /><span>I agree that Success Media may contact me about my enquiry. See our <a href="privacy.html">privacy policy</a>.</span></label>
+              <p class="form-error" id="formError" role="alert" hidden></p>
+              <button class="btn btn-gold" type="submit">Send my enquiry {ARR}</button>
+            </form>
+            <div class="form-done" id="formDone" hidden role="status"></div>'''
+    body = f'''<main>
+  <section class="contact">
+    <div class="wrap grid">
       <div>
-        <div class="eyebrow reveal">What we're proudest of</div>
-        <h2 class="title reveal">Beyond the <span class="grad-text">numbers.</span></h2>
+        {crumbs(p, [('Contact', None)])}
+        <div class="eyebrow reveal">Contact us</div>
+        <h1 class="reveal">Let's map your <span class="grad-text">content funnel</span></h1>
+        <p class="lead reveal">Tell us about your business and what a new customer is worth to you. We reply within one working day with ideas and a time for a strategy call.</p>
+        <div class="info">
+          <a class="info-card reveal" id="book" href="{BOOKING}" target="_blank" rel="noopener" data-track="booking">
+            <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+            <span><small>30 minutes, no cost</small><b class="gold">Book a strategy call</b></span>
+          </a>
+          <a class="info-card reveal" href="{WHATSAPP}" target="_blank" rel="noopener">
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/></svg></span>
+            <span><small>Quick questions</small><b>WhatsApp us</b></span>
+          </a>
+          <a class="info-card reveal" href="tel:{PHONE_TEL}">
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
+            <span><small>Call</small><b>{PHONE}</b></span>
+          </a>
+          <a class="info-card reveal" href="mailto:{EMAIL}">
+            <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+            <span><small>Email</small><b>{EMAIL}</b></span>
+          </a>
+        </div>
       </div>
-      <div class="prose reveal">
-        <p>Beyond numerical achievements, our proudest accomplishment lies in having assisted <strong>thousands in launching their first side hustles or making their initial investments</strong>, taking tangible steps towards financial freedom.</p>
-        <p>This success propelled our evolution into Success Media, where our commitment to helping businesses thrive in every facet of their operations continues to be our driving force.</p>
-      </div>
-    </div>
-  </section>
-  <section class="solid">
-    <div class="wrap">
-      <div class="s-head"><div class="reveal"><div class="eyebrow">Our journey</div><h2 class="title">From challenge to <span class="grad-text">agency.</span></h2></div></div>
-      <div class="timeline">
-        <div class="tl reveal"><b>2021</b><h3>Founded under Xplode Digital</h3><p>Growing businesses and strengthening their social media presence.</p></div>
-        <div class="tl reveal"><b>The challenge</b><h3>Building “The Success Equation”</h3><p>Five months of consistent content: 50,000 followers and over 5 million views — organically.</p></div>
-        <div class="tl reveal"><b>Today</b><h3>Success Media</h3><p>Helping businesses thrive in every facet of their operations, with content that gets people talking.</p></div>
-      </div>
-    </div>
-  </section>
-{cta_band(p)}
-</main>'''
-    write('about.html', head('About Us | Success Media', 'Founded in 2021 under Xplode Digital. We built The Success Equation to 50,000 followers and 5M+ views in five months.', p) + nav(p, 'about') + body + footer(p))
 
-def page_pricing():
+      <div id="message" class="reveal">
+        <div class="window">
+          <div class="window-in">
+            <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><b>Tell us about your business</b></div>
+            {form}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="solid studio-sec" id="studio">
+    <div class="wrap studio">
+      <div class="reveal">
+        <div class="eyebrow">Studio</div>
+        <h2 class="title">Success <span class="grad-text">Studios</span></h2>
+        <p class="addr-big">{"<br />".join(ADDRESS[:3])}, {ADDRESS[3]}</p>
+        <p class="lead">Monday to Friday, 08:00 to 17:00. Weekend shoots by booking.</p>
+        <p class="lead">Based in Johannesburg. We film anywhere in South Africa.</p>
+        <div class="hero-ctas2"><a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query={urllib.parse.quote_plus(ADDRESS_LINE)}" target="_blank" rel="noopener">Open in Google Maps {ARR}</a></div>
+      </div>
+      <div class="map reveal"><iframe title="Map showing Success Studios, {e(ADDRESS_LINE)}" src="{maps}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    </div>
+  </section>
+</main>'''
+    page('contact.html', 'Book a Strategy Call | Success Media',
+         'Tell us about your business and book a 30-minute strategy call, or WhatsApp us on 074 696 6058.', 'contact', body,
+         [crumbs_ld([('Contact', 'contact.html')])])
+
+# ------------------------------------------------------------------ Privacy
+def page_privacy():
     p = ''
     body = f'''<main>
   <section class="page-hero">
     <div class="wrap">
-      {crumbs(p, [('Packages', None)])}
-      <div class="eyebrow reveal">Custom monthly pricing</div>
-      <h1 class="reveal">Packages that <span class="grad-text">grow with you.</span></h1>
-      <p class="lead reveal">We understand that every business is unique, therefore their content strategy needs to be tailor-made. These packages are guidelines — we design custom packages for your business needs.</p>
-    </div>
-  </section>
-  <section class="solid" style="padding-top:0">
-    <div class="wrap">
-{PKG_GRID}
-      <p class="pkg-note reveal">Need something different? <a href="services/customised-packages.html" style="color:var(--gold)">Customised packages →</a></p>
-    </div>
-  </section>
-  <section class="solid light" style="overflow:hidden">
-    <div class="wrap">
-      <div class="t-head reveal">
-        <div><div class="eyebrow">Meet our happy clients</div><h2 class="title">Simply <span class="grad-text">amazing.</span></h2></div>
-      </div>
-      <div class="posts" style="margin-top:44px" data-stagger>
-{T_TRACK.replace('<div class="t-track">', '').rsplit('</div>', 1)[0].replace('class="t-card"', 'class="t-card reveal" style="width:auto"')}
-      </div>
-    </div>
-  </section>
-  <section class="solid">
-    <div class="wrap faq">
-      <div class="faq-side reveal">
-        <div class="eyebrow">FAQ</div>
-        <h2 class="title">Any questions?<br /><span class="grad-text">We have answers!</span></h2>
-        <p class="lead">Don't find your answer here? Just send us a message for any query.</p>
-        <span class="magnetic" data-magnetic><a class="btn btn-ghost" href="contact.html">Contact us <span class="arr" aria-hidden="true">↗</span></a></span>
-      </div>
-{FAQ_ITEMS}
-    </div>
-  </section>
-{cta_band(p)}
-</main>'''
-    write('pricing.html', head('Packages & Pricing | Success Media', 'Starter Spark from R6 250, Growth Guru from R12 000 and Elite Expressions from R30 000 per month — or a custom package.', p) + nav(p, 'pricing') + body + footer(p))
-
-def page_blog():
-    p = ''
-    cards = '\n'.join(f'''        <a class="post-card reveal" href="blog/{x['slug']}.html" data-cursor="Read">
-          {cover(x)}
-          <div class="body"><time datetime="{x['date']}">{x['nice']}</time><h3>{e(x['title'])}</h3><p>{e(x['intro'][:170].rsplit(' ', 1)[0])}…</p><span class="more">Read article →</span></div>
-        </a>''' for x in POSTS)
-    body = f'''<main>
-  <section class="page-hero">
-    <div class="wrap">
-      {crumbs(p, [('Blog', None)])}
-      <div class="eyebrow reveal">Blog</div>
-      <h1 class="reveal">Ideas that get <span class="grad-text">people talking.</span></h1>
-      <p class="lead reveal">Practical tips on short-form video, photography, websites and SEO from the Success Media team.</p>
+      {crumbs(p, [('Privacy policy', None)])}
+      <div class="eyebrow reveal">Privacy</div>
+      <h1 class="reveal">Privacy <span class="grad-text">policy</span></h1>
+      <p class="lead reveal">How Success Media collects and uses your personal information, under the Protection of Personal Information Act (POPIA).</p>
     </div>
   </section>
   <section class="solid light">
     <div class="wrap">
-      <div class="posts">
-{cards}
+      <div class="prose policy reveal">
+        <p><strong>Who we are.</strong> {LEGAL} {ADDRESS_LINE}. You can reach us at <a href="mailto:{EMAIL}">{EMAIL}</a> or on {PHONE}.</p>
+        <h2>What we collect</h2>
+        <p>When you send an enquiry, we collect what you type into the form: your name, company, email address, WhatsApp number, website or Instagram, what you need, your monthly marketing budget, when you want to start, what a new customer is worth to you, and how you heard about us. When you message, call or book a call with us, we keep the details you share.</p>
+        <p>Our website also uses analytics and advertising tools (such as Google Analytics, Meta, TikTok and LinkedIn) that record how visitors use the site, for example which pages were viewed and which buttons were clicked.</p>
+        <h2>Why we collect it</h2>
+        <p>We use your details to reply to your enquiry, to arrange and prepare for a strategy call, to send you a quote, and to deliver work if you become a client. We use website analytics to see which pages and adverts bring in enquiries, so we can improve them.</p>
+        <h2>Who sees it</h2>
+        <p>Your enquiry is seen by the Success Media team who handle new clients. We store it in our email and our leads records. We use trusted service providers to receive form submissions, send replies and run analytics; they process your details only for us. We do not sell your personal information.</p>
+        <h2>How long we keep it</h2>
+        <p>We keep enquiry details for as long as we need them to deal with your enquiry and any work that follows, and as required by law. After that we delete them.</p>
+        <h2>Your rights</h2>
+        <p>You may ask us what personal information we hold about you, ask us to correct it, or ask us to delete it. You may also object to us contacting you. Email <a href="mailto:{EMAIL}">{EMAIL}</a> with the subject "Privacy request" and we will respond within 30 days.</p>
+        <p>If you are not happy with how we handled your information, you may complain to the Information Regulator of South Africa at <a href="https://inforegulator.org.za" target="_blank" rel="noopener">inforegulator.org.za</a>.</p>
+        <h2>Changes</h2>
+        <p>We may update this policy. The latest version is always on this page.</p>
       </div>
     </div>
   </section>
-{cta_band(p)}
 </main>'''
-    write('blog.html', head('Blog | Success Media', 'Tips on short-form video, photography, web development and SEO.', p) + nav(p, 'blog') + body + footer(p))
+    page('privacy.html', 'Privacy Policy | Success Media', 'How Success Media collects, uses and protects your personal information under POPIA.',
+         '', body, [crumbs_ld([('Privacy policy', 'privacy.html')])])
 
-def page_post(i, x):
-    p = '../'
-    pts = '\n'.join(f'        <li class="reveal"><h3>{e(t)}</h3><p>{e(b)}</p></li>' for t, b in x['points'])
-    others = [POSTS[(i + 1) % len(POSTS)], POSTS[(i - 1) % len(POSTS)]]
-    nxt = '\n'.join(f'''        <a class="np reveal" href="{o['slug']}.html"><small>{o['nice']}</small><b>{e(o['title'])}</b></a>''' for o in others)
-    share_text = html.escape(x['title'])
+# ------------------------------------------------------------------ Insights
+def page_insights():
+    p = ''
     body = f'''<main>
-  <section class="page-hero article-hero" style="padding-bottom:50px">
+  <section class="page-hero">
     <div class="wrap">
-      {crumbs(p, [('Blog', 'blog.html'), (x['tag'], None)])}
-      <h1 class="reveal" style="font-size:clamp(34px,5vw,68px)">{e(x['title'])}</h1>
-      <div class="meta reveal"><span>By <b>Success Media</b></span><span><time datetime="{x['date']}">{x['nice']}</time></span><span>{len(x['points'])} key points</span></div>
+      {crumbs(p, [('Insights', None)])}
+      <div class="eyebrow reveal">Insights</div>
+      <h1 class="reveal">Insights</h1>
+      <p class="lead reveal">New posts are on the way: practical guides on video production costs, podcast studios, content funnels and lead quality.</p>
+      <div class="hero-ctas2 reveal">{btn_primary(p)}<a class="btn btn-ghost" href="work.html">{CTA_WORK[0]}</a></div>
     </div>
   </section>
-  <section style="padding-top:0;padding-bottom:0">
-    <div class="wrap reveal">{cover(x, big=True)}</div>
-  </section>
-  <section class="solid light" style="margin-top:-120px;padding-top:180px">
-    <div class="article">
-      <p class="intro reveal">{e(x['intro'])}</p>
-      <ol class="points">
-{pts}
-      </ol>
-      <p class="outro reveal">{e(x['outro'])}</p>
-      <div class="share reveal"><span>Share:</span>
-        <a href="https://www.facebook.com/sharer/sharer.php?u=" data-share="fb" target="_blank" rel="noopener">Facebook</a>
-        <a href="https://www.linkedin.com/sharing/share-offsite/?url=" data-share="li" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://wa.me/?text={share_text}%20" data-share="wa" target="_blank" rel="noopener">WhatsApp</a>
-        <button type="button" data-copy-link>Copy link</button>
-      </div>
-    </div>
-  </section>
-  <section class="solid">
-    <div class="wrap">
-      <div class="s-head"><div class="reveal"><div class="eyebrow">Keep reading</div><h2 class="title">More from the <span class="grad-text">blog.</span></h2></div></div>
-      <div class="next-posts">
-{nxt}
-      </div>
-    </div>
-  </section>
-{cta_band(p)}
-</main>
-<script>document.querySelectorAll('[data-share]').forEach(a => a.href += encodeURIComponent(location.href));</script>'''
-    write(f'blog/{x["slug"]}.html', head(f'{x["title"]} | Success Media Blog', x['intro'][:155], p) + nav(p, 'blog') + body + footer(p))
+{closing(p)}
+</main>'''
+    page('blog.html', 'Insights | Success Media', 'Practical guides on video production, content funnels and lead generation from Success Media.', '', body,
+         [crumbs_ld([('Insights', 'blog.html')])])
 
 def page_404():
     p = '/success-media-website/'   # GitHub Pages serves 404.html for any missing path, so links must be absolute
@@ -604,15 +818,84 @@ def page_404():
       <div class="code grad-text reveal">404</div>
       <h1 class="reveal" style="font-size:clamp(28px,4vw,48px);color:#fff;letter-spacing:-.03em;margin-top:10px">This shot didn't make the final cut.</h1>
       <p class="lead reveal" style="margin:16px auto 0;text-align:center">The page you're looking for has moved or doesn't exist.</p>
-      <div class="hero-ctas2 reveal" style="justify-content:center"><span class="magnetic" data-magnetic><a class="btn btn-gold" href="{p}index.html">Back to home <span class="arr" aria-hidden="true">↗</span></a></span><a class="btn btn-ghost" href="{p}contact.html">Contact us</a></div>
+      <div class="hero-ctas2 reveal" style="justify-content:center"><span class="magnetic" data-magnetic><a class="btn btn-gold" href="{p}index.html">Back to home {ARR}</a></span><a class="btn btn-ghost" href="{p}work.html">{CTA_WORK[0]}</a></div>
     </div>
   </section>
 </main>'''
-    write('404.html', head('Page not found | Success Media', 'This page could not be found.', p) + nav(p, '') + body + footer(p))
+    write('404.html', head('Page not found | Success Media', 'This page could not be found.', '404.html', p) + nav(p, '') + body + footer(p))
+
+# ------------------------------------------------------------------ home page blocks
+def home_blocks():
+    p = ''
+    return {
+        'HEAD': meta('Video and Content Agency in Johannesburg | Success Media',
+                     'We plan content around how your business sells, produce it in our studio or anywhere in South Africa, and run the ads that turn it into leads.',
+                     'index.html', p, [org_ld(), faq_ld(FAQ)]) + f'\n<link rel="stylesheet" href="assets/content.css?v={V}" />',
+        'NAV': nav(p, '', home=True),
+        'LOGOS': logo_strip(p),
+        'SERVICES': '\n'.join(svc_card(g, p, True) for g in GROUPS),
+        'HOW': how_it_works(home=True),
+        'TESTIMONIALS': testimonials(p, home=True),
+        'FAQ': faq_html(p, FAQ, home=True),
+        'ASKAI': ask_ai(p, home=True),
+        'CTA': closing(p, home=True),
+        'FOOTER': footer(p, home=True, scripts=False) + f'\n<script src="assets/content.js?v={V}" defer></script>',
+    }
+
+def inject_home():
+    path = os.path.join(ROOT, 'index.html'); s = open(path, encoding='utf-8').read()
+    for k, v in home_blocks().items():
+        pat = re.compile(rf'(<!--@{k}-->)(.*?)(<!--/@{k}-->)', re.S)
+        if not pat.search(s): sys.exit(f'index.html is missing the <!--@{k}--> marker')
+        s = pat.sub(lambda m: m.group(1) + '\n' + v + '\n' + m.group(3), s)
+    open(path, 'w', encoding='utf-8').write(s); print('updated index.html blocks')
+
+# ------------------------------------------------------------------ SEO files
+def seo_files():
+    pages = ['index.html', 'work.html', 'services.html'] + [f'services/{s["slug"]}.html' for s in SERVICES] + \
+            ['pricing.html', 'about.html', 'contact.html', 'blog.html', 'privacy.html']
+    urls = '\n'.join(f'  <url><loc>{SITE}{CANON[r]}</loc></url>' for r in pages)
+    write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n')
+    write('robots.txt', f'''# Every crawler is welcome, including AI crawlers.
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: {SITE}/sitemap.xml
+''')
+    links = '\n'.join(f'- [{t}]({SITE}{CANON[r]}): {d}' for t, r, d in [
+        ('Home', 'index.html', 'what we do, client results, how it works, FAQ'),
+        ('Work', 'work.html', 'case studies and client logos'),
+        ('Services', 'services.html', 'all six service groups'),
+        ('Pricing', 'pricing.html', 'ways to work with us and starting prices'),
+        ('About', 'about.html', 'our story, team and facts'),
+        ('Contact', 'contact.html', 'book a strategy call, WhatsApp, studio address'),
+    ] + [(s['name'], f'services/{s["slug"]}.html', GRP[s['group']]['line']) for s in SERVICES])
+    facts = '\n'.join(f'- {f}' for f in FACTS)
+    write('llms.txt', f'''# Success Media
+
+> {POSITIONING}
+
+## Facts
+
+{facts}
+
+## Pages
+
+{links}
+''')
 
 if __name__ == '__main__':
     page_services()
     for s in SERVICES: page_service(s)
-    page_about(); page_pricing(); page_blog()
-    for i, x in enumerate(POSTS): page_post(i, x)
-    page_404()
+    page_pricing(); page_work(); page_about(); page_contact(); page_privacy(); page_insights(); page_404()
+    inject_home()
+    seo_files()
