@@ -14,13 +14,18 @@ from content import *  # noqa
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 e = html.escape
-PREVIEW_NOINDEX = True
-V = '20261208'   # bump to make browsers fetch fresh CSS and JS after a change   # the GitHub Pages copy is a preview: keep it out of search until it moves to successmedia.co.za
+# PREVIEW = True while the site lives on GitHub Pages: every page is marked noindex, images in link previews
+# load from the GitHub Pages copy, and 404.html links start with /success-media-website/.
+# At go-live (docs/go-live.md) set PREVIEW = False and run this script again.
+PREVIEW = True
+PREVIEW_NOINDEX = PREVIEW
+V = '20261208'   # bump to make browsers fetch fresh CSS and JS after a change
+ASSET_BASE = 'https://alphashaik.github.io/success-media-website' if PREVIEW else SITE
 
-# WordPress addresses the pages will live at (see the brief, Navigation and page structure)
-CANON = {'index.html': '/', 'work.html': '/work/', 'services.html': '/services/', 'pricing.html': '/pricing/', 'about.html': '/about-us/',
-         'contact.html': '/contact-us/', 'blog.html': '/blog/', 'privacy.html': '/privacy-policy/'}
-for s in SERVICES: CANON[f'services/{s["slug"]}.html'] = f'/services/{s["slug"]}/'
+# The site stays plain HTML on successmedia.co.za, so every page keeps its file name as its address.
+class _Canon(dict):
+    def __missing__(self, rel): return '/' + rel
+CANON = _Canon({'index.html': '/'})
 
 ARR = '<span class="arr" aria-hidden="true">↗</span>'
 
@@ -34,8 +39,8 @@ def ld(obj):
 ORG_ID = SITE + '/#organization'
 def org_ld():
     return {'@context': 'https://schema.org', '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, 'name': 'Success Media',
-            'legalName': 'Success Media (Pty) Ltd', 'url': SITE + '/', 'logo': 'https://alphashaik.github.io/success-media-website/assets/logo.png',
-            'image': 'https://alphashaik.github.io/success-media-website/assets/img/share.jpg', 'description': POSITIONING,
+            'legalName': 'Success Media (Pty) Ltd', 'url': SITE + '/', 'logo': ASSET_BASE + '/assets/logo.png',
+            'image': ASSET_BASE + '/assets/img/share.jpg', 'description': POSITIONING,
             'telephone': PHONE_TEL, 'email': EMAIL, 'foundingDate': '2024-02',
             'founder': [{'@type': 'Person', 'name': 'Mikal Subramoney'}, {'@type': 'Person', 'name': 'Muhammad Shaik'}],
             'address': {'@type': 'PostalAddress', 'streetAddress': ADDRESS[0], 'addressLocality': 'Midrand', 'addressRegion': 'Gauteng',
@@ -54,7 +59,7 @@ def faq_ld(items):
             'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in items]}
 
 def meta(title, desc, rel, p, lds=()):
-    url = SITE + CANON.get(rel, '/')
+    url = SITE + CANON[rel]
     robots = '<meta name="robots" content="noindex, follow" />\n' if PREVIEW_NOINDEX else ''
     return f'''<title>{e(title)}</title>
 <meta name="description" content="{e(desc)}" />
@@ -64,7 +69,7 @@ def meta(title, desc, rel, p, lds=()):
 <meta property="og:title" content="{e(title)}" />
 <meta property="og:description" content="{e(desc)}" />
 <meta property="og:url" content="{url}" />
-<meta property="og:image" content="https://alphashaik.github.io/success-media-website/assets/img/share.jpg" />
+<meta property="og:image" content="{ASSET_BASE}/assets/img/share.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:locale" content="en_ZA" />
@@ -811,7 +816,7 @@ def page_insights():
          [crumbs_ld([('Insights', 'blog.html')])])
 
 def page_404():
-    p = '/success-media-website/'   # GitHub Pages serves 404.html for any missing path, so links must be absolute
+    p = '/success-media-website/' if PREVIEW else '/'   # 404.html is served for any missing path, so links must be absolute
     body = f'''<main>
   <section class="nf">
     <div>

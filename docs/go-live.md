@@ -1,0 +1,51 @@
+# Go-live: moving the HTML site to successmedia.co.za
+
+The site stays plain HTML. It replaces WordPress on the current host for successmedia.co.za.
+Mz does this once the files in point 5 of docs/brief-answers.txt are in and the contact form backend (docs/form/SETUP.md) is built.
+
+## Before you start
+
+- [ ] All files from point 5 are in (video testimonials, team photos, Civitas logo, case study clips, analytics IDs).
+- [ ] The Google Apps Script form backend is deployed and its web app URL is in `FORM_ENDPOINT` in assets/content.js (docs/form/SETUP.md).
+- [ ] The legal review of the privacy policy is done (Mikal arranges it).
+
+## 1. Back up WordPress
+
+- [ ] In the host's control panel (cPanel or similar), download a full backup: the website files and the database.
+- [ ] Keep the backup somewhere safe outside the host, so WordPress can be restored if anything goes wrong.
+
+## 2. Build the live version
+
+- [ ] In `_build/build.py`, set `PREVIEW = False`. This removes the noindex tag from every page, points link-preview images at successmedia.co.za and makes the 404 page's links work from the site root.
+- [ ] Run `python3 _build/build.py` from the site folder.
+
+## 3. Upload the HTML site
+
+- [ ] In the host's file manager or over FTP, move the WordPress files out of the web root (public_html or similar) into a backup folder. Do not delete them until the new site has run for a few weeks.
+- [ ] Upload the site: index.html, every other .html page, the services and assets folders, 404.html, sitemap.xml, robots.txt and llms.txt.
+- [ ] Do not upload `_build`, `docs` or `README.md`.
+
+## 4. Redirects
+
+- [ ] Apache host: upload docs/htaccess.txt to the web root and rename it to `.htaccess`.
+- [ ] Other hosts: add each redirect in docs/redirects.md as a 301 in the host's redirect settings.
+- [ ] Test a few: /pricing/, /contact-us/, /blog/ and /web-development-trends-in-2024/ should each land on their new page.
+
+## 5. Leave email alone
+
+- [ ] Do not change the domain's DNS or MX records. Email runs on Outlook and must keep working.
+- [ ] After go-live, send a test email to mikal@successmedia.co.za to confirm.
+
+## 6. Check the live site
+
+- [ ] View the source of a few pages and confirm there is no `noindex` tag.
+- [ ] Open https://www.successmedia.co.za/robots.txt and https://www.successmedia.co.za/sitemap.xml and confirm both load.
+- [ ] Send a test enquiry through the contact form. Check the row in the "Website leads" sheet, both notification emails and the reply to the enquirer.
+- [ ] Accept the cookie banner and confirm the analytics tools load. Decline it in a private window and confirm they don't.
+- [ ] Check every page on a phone.
+
+## 7. Search engines
+
+- [ ] Google Search Console: add or verify successmedia.co.za and submit https://www.successmedia.co.za/sitemap.xml.
+- [ ] Bing Webmaster Tools: add the site (it can import from Search Console) and submit the same sitemap. Bing's index feeds Microsoft Copilot.
+- [ ] Use URL Inspection in Search Console to request indexing for the homepage, Services and Pricing.

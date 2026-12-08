@@ -17,16 +17,16 @@
 ## Pages
 
 - [Home](https://www.successmedia.co.za/): what we do, client results, how it works, FAQ
-- [Work](https://www.successmedia.co.za/work/): case studies and client logos
-- [Services](https://www.successmedia.co.za/services/): all six service groups
-- [Pricing](https://www.successmedia.co.za/pricing/): ways to work with us and starting prices
-- [About](https://www.successmedia.co.za/about-us/): our story, team and facts
-- [Contact](https://www.successmedia.co.za/contact-us/): book a strategy call, WhatsApp, studio address
-- [Content funnel strategy](https://www.successmedia.co.za/services/content-strategy/): The plan before the camera comes out.
-- [Video production](https://www.successmedia.co.za/services/video-production/): Brand films, events, premieres and photography, with actors and presenters when you need them.
-- [Photography](https://www.successmedia.co.za/services/photography/): Brand films, events, premieres and photography, with actors and presenters when you need them.
-- [Podcast production](https://www.successmedia.co.za/services/podcast-production/): Your podcast or talking-head content, filmed in our studio and cut into clips that travel.
-- [Social media content and management](https://www.successmedia.co.za/services/social-media/): Short-form content every week, posted and managed, plus influencer campaigns.
-- [Influencer marketing](https://www.successmedia.co.za/services/influencer-marketing/): Short-form content every week, posted and managed, plus influencer campaigns.
-- [Paid ads](https://www.successmedia.co.za/services/paid-ads/): Ads that turn your content into qualified leads.
-- [E-commerce content](https://www.successmedia.co.za/services/ecommerce-content/): Product photos, videos and AI ads that sell on Takealot and online stores.
+- [Work](https://www.successmedia.co.za/work.html): case studies and client logos
+- [Services](https://www.successmedia.co.za/services.html): all six service groups
+- [Pricing](https://www.successmedia.co.za/pricing.html): ways to work with us and starting prices
+- [About](https://www.successmedia.co.za/about.html): our story, team and facts
+- [Contact](https://www.successmedia.co.za/contact.html): book a strategy call, WhatsApp, studio address
+- [Content funnel strategy](https://www.successmedia.co.za/services/content-strategy.html): The plan before the camera comes out.
+- [Video production](https://www.successmedia.co.za/services/video-production.html): Brand films, events, premieres and photography, with actors and presenters when you need them.
+- [Photography](https://www.successmedia.co.za/services/photography.html): Brand films, events, premieres and photography, with actors and presenters when you need them.
+- [Podcast production](https://www.successmedia.co.za/services/podcast-production.html): Your podcast or talking-head content, filmed in our studio and cut into clips that travel.
+- [Social media content and management](https://www.successmedia.co.za/services/social-media.html): Short-form content every week, posted and managed, plus influencer campaigns.
+- [Influencer marketing](https://www.successmedia.co.za/services/influencer-marketing.html): Short-form content every week, posted and managed, plus influencer campaigns.
+- [Paid ads](https://www.successmedia.co.za/services/paid-ads.html): Ads that turn your content into qualified leads.
+- [E-commerce content](https://www.successmedia.co.za/services/ecommerce-content.html): Product photos, videos and AI ads that sell on Takealot and online stores.

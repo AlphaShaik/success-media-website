@@ -95,7 +95,7 @@ The main menu becomes Work, Services, Pricing, About, Contact, with the "Book a 
 | For AI assistants | llms.txt (site root) | New file (SEO and AI search section) |
 | Retired | services/content-creation.html, services/social-media-management.html, services/videography-photography.html, services/website-development.html, services/customised-packages.html | Delete. These pages were never live, so they need no redirect |
 
-The file names come from the redesign. In WordPress, each page uses the same name as its address without .html (work.html becomes /work/, services/video-production.html becomes /services/video-production/), except the pages that keep their current WordPress addresses: /services/, /pricing/, /about-us/, /contact-us/ and /blog/.
+The site stays plain HTML and replaces WordPress on the current host for successmedia.co.za, so every page keeps its file name as its address (successmedia.co.za/work.html, successmedia.co.za/services/video-production.html). The old WordPress addresses redirect to these pages (Redirects, below). The go-live steps are in docs/go-live.md.
 
 **Footer** (every page):
 
@@ -554,16 +554,20 @@ Modelled on searchly.co.za. Place it on the homepage (block 12), the Pricing, Ab
 
 ### Redirects (301)
 
-successmedia.co.za already runs on WordPress, so the new pages go in there. Keep the existing addresses for Services (/services/), Pricing (/pricing/), About (/about-us/), Contact (/contact-us/) and Insights (/blog/), so they need no redirect. Set up the redirects below with a WordPress redirect plugin or the SEO plugin's redirect manager.
+The HTML site replaces WordPress on the current host, so every old WordPress address gets a 301 redirect to the closest new page, in an .htaccess file or in the host's redirect settings if it doesn't run Apache. The full list, including every page and blog post in the old WordPress sitemaps, is in docs/redirects.md, and the ready-made .htaccess is docs/htaccess.txt.
 
 | Old address | New address |
 | --- | --- |
-| /customised-packages/ | /pricing/ |
-| /website-development/ | /services/ |
-| /contact | /contact-us/ |
-| /content-creation/ and /social-media-management/ | /services/social-media/ |
-| /influencer-marketing/ | /services/influencer-marketing/ |
-| /videography-photography/ | /services/video-production/ |
+| /pricing/ and /customised-packages/ | /pricing.html |
+| /services/ and /website-development/ | /services.html |
+| /contact-us/ and /contact | /contact.html |
+| /about-us/ | /about.html |
+| /blog/ | /work.html |
+| /content-creation/ and /social-media-management/ | /services/social-media.html |
+| /influencer-marketing/ | /services/influencer-marketing.html |
+| /videography-photography/ | /services/video-production.html |
+
+Leave the domain's email (MX) records alone: email runs on Outlook.
 
 ### Technical checklist
 

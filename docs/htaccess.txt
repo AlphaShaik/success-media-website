@@ -1,0 +1,48 @@
+# 301 redirects from the old WordPress addresses to the HTML site.
+# Upload this file to the site root as .htaccess (Apache hosts). See docs/redirects.md.
+# RedirectMatch with ^...$ is used so /services/ does not also catch /services/paid-ads.html.
+
+ErrorDocument 404 /404.html
+
+RedirectMatch 301 ^/pricing/?$ /pricing.html
+RedirectMatch 301 ^/customised-packages/?$ /pricing.html
+RedirectMatch 301 ^/services/?$ /services.html
+RedirectMatch 301 ^/website-development/?$ /services.html
+RedirectMatch 301 ^/contact-us/?$ /contact.html
+RedirectMatch 301 ^/contact/?$ /contact.html
+RedirectMatch 301 ^/about-us/?$ /about.html
+RedirectMatch 301 ^/blog/?$ /work.html
+RedirectMatch 301 ^/content-creation/?$ /services/social-media.html
+RedirectMatch 301 ^/social-media-management/?$ /services/social-media.html
+RedirectMatch 301 ^/influencer-marketing/?$ /services/influencer-marketing.html
+RedirectMatch 301 ^/videography-photography/?$ /services/video-production.html
+
+# Every other address in the old WordPress sitemaps (checked 8 December 2026)
+RedirectMatch 301 ^/podcast-production/?$ /services/podcast-production.html
+RedirectMatch 301 ^/event-coverage/?$ /services/video-production.html
+RedirectMatch 301 ^/branding/?$ /services.html
+RedirectMatch 301 ^/how-professional-photography-enhances-your-online-presence/?$ /services/photography.html
+RedirectMatch 301 ^/10-creative-ideas-for-engaging-short-form-videos/?$ /services/social-media.html
+RedirectMatch 301 ^/the-power-of-short-form-videos-in-online-marketing-a-guide-to-boosting-your-seo/?$ /services/social-media.html
+RedirectMatch 301 ^/web-development-trends-in-2024/?$ /
+RedirectMatch 301 ^/category/business/?$ /work.html
+RedirectMatch 301 ^/category/marketing/?$ /work.html
+RedirectMatch 301 ^/home-2/?$ /
+RedirectMatch 301 ^/home-verson-2/?$ /
+RedirectMatch 301 ^/explode-your-brand-with-short-form-content/?$ /
+RedirectMatch 301 ^/features/?$ /
+RedirectMatch 301 ^/error-404/?$ /
+RedirectMatch 301 ^/er-blog-tpl/error-404/?$ /
+RedirectMatch 301 ^/header-footer/header/?$ /
+RedirectMatch 301 ^/header-footer/footer/?$ /
+RedirectMatch 301 ^/login/?$ /
+RedirectMatch 301 ^/sign-up/?$ /
+RedirectMatch 301 ^/shop/?$ /
+RedirectMatch 301 ^/cart/?$ /
+RedirectMatch 301 ^/checkout/?$ /
+RedirectMatch 301 ^/my-account/?$ /
+
+# WordPress feeds and the old admin
+RedirectMatch 301 ^/feed/?$ /
+RedirectMatch 301 ^/wp-admin(/.*)?$ /
+RedirectMatch 301 ^/wp-login\.php$ /
