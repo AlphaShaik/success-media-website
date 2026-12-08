@@ -1,0 +1,14 @@
+# Every crawler is welcome, including AI crawlers.
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://www.successmedia.co.za/sitemap.xml
