@@ -225,6 +225,8 @@
 .lead-form .btn { justify-self: start; border: 0; cursor: pointer; }
 .form-done { padding: 40px 28px; color: #fff; font-size: 19px; line-height: 1.6; }
 .form-done a { color: var(--gold); }
+.form-done .btn.wa-now { color: var(--navy); margin-top: 22px; font-size: 16px; }
+.lead-form .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .studio-sec { scroll-margin-top: 80px; }
 .studio { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 40px 70px; align-items: center; }
 @media (max-width: 900px) { .studio { grid-template-columns: 1fr; } }

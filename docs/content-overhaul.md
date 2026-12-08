@@ -473,9 +473,15 @@ The contact page must work, qualify every enquiry and get a reply out within min
 
 ### After the form is sent
 
+The form posts to a free Google Apps Script web app (docs/form/apps-script.gs, set up with docs/form/SETUP.md). No paid form service, and not the old WordPress form, which disappears when WordPress is replaced. Until the web app is deployed, the form opens the visitor's email app with the enquiry filled in, and it falls back to that if a request ever fails.
+
+- **Spam:** a hidden honeypot field. Submissions that fill it in are ignored.
+- **Leads sheet:** a row in the Google Sheet "Website leads": timestamp, every form field, page URL, utm\_source and utm\_campaign.
+- **Email copy** of every enquiry to mikal@successmedia.co.za and khensani@successmedia.co.za, with the subject "New website lead: \[Company\], \[Budget\]".
+- **Email reply** to the enquirer: "Thanks \[Name\], we've got your enquiry and will reply within one working day. Want to talk sooner? WhatsApp us: https://wa.me/27746966058"
 - **On-screen message:** "Thanks, \[Name\]. We've got your details and will reply within one working day. Want to talk sooner? WhatsApp us on 074 696 6058."
-- **Email copy** of every enquiry to mikal@successmedia.co.za and Khensani, and a row in a leads sheet or CRM.
-- **Instant WhatsApp or email reply** to the enquirer, inside 5 minutes during business hours (Emily can send it).
+- **"WhatsApp us now" button** on the thank-you screen, with this message filled in: "Hi Success Media, I've just sent an enquiry from your website. My name is \[Name\] from \[Company\]."
+- **WhatsApp instant reply:** Mikal turns on a greeting message in WhatsApp Business. Khensani follows up within 5 minutes during business hours.
 
 ### Track our own leads
 

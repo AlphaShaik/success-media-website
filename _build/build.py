@@ -19,7 +19,7 @@ e = html.escape
 # At go-live (docs/go-live.md) set PREVIEW = False and run this script again.
 PREVIEW = True
 PREVIEW_NOINDEX = PREVIEW
-V = '20261208'   # bump to make browsers fetch fresh CSS and JS after a change
+V = '20261209'   # bump to make browsers fetch fresh CSS and JS after a change
 ASSET_BASE = 'https://alphashaik.github.io/success-media-website' if PREVIEW else SITE
 
 # The site stays plain HTML on successmedia.co.za, so every page keeps its file name as its address.
@@ -689,7 +689,8 @@ def inp(name, label, typ='text', req=True, auto=''):
 def page_contact():
     p = ''
     maps = 'https://www.google.com/maps?q=' + urllib.parse.quote_plus(ADDRESS_LINE + ', South Africa') + '&output=embed'
-    form = f'''<form class="lead-form" id="leadForm" data-endpoint="" novalidate>
+    form = f'''<form class="lead-form" id="leadForm" novalidate>
+              <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="fax" tabindex="-1" autocomplete="off" /></label>
               <div class="row2">{inp('name', 'Name', auto='name')}{inp('company', 'Company', auto='organization')}</div>
               <div class="row2">{inp('email', 'Email', 'email', auto='email')}{inp('whatsapp', 'WhatsApp number', 'tel', auto='tel')}</div>
               {inp('website', 'Website or Instagram', req=False, auto='url')}

@@ -1,6 +1,12 @@
 /* Success Media: footer year, conversion tracking, Ask AI buttons, Work filters and the contact form.
    Tracking: every event goes into window.dataLayer (for Google Tag Manager / GA4) and to any of
    gtag, fbq (Meta Pixel), ttq (TikTok Pixel) or lintrk (LinkedIn Insight Tag) that is installed. */
+
+/* Contact form backend: the Google Apps Script web app URL (docs/form/SETUP.md).
+   Empty: the form opens the visitor's email app with the enquiry filled in.
+   Filled in: the form posts to that URL, and falls back to the email app if the request fails. */
+const FORM_ENDPOINT = '';
+
 (() => {
   /* ---------- footer year ---------- */
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
@@ -17,6 +23,12 @@
     try { if (window.lintrk && window.SM_LINKEDIN_CONVERSIONS && SM_LINKEDIN_CONVERSIONS[event]) lintrk('track', { conversion_id: SM_LINKEDIN_CONVERSIONS[event] }); } catch (_) {}
   };
   window.smTrack = track;
+
+  /* ---------- remember the campaign a visitor arrived from, for the leads sheet ---------- */
+  try {
+    const q = new URLSearchParams(location.search);
+    ['utm_source', 'utm_campaign'].forEach(k => { if (q.get(k)) sessionStorage.setItem('sm_' + k, q.get(k).slice(0, 200)); });
+  } catch (_) {}
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a');
     if (!a) return;
@@ -68,6 +80,16 @@
   const labels = { name: 'Name', company: 'Company', email: 'Email', whatsapp: 'WhatsApp number', website: 'Website or Instagram',
     need: 'What do you need?', budget: 'Monthly marketing budget', start: 'When do you want to start?', worth: 'What is a new customer worth to you?',
     heard: 'How did you hear about us?' };
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const WA = 'https://wa.me/27746966058';
+  const waButton = (name, company) => {
+    const text = `Hi Success Media, I've just sent an enquiry from your website. My name is ${name} from ${company}.`;
+    return `<a class="btn btn-gold wa-now" href="${WA}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">WhatsApp us now <span class="arr" aria-hidden="true">↗</span></a>`;
+  };
+  const openEmailApp = data => {
+    const body = Object.keys(labels).map(k => `${labels[k]}: ${data[k] || '-'}`).join('\n') + '\nConsent to be contacted: Yes';
+    location.href = `mailto:mikal@successmedia.co.za?subject=${encodeURIComponent('Website enquiry from ' + (data.company || data.name))}&body=${encodeURIComponent(body)}`;
+  };
   form.addEventListener('submit', async e => {
     e.preventDefault();
     let bad = null;
@@ -82,26 +104,27 @@
     err.hidden = true;
     const data = Object.fromEntries(new FormData(form).entries());
     data.consent = 'Yes'; data.page = location.href;
-    const name = (data.name || '').trim().split(/\s+/)[0];
-    const endpoint = form.dataset.endpoint;
+    try { data.utm_source = sessionStorage.getItem('sm_utm_source') || ''; data.utm_campaign = sessionStorage.getItem('sm_utm_campaign') || ''; } catch (_) {}
+    const fullName = (data.name || '').trim(), name = esc(fullName.split(/\s+/)[0]);
     const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
-    const thanks = `Thanks, ${name}. We've got your details and will reply within one working day. Want to talk sooner? WhatsApp us on <a href="https://wa.me/27746966058">074 696 6058</a>.`;
-    try {
-      if (endpoint) {
-        const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
-        if (!r.ok) throw new Error('send failed');
-        done.innerHTML = thanks;
-      } else {
-        // No form service connected yet: open the visitor's email app with the enquiry filled in.
-        const body = Object.keys(labels).map(k => `${labels[k]}: ${data[k] || '-'}`).join('\n') + '\nConsent to be contacted: Yes';
-        location.href = `mailto:mikal@successmedia.co.za?subject=${encodeURIComponent('Website enquiry from ' + (data.company || data.name))}&body=${encodeURIComponent(body)}`;
-        done.innerHTML = `Thanks, ${name}. Your email app should have opened with your enquiry filled in: press send and we'll reply within one working day. Want to talk sooner? WhatsApp us on <a href="https://wa.me/27746966058">074 696 6058</a>.`;
-      }
-      track('generate_lead', { need: data.need, budget: data.budget, start: data.start, heard: data.heard || '' });
-      form.hidden = true; done.hidden = false;
-    } catch (_) {
-      err.innerHTML = 'Sorry, your enquiry didn\'t send. Please WhatsApp us on <a href="https://wa.me/27746966058">074 696 6058</a> or email <a href="mailto:mikal@successmedia.co.za">mikal@successmedia.co.za</a>.';
-      err.hidden = false; btn.disabled = false;
+    const wa = waButton(fullName, (data.company || '').trim());
+    let sent = false;
+    if (FORM_ENDPOINT) {
+      try {
+        // text/plain keeps this a "simple" request, so the browser sends it to Google without a CORS preflight
+        const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
+        const res = await r.json().catch(() => ({}));
+        sent = r.ok && res.ok === true;
+      } catch (_) { sent = false; }
     }
+    if (sent) {
+      done.innerHTML = `<p>Thanks, ${name}. We've got your details and will reply within one working day. Want to talk sooner? WhatsApp us on <a href="${WA}">074 696 6058</a>.</p>${wa}`;
+    } else {
+      // No backend yet, or it failed: open the visitor's email app with the enquiry filled in.
+      openEmailApp(data);
+      done.innerHTML = `<p>Thanks, ${name}. Your email app should have opened with your enquiry filled in: press send and we'll reply within one working day. Want to talk sooner? WhatsApp us on <a href="${WA}">074 696 6058</a>.</p>${wa}`;
+    }
+    track('generate_lead', { need: data.need, budget: data.budget, start: data.start, heard: data.heard || '', method: sent ? 'form' : 'email_app' });
+    form.hidden = true; done.hidden = false;
   });
 })();
