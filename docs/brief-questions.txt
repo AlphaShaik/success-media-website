@@ -1,0 +1,118 @@
+SUCCESS MEDIA WEBSITE: QUESTIONS ON THE CONTENT OVERHAUL BRIEF
+8 December 2026
+
+The brief has been applied to the redesign at https://alphashaik.github.io/success-media-website/
+These 14 points are where the brief didn't match the site, or where something is still needed.
+Where a decision was needed to keep going, a default was used. The "Done for now" line says what's live.
+Please reply with the point numbers you want changed.
+
+
+1. The site isn't WordPress
+The brief assumes WordPress, but the redesign is plain HTML pages on GitHub Pages.
+Done for now: only the redesign was updated. Moving it into WordPress and adding the 301 redirects still need to be done.
+The redirect list is in docs/redirects.md.
+Question: who moves the pages into WordPress, and when?
+
+
+2. The contact form needs a form service
+GitHub Pages can't send a form on its own. The new form (all 11 fields, budget message and consent tickbox) is built.
+Done for now: pressing Send opens the visitor's email app with the enquiry filled in, addressed to mikal@successmedia.co.za.
+Still needed:
+- a form service such as Web3Forms or Formspree, so enquiries send straight from the page
+- Khensani's email address, for the copy of every enquiry
+- an automation such as Zapier or Google Apps Script for the leads sheet and the WhatsApp reply within 5 minutes
+Question: which form service and automation should we use?
+
+
+3. The hero side phones
+The brief's "dashboard" (1.2M views, R312K sales) was the two side phones in the hero, which showed example numbers.
+Done for now:
+- left phone: the Client result card (1.5M+ organic views, 6,000+ new followers, monthly revenue from about R400k to over R1m), with no chart
+- right phone: a content funnel screen (Get seen, Get trusted, Get the lead), with no numbers
+Question: happy with this?
+
+
+4. Longer hero heading
+"Video content that brings in customers on TikTok" is much longer than the old heading.
+Done for now: the heading runs over three lines on desktop. On phones, the floating 3D phone moved down beside the buttons so it doesn't cover the heading.
+No decision needed unless you'd like it different.
+
+
+5. Files still needed
+Sections waiting for these show placeholders or are left out for now:
+- the two video testimonials, with each person's name, role and company
+- photos of the five team members (About shows initials for now)
+- the Civitas award logo
+- case study video clips and before-and-after product images
+- Mikal's list of smaller clients
+- analytics IDs for GA4, Meta Pixel, TikTok Pixel and LinkedIn Insight Tag (the click and form events are already set up)
+
+
+6. Client logo permission
+The brief says to show only approved clients, and it lists 21 brands. They're all on the Work page, and 12 are in the homepage logo strip.
+Please confirm all of them can be shown, especially:
+- Red Bull and Oreo, which were done through Megavision Media
+- MINI and ASUS, which have no case study
+No usable logo was found online for MyMobile, Stylco, byD:sign, Shine On Pro, IMTSA or The Kitchen Wrap Company, so they appear as text names.
+Please send logo files if you have them, or a cleaner Fun Factory logo.
+
+
+7. The results numbers
+The brief contradicts itself in three places:
+- It lists "100% customer satisfaction" as a number we cannot prove, then uses "100% client satisfaction" in the results band.
+- "20M+" means views across all clients on the homepage, but views on the CEO's own channel on the About page.
+- "500% sales growth for our clients" names no client, against the brief's rule that every claim names a client or a number.
+Done for now: the results band shows 20M+, 500%, 100% and the Civitas award, as written in the brief.
+Question: are these four numbers correct and safe to show?
+
+
+8. Two extra old service pages
+The site also had Branding and Event coverage pages, which weren't on the brief's delete list.
+Done for now: both are deleted. Event coverage is now part of the Video production page.
+Question: OK?
+
+
+9. Blog becomes Insights
+The brief takes down all four 2024 posts, which leaves Insights empty.
+Done for now:
+- the four posts are deleted
+- the Insights page says new posts are coming, and it's only linked from the footer
+Question: OK, or keep any of the old posts?
+
+
+10. Counters and text added by script
+Done for now: every number is written in the page itself, so search engines and AI tools read it, and the count-up animation runs on top. The footer year updates itself.
+No decision needed.
+
+
+11. Search engines and the preview site
+robots.txt and sitemap.xml only work at the root of a domain, so they do nothing on the GitHub Pages preview. The preview could also compete with successmedia.co.za in Google.
+Done for now:
+- the preview is marked "noindex", so it stays out of search
+- the canonical links, sitemap and structured data all point to successmedia.co.za addresses
+Remove the noindex when the site moves to successmedia.co.za.
+Question: OK?
+
+
+12. Old pages still public
+ink-reveal.html (a separate preview of the ink effect) and two storyboard pages are still online with the old copy.
+Done for now: not changed.
+Question: delete the two storyboard pages? Keep ink-reveal as it is?
+
+
+13. Privacy policy
+Done for now: a POPIA privacy policy was drafted from the brief. It covers:
+- what the form collects, and why
+- who sees it, and how long it's kept
+- how to ask for deletion, and how to complain to the Information Regulator
+Still needed:
+- a legal review
+- a named Information Officer (Mikal?)
+- a cookie notice, which may be needed once the tracking pixels are added (the brief doesn't mention one)
+
+
+14. Service page FAQs
+The brief asks for 3 or 4 FAQs on each of the 8 service pages but doesn't supply them.
+Done for now: 32 questions and answers were written using only facts and prices from the brief.
+Example: "How much does a podcast studio cost in Johannesburg?"
+Please review them on each service page and send any corrections.

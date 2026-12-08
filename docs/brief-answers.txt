@@ -1,0 +1,26 @@
+ANSWERS TO THE 14 WEBSITE QUESTIONS
+From Mikal, 8 December 2026
+
+The questions are in docs/brief-questions.txt. Each answer below is applied in its own commit,
+and docs/content-overhaul.md is updated wherever an answer changes it.
+
+1. The site stays plain HTML. It does not move into WordPress. Go-live steps are in docs/go-live.md,
+   redirects in docs/redirects.md and docs/htaccess.txt.
+2. Contact form: keep the email-app version on the preview. For go-live, a Google Apps Script web app
+   (docs/form/apps-script.gs and docs/form/SETUP.md), switched on with FORM_ENDPOINT in assets/content.js.
+   Mikal turns on a WhatsApp Business greeting; Khensani follows up within 5 minutes in business hours.
+3. Hero side phones: keep as built.
+4. Hero heading: "Video that brings in customers on [rotating platform name]", two lines on desktop.
+5. Files: Mz is collecting them. Placeholders stay until they arrive.
+6. Client logos: all 21 brands approved. Missing logos searched again on each brand's site, Facebook and Instagram.
+7. Results band: 20M+ organic views across our clients; Up to 500% sales growth for our clients;
+   100% client satisfaction; Civitas Fastest-Growing Business 2025. About page stops using 20M+.
+8. Branding and Event coverage pages: deletion approved.
+9. Insights: hidden until the first two new posts are ready (no footer link, noindex, not in the sitemap).
+10. Counters and script text: approved as built.
+11. Search engines and the preview: approved. Go-live steps in docs/go-live.md.
+12. Storyboard pages and ink-reveal.html deleted from the published site; ink-reveal kept on a separate branch.
+13. Privacy: Information Officer is Mikal Subramoney. Cookie banner added; tracking loads only after Accept.
+14. Service FAQs: keep the 32, checked against the rules, collected in docs/service-faqs.md.
+15. New starting prices: content partnership from R5,000 a month; growth partnership from R8,500 a month plus ad spend.
+16. Pricing and service page FAQs use the homepage FAQ component.
