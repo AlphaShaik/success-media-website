@@ -93,7 +93,7 @@ The main menu becomes Work, Services, Pricing, About, Contact, with the "Book a 
 | Insights | blog.html | Footer only, old posts archived |
 | Privacy | privacy.html | New page |
 | For AI assistants | llms.txt (site root) | New file (SEO and AI search section) |
-| Retired | services/content-creation.html, services/social-media-management.html, services/videography-photography.html, services/website-development.html, services/customised-packages.html | Delete. These pages were never live, so they need no redirect |
+| Retired | services/content-creation.html, services/social-media-management.html, services/videography-photography.html, services/website-development.html, services/customised-packages.html, services/branding.html, services/event-coverage.html | Delete. Event coverage is now part of Video production. The old WordPress addresses for these services redirect to the new pages (Redirects, below) |
 
 The site stays plain HTML and replaces WordPress on the current host for successmedia.co.za, so every page keeps its file name as its address (successmedia.co.za/work.html, successmedia.co.za/services/video-production.html). The old WordPress addresses redirect to these pages (Redirects, below). The go-live steps are in docs/go-live.md.
 
