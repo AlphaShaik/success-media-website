@@ -118,7 +118,7 @@ The homepage runs in thirteen blocks, in this order. Within ten seconds a visito
 
 Keep the rotating platform-name animation.
 
-- **Heading:** Video content that brings in customers on \[TikTok / Instagram / LinkedIn / YouTube / Facebook\]
+- **Heading:** Video that brings in customers on \[TikTok / Instagram / LinkedIn / YouTube / Facebook\]. Two lines on desktop: "Video that brings in" and "customers on \[platform\]".
 - **Subheading:** We plan content around how you sell, produce it anywhere in South Africa, and run the ads that turn it into leads.
 - **Primary button:** Book a strategy call
 - **Secondary button:** See our work
