@@ -582,7 +582,12 @@ Leave the domain's email (MX) records alone: email runs on Outlook.
 - [ ] All page text is in the HTML, not added by scripts after load, so every crawler can read it.
 - [ ] Contact form submits and the emails arrive.
 - [ ] Analytics: Google Analytics 4, Meta Pixel, TikTok Pixel and LinkedIn Insight Tag, with conversion events on form submit, WhatsApp click, phone click, booking and Ask AI clicks.
-- [ ] sitemap.xml and robots.txt in place.
+- [ ] sitemap.xml and robots.txt in place, and checked on the live domain. They only work at the root of successmedia.co.za, not on the GitHub Pages preview.
+- [ ] The GitHub Pages preview is marked noindex so it stays out of search, and its canonical links, sitemap and structured data point to successmedia.co.za. Remove the noindex at go-live (set PREVIEW = False in _build/build.py and rebuild).
+- [ ] Sitemap submitted to Google Search Console and Bing Webmaster Tools.
+
+The full go-live steps are in docs/go-live.md.
+
 - [ ] LocalBusiness and other structured data passes Google's Rich Results Test.
 - [ ] Alt text on every image.
 - [ ] Social sharing image and title for every page, so links look right on WhatsApp and LinkedIn.
