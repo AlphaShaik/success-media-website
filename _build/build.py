@@ -19,7 +19,7 @@ e = html.escape
 # At go-live (docs/go-live.md) set PREVIEW = False and run this script again.
 PREVIEW = True
 PREVIEW_NOINDEX = PREVIEW
-V = '20261210'   # bump to make browsers fetch fresh CSS and JS after a change
+V = '20261211'   # bump to make browsers fetch fresh CSS and JS after a change
 ASSET_BASE = 'https://alphashaik.github.io/success-media-website' if PREVIEW else SITE
 
 # The site stays plain HTML on successmedia.co.za, so every page keeps its file name as its address.

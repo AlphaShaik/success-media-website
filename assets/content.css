@@ -3,7 +3,7 @@
 
 /* ---------- logos: one colour ---------- */
 .lg { display: block; height: 36px; width: auto; max-width: 170px; object-fit: contain; filter: brightness(0) invert(1); opacity: .85; }
-.lg-txt { display: inline-flex; align-items: center; height: 36px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; color: #fff; opacity: .85; white-space: nowrap; filter: none; max-width: none; }
+.lg-txt { display: inline-flex; align-items: center; height: 36px; font-weight: 800; font-size: 23px; line-height: 1; letter-spacing: -.035em; color: #fff; opacity: .85; white-space: nowrap; filter: none; max-width: none; }
 .light .lg { filter: brightness(0); opacity: .78; }
 .light .lg-txt { color: var(--l-text); }
 
@@ -142,7 +142,7 @@
 .no-match .link { color: #6A3DF0; text-decoration: underline; cursor: pointer; }
 .logo-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
 .wall-item { height: 110px; display: grid; place-items: center; border-radius: 18px; border: 1px solid var(--line); background: rgba(10,18,48,.6); padding: 18px; }
-.wall-item .lg-txt { font-size: 15px; white-space: normal; text-align: center; height: auto; }
+.wall-item .lg-txt { font-size: 20px; white-space: normal; text-align: center; justify-content: center; height: 36px; }
 .partners { margin-top: 60px; }
 .partners h3 { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
 .partner-row { display: flex; flex-wrap: wrap; gap: 14px; }

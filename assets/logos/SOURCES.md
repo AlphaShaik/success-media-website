@@ -21,11 +21,22 @@ All logos are shown in one colour (white) on the site with CSS. Raster logos wer
 | investrand.png | Investrand | investrand.co.za site icon (icon only; no wordmark found on the site) |
 | searchly.png | Searchly (search partner) | searchly.co.za, searchly-logo-white-mascot.webp |
 
+## Approval
+
+Mikal approved all 21 brands on 8 December 2026, including Red Bull, Oreo, MINI and ASUS.
+
 ## Still needed
 
-- MyMobile: the website's security certificate fails, so the logo could not be downloaded.
-- Stylco, byD:sign, Shine On Pro, IMTSA, The Kitchen Wrap Company: no usable logo found online (sites missing, holding pages or no logo file).
+Searched again on 8 December 2026 (each brand's website; Facebook and Instagram need a login, so their profile images could not be checked):
+
+- MyMobile: mymobile.co.za now shows a hosting login page, with no logo.
+- byD:sign: bydsign.co.za is a GoDaddy page with the builder's default icon only.
+- Shine On Pro: shineonpro.co.za shows products but no logo file.
+- IMTSA: imtsa.co.za is a "coming soon" page.
+- The Kitchen Wrap Company: kitchenwrap.co.za is a parked domain.
+- Stylco: stylco.co.za doesn't load.
+- The Fun Factory: the website only has the same colourful logo already used, and a square social icon.
 - Civitas: the award logo should come from the award pack, so it is not guessed from a website.
 - Mikal's list of smaller clients.
 
-Brands without a logo file appear as a text name on the Work page until a file is added.
+Brands without a logo file appear as their name in bold type, at the same height and colour as the logos. Mz will swap in files when he has them: add the file here and set its name in LOGOS in _build/content.py.

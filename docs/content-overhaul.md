@@ -16,7 +16,7 @@ Rules for every change:
 - **South African English:** colour, optimise, organisation, programme.
 - **Prices are starting prices and exclude VAT.** Every price on the site says so once, next to the prices.
 - **Filled-in details.** Claude filled in a few details Mikal had not supplied. They are listed under Details to check, near the end, in case any need correcting.
-- **Client permission first.** Only use client names, logos and testimonials the client has approved. The current site breaks this rule, and that is the biggest fix in this doc.
+- **Client permission first.** Only use client names, logos and testimonials the client has approved. The current site breaks this rule, and that is the biggest fix in this doc. All 21 brands in this doc are approved (confirmed by Mikal on 8 December 2026), including Red Bull, Oreo, MINI and ASUS. A brand with no clean logo file shows its name, styled to the same height and colour as the other logos.
 
 ## What is wrong with the current content
 
