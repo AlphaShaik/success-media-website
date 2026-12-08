@@ -14,6 +14,7 @@
 .logo-strip .marquee { border-top: 0; background: transparent; padding: 26px 0 34px; }
 .marquee-track .lg, .marquee-track .lg-txt { margin: 0 clamp(26px, 4vw, 56px); align-self: center; }
 .marquee-track .lg:hover { opacity: 1; }
+.lg.lgw { filter: none; }   /* strip logos are pre-whitened PNGs: no live filter on the moving row */
 .sub-title { font-size: clamp(20px, 2.2vw, 28px); font-weight: 700; letter-spacing: -.02em; color: var(--l-text); margin: -10px 0 26px; max-width: 760px; }
 .chapter .ch-num { white-space: nowrap; }
 .stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }

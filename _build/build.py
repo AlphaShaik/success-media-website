@@ -19,7 +19,7 @@ e = html.escape
 # At go-live (docs/go-live.md) set PREVIEW = False and run this script again.
 PREVIEW = True
 PREVIEW_NOINDEX = PREVIEW
-V = '20261214'   # bump to make browsers fetch fresh CSS and JS after a change
+V = '20261215'   # bump to make browsers fetch fresh CSS and JS after a change
 ASSET_BASE = 'https://alphashaik.github.io/success-media-website' if PREVIEW else SITE
 
 # The site stays plain HTML on successmedia.co.za, so every page keeps its file name as its address.
@@ -291,8 +291,18 @@ def closing(p, home=False):
     </div>
   </section>'''
 
+def strip_logo(key, p):
+    # pre-whitened PNGs (assets/logos/strip/) so the moving row needs no live CSS filter and no heavy SVGs
+    name, f = LOGO[key]
+    stem = f.rsplit('.', 1)[0]
+    path = os.path.join(ROOT, 'assets', 'logos', 'strip', stem + '.png')
+    if not os.path.exists(path): return logo_html(key, p, 'lg')
+    import struct
+    with open(path, 'rb') as fh: w, h = struct.unpack('>II', fh.read(24)[16:24])
+    return f'<img class="lg lgw" src="{p}assets/logos/strip/{stem}.png" alt="{e(name)} logo" width="{round(w * 36 / h)}" height="36" decoding="async" />'
+
 def logo_strip(p):
-    imgs = ''.join(logo_html(k, p, 'lg') for k in STRIP)
+    imgs = ''.join(strip_logo(k, p) for k in STRIP)
     return f'''  <section class="logo-strip" aria-label="Brands we've made content for">
     <h2 class="strip-title">Brands we've made content for</h2>
     <div class="marquee" id="marquee" data-cursor="Swipe">

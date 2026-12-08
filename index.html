@@ -21,7 +21,7 @@
 <link rel="icon" href="assets/logo.png" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Organization", "ProfessionalService"], "@id": "https://www.successmedia.co.za/#organization", "name": "Success Media", "legalName": "Success Media (Pty) Ltd", "url": "https://www.successmedia.co.za/", "logo": "https://alphashaik.github.io/success-media-website/assets/logo.png", "image": "https://alphashaik.github.io/success-media-website/assets/img/share.jpg", "description": "Success Media is a Johannesburg video production and content agency. We plan content around how your business sells, produce it in our studio or on location anywhere in South Africa, and run the ads and reporting that turn it into leads.", "telephone": "+27746966058", "email": "mikal@successmedia.co.za", "foundingDate": "2024-02", "founder": [{"@type": "Person", "name": "Mikal Subramoney"}, {"@type": "Person", "name": "Muhammad Shaik"}], "address": {"@type": "PostalAddress", "streetAddress": "43 Elizabeth Fry Street", "addressLocality": "Midrand", "addressRegion": "Gauteng", "postalCode": "1686", "addressCountry": "ZA"}, "areaServed": {"@type": "Country", "name": "South Africa"}, "priceRange": "From R5,000 a month, excluding VAT", "sameAs": ["https://www.instagram.com/successmedia_ig/", "https://www.tiktok.com/@_successmedia", "https://www.linkedin.com/company/86438358/", "https://www.facebook.com/profile.php?id=61594882801445"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Monthly content partnerships start at R5,000, and growth partnerships with paid ads start at R8,500 plus your ad spend. Larger partnerships, projects and studio bookings are quoted per brief. We confirm your price after the strategy call, once we know what you need. All prices exclude VAT."}}, {"@type": "Question", "name": "How long is the agreement?", "acceptedAnswer": {"@type": "Answer", "text": "Monthly partnerships run for a minimum of 6 months, billed monthly in advance. For some campaigns we agree a 3-month pilot first."}}, {"@type": "Question", "name": "How many videos do we get?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the formats in your plan. A podcast, a brand film and a set of short-form videos all take different amounts of time. Before each month we agree the content plan with you, so you know exactly what is coming."}}, {"@type": "Question", "name": "Where do you film?", "acceptedAnswer": {"@type": "Answer", "text": "Anywhere in South Africa. We are based in Johannesburg with our own studio, Success Studios, and a network of 45 freelancers in other cities."}}, {"@type": "Question", "name": "We don't want to be on camera. Can you still help?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. We source actors and presenters, or match you with influencers who fit your brand."}}, {"@type": "Question", "name": "Do you post for us?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Captions, scheduling and posting are included. Replying to comments and messages is available as an add-on."}}, {"@type": "Question", "name": "Do you run paid ads?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. We run campaigns on TikTok, Meta (Facebook and Instagram) and YouTube, and Google Search through our search partner Searchly. Our lead forms ask qualifying questions and every lead gets an automatic WhatsApp reply within minutes, so you get fewer, better leads. Ad spend is paid directly to the platforms."}}, {"@type": "Question", "name": "How do you measure results?", "acceptedAnswer": {"@type": "Answer", "text": "We agree one business number at the start, such as bookings, leads or sales. We track it with tracked links, WhatsApp numbers and promo codes for your content, platform analytics, your website analytics and a live dashboard you can open any time. You get a report every month and a review every quarter. We are also clear about what content can and cannot take credit for, because sales depend on your offer and follow-up too."}}, {"@type": "Question", "name": "Do you use AI?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, where it helps: AI-assisted product visuals and ads for e-commerce brands, and faster editing. Every piece is directed and checked by our team."}}, {"@type": "Question", "name": "Who owns the content?", "acceptedAnswer": {"@type": "Answer", "text": "You do. Once each month is paid, the final edited content is yours to use anywhere. We may show it in our portfolio unless you ask us not to."}}]}</script>
-<link rel="stylesheet" href="assets/content.css?v=20261214" />
+<link rel="stylesheet" href="assets/content.css?v=20261215" />
 <!--/@HEAD-->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -244,6 +244,7 @@
   .is-ready .clouds, .is-ready .orbit, .is-ready .floaters { opacity: 1; }
   @media (max-width: 700px) { .stage { padding-top: 64px; } .stage .phones { width: 82%; } .clouds { top: 14%; } .fi, .fi.sm { width: 40px; left: var(--xm, var(--x)); top: var(--ym, var(--y)); } .fi.m-hide { display: none; } }
   @media (prefers-reduced-motion: reduce) { .fi .fb { animation: none; transform: rotate(var(--r)); } }
+  .lite .fi .fb { animation: none; transform: rotate(var(--r)); }   /* slow PCs: icons hold still */
   .phones { transform-style: preserve-3d; will-change: transform; transform: translateY(80px); opacity: 0; transition: opacity 1.4s .6s, transform 1.4s .6s var(--ease); }
   .is-ready .phones { opacity: 1; transform: none; }
   .phones { position: relative; aspect-ratio: 16 / 9; container-type: inline-size; clip-path: inset(-200px -200px 0 -200px); }
@@ -639,7 +640,7 @@
       <radialGradient id="fiLens" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#8B5BFF"/><stop offset=".6" stop-color="#2a1f5c"/><stop offset="1" stop-color="#05081a"/></radialGradient>
       <linearGradient id="fiOrbit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFA24D"/><stop offset=".5" stop-color="#AC5DFA"/><stop offset="1" stop-color="#8B5BFF"/></linearGradient>
     </defs></svg>
-    <div class="clouds" aria-hidden="true"><img src="assets/img/clouds.svg" alt="" decoding="async" /></div>
+    <div class="clouds" aria-hidden="true"><img src="assets/img/clouds.webp" alt="" width="1200" height="600" decoding="async" /></div>
     <svg class="orbit orbit-back" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true"><g transform="rotate(-7 500 330)">
       <path class="glow" vector-effect="non-scaling-stroke" stroke="url(#fiOrbit)" d="M30 330A470 150 0 0 1 970 330"/>
       <path class="core" vector-effect="non-scaling-stroke" stroke="url(#fiOrbit)" d="M30 330A470 150 0 0 1 970 330"/></g></svg>
@@ -675,7 +676,7 @@
   </g>
 </svg>
 </figure>
-      <figure class="ph ph-c"><video id="reel" src="assets/video/licurish.mp4" poster="assets/video/licurish.jpg" muted playsinline autoplay preload="auto" aria-label="Videos Success Media made for clients"></video></figure>
+      <figure class="ph ph-c"><video id="reel" src="assets/video/licurish.mp4?v=2" poster="assets/video/licurish.jpg?v=2" muted playsinline autoplay preload="auto" aria-label="Videos Success Media made for clients"></video></figure>
       <figure class="ph ph-r"><svg class="scr" role="img" aria-labelledby="pw-t" preserveAspectRatio="xMidYMid meet" viewBox="0 0 300 650" font-family="Sora, Arial, sans-serif">
   <title id="pw-t">Your content funnel: get seen, get trusted, get the lead.</title>
   <defs>
@@ -724,7 +725,7 @@
   <section class="logo-strip" aria-label="Brands we've made content for">
     <h2 class="strip-title">Brands we've made content for</h2>
     <div class="marquee" id="marquee" data-cursor="Swipe">
-      <div class="marquee-track" id="mtrack"><img class="lg" src="assets/logos/redbull.svg" alt="Red Bull logo" loading="lazy" /><img class="lg" src="assets/logos/picknpay.svg" alt="Pick n Pay logo" loading="lazy" /><img class="lg" src="assets/logos/oreo.svg" alt="Oreo logo" loading="lazy" /><img class="lg" src="assets/logos/mini.svg" alt="MINI logo" loading="lazy" /><img class="lg" src="assets/logos/asus.svg" alt="ASUS logo" loading="lazy" /><img class="lg" src="assets/logos/sennheiser.svg" alt="Sennheiser logo" loading="lazy" /><img class="lg" src="assets/logos/universal.svg" alt="Universal Studios logo" loading="lazy" /><img class="lg" src="assets/logos/paramount.svg" alt="Paramount Pictures logo" loading="lazy" /><img class="lg" src="assets/logos/sneakershack.png" alt="Sneaker Shack logo" loading="lazy" /><img class="lg" src="assets/logos/mitech.png" alt="Mitech logo" loading="lazy" /><img class="lg" src="assets/logos/theverge.png" alt="The Verge logo" loading="lazy" /><img class="lg" src="assets/logos/busamed.svg" alt="Busamed logo" loading="lazy" /></div>
+      <div class="marquee-track" id="mtrack"><img class="lg lgw" src="assets/logos/strip/redbull.png" alt="Red Bull logo" width="148" height="36" decoding="async" /><img class="lg lgw" src="assets/logos/strip/picknpay.png" alt="Pick n Pay logo" width="179" height="36" decoding="async" /><img class="lg lgw" src="assets/logos/strip/oreo.png" alt="Oreo logo" width="99" height="36" decoding="async" /><img class="lg lgw" src="assets/logos/strip/mini.png" alt="MINI logo" width="82" height="36" decoding="async" /><img class="lg lgw" src="assets/logos/strip/asus.png" alt="ASUS logo" width="134" height="36" decoding="async" /><img class="lg lgw" src="assets/logos/strip/sennheiser.png" alt="Sennheiser logo" width="267" height="36" decoding="async" /><img class="lg lgw" src="assets/logos/strip/universal.png" alt="Universal Studios logo" width="68" height="36" decoding="async" /><img class="lg lgw" src="assets/logos/strip/paramount.png" alt="Paramount Pictures logo" width="46" height="36" decoding="async" /><img class="lg lgw" src="assets/logos/strip/sneakershack.png" alt="Sneaker Shack logo" width="48" height="36" decoding="async" /><img class="lg lgw" src="assets/logos/strip/mitech.png" alt="Mitech logo" width="194" height="36" decoding="async" /><img class="lg lgw" src="assets/logos/strip/theverge.png" alt="The Verge logo" width="158" height="36" decoding="async" /><img class="lg lgw" src="assets/logos/strip/busamed.png" alt="Busamed logo" width="80" height="36" decoding="async" /></div>
     </div>
   </section>
 <!--/@LOGOS-->
@@ -1051,7 +1052,7 @@
   <p>We use cookies to see which pages and adverts work. <a href="privacy.html#cookies">Read more</a></p>
   <div class="cb-btns"><button type="button" class="btn btn-ghost" data-consent="declined" data-hover>Decline</button><button type="button" class="btn btn-gold" data-consent="accepted" data-hover>Accept</button></div>
 </div>
-<script src="assets/content.js?v=20261214" defer></script>
+<script src="assets/content.js?v=20261215" defer></script>
 <!--/@FOOTER-->
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -1063,6 +1064,46 @@ import * as THREE from 'three';
 
 const fine = matchMedia('(pointer: fine)').matches;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============ on-screen tracking: per-frame work skips anything not near the viewport ============ */
+const onScreen = new Set();
+const visIO = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target); }, { rootMargin: '120px 0px' });
+const watch = el => { if (el) visIO.observe(el); return el; };
+
+/* ============ lite mode: if the hero runs below ~35fps, switch once to lighter settings (no flicker loop: one switch, never back) ============ */
+const LITE = { on: false, subs: [] };
+const onLite = fn => LITE.on ? fn() : LITE.subs.push(fn);
+function goLite() {
+  if (LITE.on) return; LITE.on = true;
+  document.documentElement.classList.add('lite');
+  LITE.subs.splice(0).forEach(fn => { try { fn(); } catch (_) {} });
+}
+(() => {
+  if (/[?&]lite\b/.test(location.search)) { setTimeout(goLite, 0); return; }   // ?lite forces it on, ?full keeps it off (for testing)
+  if (/[?&]full\b/.test(location.search)) return;
+  // no graphics card in use (Chrome drawing WebGL on the CPU): go lite straight away
+  try {
+    const g = document.createElement('canvas').getContext('webgl'), d = g && g.getExtension('WEBGL_debug_renderer_info');
+    const name = d ? String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)) : '';
+    g && g.getExtension('WEBGL_lose_context')?.loseContext();
+    if (!g || /swiftshader|software|llvmpipe|basic render/i.test(name)) { LITE.soft = true; setTimeout(goLite, 0); return; }
+  } catch (_) {}
+  const gaps = []; let prev = 0, t0 = 0;
+  const sample = now => {
+    if (LITE.on) return;
+    if (document.hidden || !document.body.classList.contains('is-ready') || scrollY > innerHeight * .6) { prev = 0; t0 = 0; return requestAnimationFrame(sample); }
+    if (!t0) t0 = now;
+    if (prev && now - t0 > 1200) gaps.push(now - prev);     // skip the first second (loading, intro hand-off)
+    prev = now;
+    if (gaps.length >= 90) {
+      const g = [...gaps].sort((a, b) => a - b), med = g[g.length >> 1];
+      if (med > 28) goLite();                                 // under ~35fps
+      return;
+    }
+    requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+})();
 
 /* ============ pointer ============ */
 const P = { x: innerWidth / 2, y: innerHeight * 0.4, px: innerWidth / 2, py: innerHeight * 0.4, vx: 0, vy: 0, moved: false, active: false };
@@ -1090,10 +1131,11 @@ function updateCursor() {
 }
 
 /* ============ magnetic buttons ============ */
-const mags = [...document.querySelectorAll('[data-magnetic]')].map(el => ({ el, x: 0, y: 0 }));
+const mags = [...document.querySelectorAll('[data-magnetic]')].map(el => ({ el: watch(el), x: 0, y: 0 }));
 function updateMagnets() {
   if (!fine) return;
   for (const m of mags) {
+    if (!onScreen.has(m.el)) continue;
     const r = m.el.getBoundingClientRect();
     if (r.bottom < -100 || r.top > innerHeight + 100) continue;
     const cx = r.left + r.width / 2 - m.x, cy = r.top + r.height / 2 - m.y;
@@ -1148,12 +1190,13 @@ setInterval(() => {
 }, 2200);
 
 /* ============ hero reel: the middle phone plays the three client videos in turn (muted, only while on screen) ============ */
+/* ?v=2 = the 540x960 re-encodes from the masters; bump it whenever the files change */
 let heroOn = true;
 (() => {
   const v = document.getElementById('reel'), list = ['licurish', 'dev-data', 'melt'];
   let i = 0;
   v.muted = true; v.defaultMuted = true; v.volume = 0;
-  v.addEventListener('ended', () => { i = (i + 1) % list.length; v.poster = `assets/video/${list[i]}.jpg`; v.src = `assets/video/${list[i]}.mp4`; if (heroOn) v.play().catch(() => {}); });
+  v.addEventListener('ended', () => { i = (i + 1) % list.length; v.poster = `assets/video/${list[i]}.jpg?v=2`; v.src = `assets/video/${list[i]}.mp4?v=2`; if (heroOn) v.play().catch(() => {}); });
   new IntersectionObserver(es => { heroOn = es[0].isIntersecting; heroOn ? v.play().catch(() => {}) : v.pause(); }).observe(document.getElementById('stage'));
 })();
 
@@ -1175,27 +1218,32 @@ function updatePhones() {
     PT.lx = mx; PT.ly = my;
     for (const L of layers) L.el.style.transform = `translate3d(${(mx * L.dx).toFixed(1)}px, ${(my * L.dy).toFixed(1)}px, 0)`;
   }
-  phones.style.transform = `rotateY(${PT.x * 12}deg) rotateX(${-PT.y * 8 + 4}deg) translate3d(${PT.x * -20}px, ${scrollY * -0.08}px, 0)`;
+  const pt = `rotateY(${(PT.x * 12).toFixed(2)}deg) rotateX(${(-PT.y * 8 + 4).toFixed(2)}deg) translate3d(${(PT.x * -20).toFixed(1)}px, ${(scrollY * -0.08).toFixed(1)}px, 0)`;
+  if (pt !== PT.last) { PT.last = pt; phones.style.transform = pt; }
 }
 
 /* ============ marquee ============ */
 const mq = document.getElementById('marquee'), mt = document.getElementById('mtrack');
 mt.innerHTML += mt.innerHTML + mt.innerHTML;
-let mx = 0, mSpeed = -70, mDir = -1, overMq = false;
+let mx = 0, mSpeed = -70, mDir = -1, overMq = false, mThird = 0;
+const measureMq = () => { mThird = mt.scrollWidth / 3; };   // read once (and on resize), not every frame
+measureMq(); addEventListener('resize', measureMq); addEventListener('load', measureMq);
+watch(mq);
 mq.addEventListener('pointerenter', () => overMq = true);
 mq.addEventListener('pointerleave', () => overMq = false);
 function updateMarquee(dt) {
+  if (!onScreen.has(mq)) return;
   if (overMq && Math.abs(P.vx) > 0.5) mDir = Math.sign(P.vx);
   const target = mDir * 70 + (overMq ? P.vx * 14 : 0);
   mSpeed += (target - mSpeed) * 0.08;
   mx += mSpeed * dt;
-  const third = mt.scrollWidth / 3;
+  const third = mThird || 1;
   if (mx < -third) mx += third; if (mx > 0) mx -= third;
-  mt.style.transform = `translate3d(${mx}px,0,0)`;
+  mt.style.transform = `translate3d(${mx.toFixed(1)}px,0,0)`;
 }
 
 /* ============ stats: count up + sheen ============ */
-const bigs = [...document.querySelectorAll('.stat .big')];
+const bigs = [...document.querySelectorAll('.stat .big')].map(watch);
 const io = new IntersectionObserver(entries => {
   for (const en of entries) {
     if (!en.isIntersecting) continue;
@@ -1214,6 +1262,7 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 /* stats numbers land with a slam (see v2 motion below) */
 function updateSheen() {
   for (const b of bigs) {
+    if (!onScreen.has(b)) continue;
     const r = b.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) continue;
     b.style.setProperty('--sx', `${((P.x - r.left) / r.width) * 100}%`);
@@ -1229,13 +1278,14 @@ document.querySelectorAll('.ap-row').forEach(row => {
   row.addEventListener('pointerenter', e => {
     if (e.pointerType !== 'mouse') return;
     apT.textContent = row.querySelector('h3').dataset.text; apD.textContent = row.dataset.desc;
-    apOn = true; apFloat.classList.add('is-on');
+    apOn = true; apFloat.classList.add('is-on'); AF.w = apFloat.offsetWidth; AF.h = apFloat.offsetHeight;
     SFX.play('hover'); // plays every time a row is entered, so it repeats on re-hover
   });
   row.addEventListener('pointerleave', () => { apOn = false; apFloat.classList.remove('is-on'); });
 });
 function updateApFloat() {
-  const w = apFloat.offsetWidth, h = apFloat.offsetHeight;
+  if (!apOn) { if (AF.off) return; AF.off = true; } else AF.off = false;   // one last write on leave, then idle
+  const w = AF.w || 340, h = AF.h || 120;
   let tx = P.x + 30, ty = P.y - h / 2;
   if (tx + w > innerWidth - 16) tx = P.x - w - 30;
   ty = Math.max(16, Math.min(innerHeight - h - 16, ty));
@@ -1246,12 +1296,16 @@ function updateApFloat() {
 /* ============ testimonials drag ============ */
 const tView = document.getElementById('tView'), tTrack = document.getElementById('tTrack'), tBar = document.getElementById('tBar');
 let tx = 0, tv = 0, dragging = false, lastX = 0;
-const tMin = () => Math.min(0, tView.clientWidth - tTrack.scrollWidth - 40);
+let tMinV = 0;
+const measureT = () => { tMinV = Math.min(0, tView.clientWidth - tTrack.scrollWidth - 40); };
+measureT(); addEventListener('resize', measureT); addEventListener('load', measureT); watch(tView);
+const tMin = () => tMinV;
 tView.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; tv = 0; tView.setPointerCapture(e.pointerId); });
 tView.addEventListener('pointermove', e => { if (!dragging) return; const d = e.clientX - lastX; lastX = e.clientX; tx += d; tv = d; });
 const endDrag = () => { dragging = false; };
 tView.addEventListener('pointerup', endDrag); tView.addEventListener('pointercancel', endDrag);
 function updateTestimonials() {
+  if (!dragging && !onScreen.has(tView)) return;
   if (!dragging) { tx += tv; tv *= 0.93; }
   const min = tMin();
   if (!dragging) { if (tx > 0) tx += (0 - tx) * 0.15; if (tx < min) tx += (min - tx) * 0.15; }
@@ -1659,6 +1713,11 @@ const liquidTick = (() => {
     splashAt(e.clientX, e.clientY, .35);
   });
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); makeTargets(); });
+  onLite(() => { renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight, false); });
+  let maxScroll = 1;
+  const measureScroll = () => { maxScroll = Math.max(document.documentElement.scrollHeight - innerHeight, 1); };
+  measureScroll(); addEventListener('resize', measureScroll); addEventListener('load', measureScroll);
+  new ResizeObserver(measureScroll).observe(document.body);
 
   let last = null, drip = 0;
   return (dt, t) => {
@@ -1677,7 +1736,6 @@ const liquidTick = (() => {
     viewMat.uniforms.texel.value.set(1 / SW, 1 / SH);
     viewMat.uniforms.time.value = t;
     viewMat.uniforms.aspect.value = innerWidth / innerHeight;
-    const maxScroll = Math.max(document.documentElement.scrollHeight - innerHeight, 1);
     viewMat.uniforms.scroll.value = scrollY / maxScroll;
     renderer.render(viewScene, cam);
   };
@@ -1776,7 +1834,7 @@ const liquidTick = (() => {
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; document.documentElement.classList.remove('ink-on'); hideText(); });
 
   /* --- white copies of the text that isn't in a card --- */
-  const secs = [...document.querySelectorAll('section.light')].slice(0, S);
+  const secs = [...document.querySelectorAll('section.light')].slice(0, S).map(watch);
   const layer = document.createElement('div'); layer.id = 'inkText'; layer.className = 'light'; layer.setAttribute('aria-hidden', 'true');
   document.body.appendChild(layer);
   const items = [...document.querySelectorAll('section.light .ink-panel')].map(src => {
@@ -1851,6 +1909,7 @@ const liquidTick = (() => {
     const t = now / 1000;
     let count = 0, over = false;
     for (const sec of secs) {
+      if (!onScreen.has(sec)) continue;            // no layout read for white sections that are off screen
       const r = sec.getBoundingClientRect();
       if (r.bottom <= 0 || r.top >= innerHeight) continue;
       if (P.active && P.x >= r.left && P.x <= r.right && P.y >= r.top && P.y <= r.bottom) over = true;
@@ -1965,7 +2024,7 @@ const liquidTick = (() => {
 (async () => {
   const canvas = document.getElementById('phone3d'), hero = document.querySelector('.hero'), h1 = hero.querySelector('h1');
   let rnd;
-  try { rnd = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  try { rnd = new THREE.WebGLRenderer({ canvas, antialias: !LITE.soft, alpha: true, powerPreference: 'high-performance' }); }
   catch (_) { return; }
   let meta, bin, utils, RoomEnvironment;
   try {
@@ -2033,15 +2092,22 @@ const liquidTick = (() => {
 
   /* --- geometry from the compact binary --- */
   const mn = meta.min, mx = meta.max;
+  // Standard (not Physical) materials: clearcoat and iridescence cost ~5x more GPU time for a look you can't see at this size
+  const std = o => new THREE.MeshStandardMaterial(o);
+  const mats = {};
   const mat = name => {
-    if (name === 'Screen') return screenMat = new THREE.MeshPhysicalMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 1.05, roughness: .12, metalness: 0, clearcoat: 1, clearcoatRoughness: .05 });
-    if (name === 'Body_Phone' || name.startsWith('All_Button') || name === 'Antena' || name === 'Sim_Card')
-      return new THREE.MeshPhysicalMaterial({ color: 0x1a1d2b, metalness: .75, roughness: .32, clearcoat: .4, clearcoatRoughness: .3 });
-    if (name.includes('Lens') || name.includes('Optic')) return new THREE.MeshPhysicalMaterial({ color: 0x0b0f24, metalness: .2, roughness: .05, clearcoat: 1, iridescence: .6 });
-    if (name.includes('Glass')) return new THREE.MeshPhysicalMaterial({ color: 0x15182a, metalness: .1, roughness: .08, clearcoat: 1 });
-    if (name === 'Flash') return new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: .4, emissive: 0x332e24 });
-    if (name.includes('Frame') || name.includes('Notch')) return new THREE.MeshPhysicalMaterial({ color: 0x2a2e40, metalness: .85, roughness: .25 });
-    return new THREE.MeshPhysicalMaterial({ color: 0x07080d, metalness: .3, roughness: .3, clearcoat: .6 });
+    if (name === 'Screen') return screenMat = std({ color: 0x000000, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 1.05, roughness: .15, metalness: 0 });
+    const key = (name === 'Body_Phone' || name.startsWith('All_Button') || name === 'Antena' || name === 'Sim_Card') ? 'body'
+      : (name.includes('Lens') || name.includes('Optic')) ? 'lens' : name.includes('Glass') ? 'glass' : name === 'Flash' ? 'flash'
+      : (name.includes('Frame') || name.includes('Notch')) ? 'frame' : 'dark';
+    return mats[key] ||= ({
+      body: () => std({ color: 0x1a1d2b, metalness: .75, roughness: .3 }),
+      lens: () => std({ color: 0x0b0f24, metalness: .4, roughness: .08 }),
+      glass: () => std({ color: 0x15182a, metalness: .1, roughness: .08 }),
+      flash: () => std({ color: 0xf2efe6, roughness: .4, emissive: 0x332e24 }),
+      frame: () => std({ color: 0x2a2e40, metalness: .85, roughness: .25 }),
+      dark: () => std({ color: 0x07080d, metalness: .3, roughness: .28 }),
+    })[key]();
   };
   const phone = new THREE.Group();
   const center = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
@@ -2102,9 +2168,12 @@ const liquidTick = (() => {
   if (document.body.classList.contains('is-ready')) start();
   else new MutationObserver((_, mo) => { if (document.body.classList.contains('is-ready')) { mo.disconnect(); start(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
+  let odd = false;
+  onLite(() => { rnd.setPixelRatio(1); layout(); });
   function frame(now) {
     requestAnimationFrame(frame);
     if (!started || !visible || document.hidden) return;
+    if (LITE.on && (odd = !odd)) return;          // lite: draw every other frame
     const t = now / 1000, k = S.pop;
     const nx = P.x / innerWidth - .5, ny = P.y / innerHeight - .5;
     S.ry += ((reduce ? 0 : nx * .55) - S.ry) * .06; S.rx += ((reduce ? 0 : ny * .35) - S.rx) * .06;
@@ -2121,9 +2190,10 @@ const liquidTick = (() => {
 })();
 
 /* ============ camera mascot: head follows the cursor ============ */
-const camBot = document.getElementById('camBot'), camAim = document.getElementById('camAim');
+const camBot = watch(document.getElementById('camBot')), camAim = document.getElementById('camAim');
 const CAM = { a: -30, flip: 1, fs: 1 };
 function updateCam() {
+  if (!onScreen.has(camBot)) return;
   const r = camBot.getBoundingClientRect();
   if (!r.width) return;
   const k = r.width / 120;                       // svg units -> px
