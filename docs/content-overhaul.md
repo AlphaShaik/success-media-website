@@ -33,7 +33,7 @@ The redesign looks current, but its words still describe a 2023 short-form agenc
 | Wrong facts on About: "founded in 2021 under Xplode Digital", counters showing 0, The Success Equation at 50,000 followers and 5M views | [About](https://alphashaik.github.io/success-media-website/about.html) | Success Media was founded in February 2024, and the channel is now 60,000+ followers with millions of organic views | Rewritten About page |
 | Social links go to The Success Equation, not Success Media | Footer, every page | Clients land on a finance channel instead of our work | Link Success Media's own accounts |
 | Contact form does not load, and there is no email, WhatsApp or booking link | [Contact](https://alphashaik.github.io/success-media-website/contact.html) | Every visitor who decides to enquire hits a dead end | Working form that qualifies leads, WhatsApp and booking |
-| Four blog posts from January 2024, one about web development trends | [Blog](https://alphashaik.github.io/success-media-website/blog.html) | Tells visitors the site is not maintained | Blog moves to the footer as Insights, new posts later |
+| Four blog posts from January 2024, one about web development trends | [Blog](https://alphashaik.github.io/success-media-website/blog.html) | Tells visitors the site is not maintained | Blog becomes Insights, hidden until the first two new posts are ready |
 | Vague phrases: "product of excellence", "your bliss is just a click away", "head-turning", "Don't worry" | About, Services | Sounds like a template | Plain, specific copy |
 | No privacy policy, though the form collects personal details | Contact | Required under POPIA | Add a privacy page and a consent tickbox |
 
@@ -90,7 +90,7 @@ The main menu becomes Work, Services, Pricing, About, Contact, with the "Book a 
 | Pricing | pricing.html (menu label "Pricing", page heading "Ways to work with us") | Rewrite |
 | About | about.html | Rewrite |
 | Contact | contact.html | Rewrite and fix the form |
-| Insights | blog.html | Footer only, old posts archived |
+| Insights | blog.html | Hidden until the first two new posts are ready: no menu or footer link, noindex, not in the sitemap. The four 2024 posts stay deleted |
 | Privacy | privacy.html | New page |
 | For AI assistants | llms.txt (site root) | New file (SEO and AI search section) |
 | Retired | services/content-creation.html, services/social-media-management.html, services/videography-photography.html, services/website-development.html, services/customised-packages.html, services/branding.html, services/event-coverage.html | Delete. Event coverage is now part of Video production. The old WordPress addresses for these services redirect to the new pages (Redirects, below) |
@@ -101,7 +101,7 @@ The site stays plain HTML and replaces WordPress on the current host for success
 
 - Positioning line from the section above.
 - Columns:
-  - Company: Work, About, Pricing, Insights, Contact
+  - Company: Work, About, Pricing, Contact (Insights is added once the first two new posts are ready)
   - Services: the eight service pages
   - Contact: 074 696 6058, mikal@successmedia.co.za, WhatsApp link, 43 Elizabeth Fry Street, Vorna Valley, Midrand, 1686
   - Studio: "Success Studios, our podcast and content studio", linking to contact.html#studio until the Success Studios website is live
@@ -593,8 +593,8 @@ Leave the domain's email (MX) records alone: email runs on Outlook.
 
 ### Insights (blog)
 
-- Rename Blog to Insights and move it to the footer.
-- Unpublish "Web Development Trends in 2024", because we do not offer websites. Unpublish the other three 2024 posts until they are refreshed.
+- Rename Blog to Insights. Keep it hidden until the first two new posts are ready: no footer link, noindex, and left out of the sitemap. Then add the footer link, remove the noindex and add it to the sitemap.
+- The four 2024 posts stay deleted, including "Web Development Trends in 2024", because we do not offer websites. Their old addresses redirect (Redirects, above).
 - Write posts that answer what buyers search for, one a month:
   1. How much does video production cost in South Africa?
   2. How much does a podcast studio cost in Johannesburg?

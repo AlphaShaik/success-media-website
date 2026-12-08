@@ -58,9 +58,11 @@ def faq_ld(items):
     return {'@context': 'https://schema.org', '@type': 'FAQPage',
             'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in items]}
 
+HIDDEN = {'blog.html', '404.html'}   # always noindex and left out of the sitemap (Insights stays hidden until the first two posts are ready)
+
 def meta(title, desc, rel, p, lds=()):
     url = SITE + CANON[rel]
-    robots = '<meta name="robots" content="noindex, follow" />\n' if PREVIEW_NOINDEX else ''
+    robots = '<meta name="robots" content="noindex, follow" />\n' if (PREVIEW_NOINDEX or rel in HIDDEN) else ''
     return f'''<title>{e(title)}</title>
 <meta name="description" content="{e(desc)}" />
 {robots}<link rel="canonical" href="{url}" />
@@ -145,7 +147,6 @@ def footer(p, home=False, scripts=True):
           <li><a href="{p}work.html">Work</a></li>
           <li><a href="{p}about.html">About</a></li>
           <li><a href="{p}pricing.html">Pricing</a></li>
-          <li><a href="{p}blog.html">Insights</a></li>
           <li><a href="{p}contact.html">Contact</a></li>
         </ul>
       </div>
@@ -859,7 +860,7 @@ def inject_home():
 # ------------------------------------------------------------------ SEO files
 def seo_files():
     pages = ['index.html', 'work.html', 'services.html'] + [f'services/{s["slug"]}.html' for s in SERVICES] + \
-            ['pricing.html', 'about.html', 'contact.html', 'blog.html', 'privacy.html']
+            ['pricing.html', 'about.html', 'contact.html', 'privacy.html']
     urls = '\n'.join(f'  <url><loc>{SITE}{CANON[r]}</loc></url>' for r in pages)
     write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n')
     write('robots.txt', f'''# Every crawler is welcome, including AI crawlers.
