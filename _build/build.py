@@ -19,7 +19,7 @@ e = html.escape
 # At go-live (docs/go-live.md) set PREVIEW = False and run this script again.
 PREVIEW = True
 PREVIEW_NOINDEX = PREVIEW
-V = '20261213'   # bump to make browsers fetch fresh CSS and JS after a change
+V = '20261214'   # bump to make browsers fetch fresh CSS and JS after a change
 ASSET_BASE = 'https://alphashaik.github.io/success-media-website' if PREVIEW else SITE
 
 # The site stays plain HTML on successmedia.co.za, so every page keeps its file name as its address.
@@ -240,7 +240,7 @@ def testimonials(p, home=False):
   </section>'''
 
 def faq_html(p, items, home=False, open_first=True):
-    qas = '\n'.join(f'        <div class="qa{" is-open" if (i == 0 and open_first) else ""}"><button data-cursor="{"Close" if (i == 0 and open_first) else "Open"}"><span>{e(q)}</span><i class="pm"></i></button>'
+    qas = '\n'.join(f'        <div class="qa{" is-open" if (i == 0 and open_first) else ""}"><button type="button" aria-expanded="{"true" if (i == 0 and open_first) else "false"}" data-cursor="{"Close" if (i == 0 and open_first) else "Open"}"><span>{e(q)}</span><i class="pm"></i></button>'
                     f'<div class="ans"><div><p>{e(a)}</p></div></div></div>' for i, (q, a) in enumerate(items))
     ip = ' ink-panel' if home else ''
     return f'''  <section class="solid light">
@@ -251,7 +251,7 @@ def faq_html(p, items, home=False, open_first=True):
         <p class="lead">Can't find your answer? WhatsApp us or book a strategy call.</p>
         <span class="magnetic" data-magnetic><a class="btn btn-ghost" href="{WHATSAPP}" target="_blank" rel="noopener">{CTA_WA[0]} {ARR}</a></span>
       </div>
-      <div class="reveal{ip}"{' id="faq"' if home else ''}>
+      <div class="qa-list reveal{ip}"{' id="faq"' if home else ''}>
 {qas}
       </div>
     </div>
