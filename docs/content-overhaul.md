@@ -593,6 +593,9 @@ The full go-live steps are in docs/go-live.md.
 - [ ] Social sharing image and title for every page, so links look right on WhatsApp and LinkedIn.
 - [ ] Videos embedded from YouTube or Vimeo and loaded only when played, so pages stay fast on mobile data.
 - [ ] Privacy policy page under POPIA: what the form collects, why, who sees it, and how to ask for deletion.
+- [ ] Information Officer named in the privacy policy: Mikal Subramoney, CEO, mikal@successmedia.co.za, 074 696 6058, 43 Elizabeth Fry Street, Vorna Valley, Midrand, 1686.
+- [ ] Cookie banner on every page: "We use cookies to see which pages and adverts work." with Accept and Decline buttons. Google Analytics 4, Meta Pixel, TikTok Pixel and LinkedIn Insight Tag load only after Accept. The visitor's choice is remembered, a "Cookie settings" link in the footer reopens the banner, and the privacy policy describes each cookie.
+- [ ] Legal review of the privacy policy before go-live (Mikal arranges it). Not needed for the preview.
 - [ ] Every count-up number actually counts up.
 - [ ] Every page checked on a phone before launch.
 

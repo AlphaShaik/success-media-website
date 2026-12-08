@@ -19,7 +19,7 @@ e = html.escape
 # At go-live (docs/go-live.md) set PREVIEW = False and run this script again.
 PREVIEW = True
 PREVIEW_NOINDEX = PREVIEW
-V = '20261211'   # bump to make browsers fetch fresh CSS and JS after a change
+V = '20261212'   # bump to make browsers fetch fresh CSS and JS after a change
 ASSET_BASE = 'https://alphashaik.github.io/success-media-website' if PREVIEW else SITE
 
 # The site stays plain HTML on successmedia.co.za, so every page keeps its file name as its address.
@@ -131,6 +131,7 @@ def socials_row(p=''):
         for n, u in SOCIALS) + '</div>'
 
 def footer(p, home=False, scripts=True):
+    h = ' data-hover' if home else ''
     svc = '\n'.join(f'          <li><a href="{p}services/{s["slug"]}.html">{e(s.get("short", s["name"]))}</a></li>' for s in SERVICES)
     out = f'''<footer class="site">
   <div class="wrap">
@@ -172,9 +173,13 @@ def footer(p, home=False, scripts=True):
         </ul>
       </div>
     </div>
-    <div class="f-bottom"><span>© <span data-year>2026</span> {LEGAL} <a href="{p}privacy.html">Privacy policy.</a></span></div>
+    <div class="f-bottom"><span>© <span data-year>2026</span> {LEGAL} <a href="{p}privacy.html">Privacy policy.</a></span><button type="button" class="link-btn" data-cookie-settings{h}>Cookie settings</button></div>
   </div>
-</footer>'''
+</footer>
+<div class="cookie-bar" id="cookieBar" role="region" aria-label="Cookie notice" hidden>
+  <p>We use cookies to see which pages and adverts work. <a href="{p}privacy.html#cookies">Read more</a></p>
+  <div class="cb-btns"><button type="button" class="btn btn-ghost" data-consent="declined"{h}>Decline</button><button type="button" class="btn btn-gold" data-consent="accepted"{h}>Accept</button></div>
+</div>'''
     if scripts:
         out += f'''
 <script src="{p}assets/content.js?v={V}" defer></script>
@@ -780,7 +785,7 @@ def page_privacy():
         <p><strong>Who we are.</strong> {LEGAL} {ADDRESS_LINE}. You can reach us at <a href="mailto:{EMAIL}">{EMAIL}</a> or on {PHONE}.</p>
         <h2>What we collect</h2>
         <p>When you send an enquiry, we collect what you type into the form: your name, company, email address, WhatsApp number, website or Instagram, what you need, your monthly marketing budget, when you want to start, what a new customer is worth to you, and how you heard about us. When you message, call or book a call with us, we keep the details you share.</p>
-        <p>Our website also uses analytics and advertising tools (such as Google Analytics, Meta, TikTok and LinkedIn) that record how visitors use the site, for example which pages were viewed and which buttons were clicked.</p>
+        <p>If you accept cookies, our website also uses analytics and advertising tools (Google Analytics, Meta, TikTok and LinkedIn) that record how visitors use the site, for example which pages were viewed and which buttons were clicked. See Cookies, below.</p>
         <h2>Why we collect it</h2>
         <p>We use your details to reply to your enquiry, to arrange and prepare for a strategy call, to send you a quote, and to deliver work if you become a client. We use website analytics to see which pages and adverts bring in enquiries, so we can improve them.</p>
         <h2>Who sees it</h2>
@@ -788,8 +793,22 @@ def page_privacy():
         <h2>How long we keep it</h2>
         <p>We keep enquiry details for as long as we need them to deal with your enquiry and any work that follows, and as required by law. After that we delete them.</p>
         <h2>Your rights</h2>
-        <p>You may ask us what personal information we hold about you, ask us to correct it, or ask us to delete it. You may also object to us contacting you. Email <a href="mailto:{EMAIL}">{EMAIL}</a> with the subject "Privacy request" and we will respond within 30 days.</p>
+        <p>You may ask us what personal information we hold about you, ask us to correct it, or ask us to delete it. You may also object to us contacting you. Email our Information Officer at <a href="mailto:{EMAIL}">{EMAIL}</a> with the subject "Privacy request" and we will respond within 30 days.</p>
         <p>If you are not happy with how we handled your information, you may complain to the Information Regulator of South Africa at <a href="https://inforegulator.org.za" target="_blank" rel="noopener">inforegulator.org.za</a>.</p>
+        <h2 id="cookies">Cookies</h2>
+        <p>Cookies are small files a website saves in your browser. When you first visit, we ask whether you accept cookies. We load the analytics and advertising tools below only if you press Accept. If you press Decline, none of them load. We remember your choice in your browser, and you can change it at any time with the "Cookie settings" link at the bottom of every page.</p>
+        <div class="tbl-wrap"><table class="cookie-tbl">
+          <thead><tr><th>Tool</th><th>What it does</th><th>Cookies</th><th>How long they last</th></tr></thead>
+          <tbody>
+            <tr><td>Google Analytics 4 (Google)</td><td>Counts visits and shows which pages, buttons and adverts bring in enquiries</td><td>_ga, _ga_*</td><td>Up to 2 years</td></tr>
+            <tr><td>Meta Pixel (Facebook and Instagram)</td><td>Measures which Facebook and Instagram adverts lead to enquiries, and lets us show adverts to people who visited</td><td>_fbp, _fbc</td><td>Up to 90 days</td></tr>
+            <tr><td>TikTok Pixel</td><td>Measures which TikTok adverts lead to enquiries, and lets us show adverts to people who visited</td><td>_ttp</td><td>Up to 13 months</td></tr>
+            <tr><td>LinkedIn Insight Tag</td><td>Measures which LinkedIn adverts lead to enquiries, and lets us show adverts to people who visited</td><td>li_sugr, bcookie, lidc, UserMatchHistory, AnalyticsSyncHistory</td><td>Up to 1 year</td></tr>
+          </tbody>
+        </table></div>
+        <p>These providers may process information outside South Africa, under their own privacy policies. Two small settings are kept in your browser without cookies: your cookie choice, and the advertising campaign that brought you to the site (if any), which is sent with an enquiry so we know which adverts work. The campaign is forgotten when you close the browser.</p>
+        <h2>Information Officer</h2>
+        <p>Our Information Officer under POPIA is Mikal Subramoney, CEO.<br />Email: <a href="mailto:{EMAIL}">{EMAIL}</a><br />Phone: {PHONE}<br />Address: {ADDRESS_LINE}</p>
         <h2>Changes</h2>
         <p>We may update this policy. The latest version is always on this page.</p>
       </div>

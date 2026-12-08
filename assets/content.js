@@ -1,6 +1,14 @@
-/* Success Media: footer year, conversion tracking, Ask AI buttons, Work filters and the contact form.
-   Tracking: every event goes into window.dataLayer (for Google Tag Manager / GA4) and to any of
-   gtag, fbq (Meta Pixel), ttq (TikTok Pixel) or lintrk (LinkedIn Insight Tag) that is installed. */
+/* Success Media: footer year, cookie banner, conversion tracking, Ask AI buttons, Work filters and the contact form.
+   Tracking: every event goes into window.dataLayer and to any of gtag (GA4), fbq (Meta Pixel), ttq (TikTok Pixel)
+   or lintrk (LinkedIn Insight Tag). Those tools load only after the visitor presses Accept on the cookie banner. */
+
+/* Analytics IDs (point 5 of docs/brief-answers.txt). Leave one empty to skip that tool. */
+const TRACKING = {
+  ga4: '',            // Google Analytics 4 measurement ID, e.g. 'G-XXXXXXXXXX'
+  metaPixel: '',      // Meta Pixel ID, e.g. '123456789012345'
+  tiktokPixel: '',    // TikTok Pixel ID, e.g. 'CXXXXXXXXXXXXXXXXXXX'
+  linkedin: '',       // LinkedIn Insight Tag partner ID, e.g. '1234567'
+};
 
 /* Contact form backend: the Google Apps Script web app URL (docs/form/SETUP.md).
    Empty: the form opens the visitor's email app with the enquiry filled in.
@@ -11,8 +19,65 @@ const FORM_ENDPOINT = '';
   /* ---------- footer year ---------- */
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
 
-  /* ---------- tracking ---------- */
+  /* ---------- cookie banner: tracking tools load only after Accept ---------- */
   window.dataLayer = window.dataLayer || [];
+  const CONSENT_KEY = 'sm_cookie_consent';   // 'accepted' or 'declined', kept in this browser
+  const getConsent = () => { try { return localStorage.getItem(CONSENT_KEY); } catch (_) { return null; } };
+  const addScript = src => { const sc = document.createElement('script'); sc.async = true; sc.src = src; document.head.appendChild(sc); };
+  let trackersLoaded = false;
+  const loadTrackers = () => {
+    if (trackersLoaded) return; trackersLoaded = true;
+    if (TRACKING.ga4) {
+      addScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(TRACKING.ga4));
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      gtag('js', new Date()); gtag('config', TRACKING.ga4);
+    }
+    if (TRACKING.metaPixel) {
+      const f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
+      if (!window._fbq) window._fbq = f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
+      addScript('https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', TRACKING.metaPixel); fbq('track', 'PageView');
+    }
+    if (TRACKING.tiktokPixel) {
+      const t = window.ttq = window.ttq || [];
+      t.methods = ['page', 'track', 'identify', 'instances', 'debug', 'on', 'off', 'once', 'ready', 'alias', 'group', 'enableCookie', 'disableCookie'];
+      t.setAndDefer = (o, m) => { o[m] = function () { o.push([m].concat([].slice.call(arguments))); }; };
+      t.methods.forEach(m => t.setAndDefer(t, m));
+      addScript('https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=' + encodeURIComponent(TRACKING.tiktokPixel) + '&lib=ttq');
+      t.page();
+    }
+    if (TRACKING.linkedin) {
+      window._linkedin_partner_id = TRACKING.linkedin;
+      window._linkedin_data_partner_ids = (window._linkedin_data_partner_ids || []).concat(TRACKING.linkedin);
+      if (!window.lintrk) { window.lintrk = function (a, b) { window.lintrk.q.push([a, b]); }; window.lintrk.q = []; }
+      addScript('https://snap.licdn.com/li.lms-analytics/insight.min.js');
+    }
+  };
+  const clearTrackerCookies = () => {
+    document.cookie.split(';').map(c => c.split('=')[0].trim())
+      .filter(n => /^(_ga|_gid|_gat|_fbp|_fbc|_ttp|_tt_|li_|lidc|bcookie|UserMatchHistory|AnalyticsSyncHistory)/.test(n))
+      .forEach(n => { [location.hostname, '.' + location.hostname.replace(/^www\./, '')].forEach(d => {
+        document.cookie = `${n}=; Max-Age=0; path=/; domain=${d}`; }); document.cookie = `${n}=; Max-Age=0; path=/`; });
+  };
+  const bar = document.getElementById('cookieBar');
+  const showBar = on => { if (bar) bar.hidden = !on; };
+  const setConsent = v => {
+    const was = getConsent();
+    try { localStorage.setItem(CONSENT_KEY, v); } catch (_) {}
+    showBar(false);
+    if (v === 'accepted') loadTrackers();
+    else { clearTrackerCookies(); if (was === 'accepted' && trackersLoaded && Object.values(TRACKING).some(Boolean)) location.reload(); }   // tools already running stop on reload
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-consent], [data-cookie-settings]');
+    if (!b) return;
+    if (b.dataset.consent) setConsent(b.dataset.consent);
+    else showBar(true);
+  });
+  if (getConsent() === 'accepted') loadTrackers();
+  else if (!getConsent()) showBar(true);
+
+  /* ---------- tracking ---------- */
   const META = { generate_lead: 'Lead', whatsapp_click: 'Contact', phone_click: 'Contact', booking_click: 'Schedule' };
   const track = (event, params = {}) => {
     const data = Object.assign({ page: location.pathname }, params);
