@@ -12,7 +12,7 @@ Rules for every change:
 
 - **Keep the design.** Reuse the existing components, colours, fonts and animations. Where a section is removed, remove its component; where one is added, reuse the closest existing component.
 - **Copy is final.** Text under a label such as Heading, Subheading, Body or Button goes onto the site word for word.
-- **No em dashes or en dashes anywhere on the site.** Use commas, colons or full stops. Ranges are written as "R12,500 to R22,500".
+- **No em dashes or en dashes anywhere on the site.** Use commas, colons or full stops. Ranges are written as "R5,000 to R12,500".
 - **South African English:** colour, optimise, organisation, programme.
 - **Prices are starting prices and exclude VAT.** Every price on the site says so once, next to the prices.
 - **Filled-in details.** Claude filled in a few details Mikal had not supplied. They are listed under Details to check, near the end, in case any need correcting.
@@ -45,7 +45,7 @@ The site leads with one idea, content planned around how the client sells, and t
 
 Success Media is a Johannesburg video production and content agency. We plan content around how your business sells, produce it in our studio or on location anywhere in South Africa, and run the ads and reporting that turn it into leads.
 
-**Who the site speaks to:** established businesses with a sales process and a marketing budget of R12,500 a month or more. Industries we can show proof in:
+**Who the site speaks to:** established businesses with a sales process and a marketing budget of R5,000 a month or more. Smaller clients start from R5,000; bigger clients are quoted after a strategy call. Industries we can show proof in:
 
 | Industry | Proof we can show |
 | --- | --- |
@@ -199,12 +199,12 @@ Four numbers across all our clients.
 ### 10. Pricing teaser
 
 - **Heading:** Ways to work with us
-- **Body:** Monthly content partnerships from R12,500. Growth partnerships with paid ads from R21,000 plus ad spend. Projects and studio bookings quoted per brief. Prices exclude VAT.
+- **Body:** Monthly content partnerships from R5,000. Growth partnerships with paid ads from R8,500 plus ad spend. Larger partnerships, projects and studio bookings are quoted per brief. Prices exclude VAT.
 - **Button:** See how we work
 
 ### 11. FAQ (replaces the six current questions)
 
-- **How much does it cost?** Monthly content partnerships start at R12,500 and growth partnerships with paid ads start at R21,000 plus your ad spend. Projects and studio bookings are quoted per brief. We confirm your price after the strategy call, once we know what you need. All prices exclude VAT.
+- **How much does it cost?** Monthly content partnerships start at R5,000, and growth partnerships with paid ads start at R8,500 plus your ad spend. Larger partnerships, projects and studio bookings are quoted per brief. We confirm your price after the strategy call, once we know what you need. All prices exclude VAT.
 - **How long is the agreement?** Monthly partnerships run for a minimum of 6 months, billed monthly in advance. For some campaigns we agree a 3-month pilot first.
 - **How many videos do we get?** It depends on the formats in your plan. A podcast, a brand film and a set of short-form videos all take different amounts of time. Before each month we agree the content plan with you, so you know exactly what is coming.
 - **Where do you film?** Anywhere in South Africa. We are based in Johannesburg with our own studio, Success Studios, and a network of 45 freelancers in other cities.
@@ -297,7 +297,7 @@ Each of the eight service pages uses the same blocks, filled from the group abov
 
 ## Pricing page ("Ways to work with us")
 
-The page shows one starting price for each way of working and no deliverable counts. The starting price turns away budgets under R12,500 before they reach the form, the budget question qualifies the rest, and the exact scope is set on the strategy call. Every service stays open; nothing is boxed into a bundle.
+The page shows one starting price for each way of working and no deliverable counts. The starting prices are low enough not to put smaller clients off, larger partnerships are quoted after a strategy call, the budget question qualifies the rest, and the exact scope is set on the strategy call. Every service stays open; nothing is boxed into a bundle.
 
 The three old packages (Starter Spark R6,250, Growth Guru R12,000, Elite Expressions R30,000) and their video counts are removed.
 
@@ -310,18 +310,19 @@ The three old packages (Starter Spark R6,250, Growth Guru R12,000, Elite Express
 
 |  | Content partnership | Growth partnership | Projects and studio |
 | --- | --- | --- | --- |
-| Starting price | From R12,500 a month | From R21,000 a month plus ad spend | Quoted per brief |
+| Starting price | From R5,000 a month | From R8,500 a month plus ad spend | Quoted per brief |
 | What it is | Monthly content planned around how you sell | A content partnership plus paid ads and lead generation | Once-off films, events, premieres, product shoots, podcast episodes and studio bookings |
 | Always included | Strategy session, monthly content plan, production, editing, captions, scheduling and posting, live dashboard and monthly report | All of the content partnership, plus ad campaigns, qualifying lead forms, WhatsApp follow-up and lead reporting | A brief, a fixed quote and a delivery date |
 | Best for | Brands that need to show up every week | Businesses that want measurable leads | A launch, an event or a one-off need |
 | Button | Book a strategy call | Book a strategy call | Get a quote |
+
+**Line directly under the cards:** Larger partnerships are quoted after a strategy call.
 
 **Add to any partnership** (a row of tags, no prices): community management, influencer campaigns, actors and presenters, extra shoot days, podcast episodes in Success Studios, event coverage, photography, AI product ads, Google Search ads through Searchly.
 
 **Notes under the cards:**
 
 - Ad spend is paid by you, directly to TikTok, Meta, YouTube or Google. We recommend at least R10,000 a month so the platforms have enough data to find good leads.
-- Example of a full monthly budget: a growth partnership from R21,000 plus R10,000 ad spend starts at R31,000 a month, excluding VAT.
 - Studio hire is quoted on request until the Success Studios website is live.
 
 **Terms** (small print at the bottom of the page):
@@ -463,13 +464,13 @@ The contact page must work, qualify every enquiry and get a reply out within min
 | WhatsApp number | Phone |  | Yes |
 | Website or Instagram | Text |  | No |
 | What do you need? | Dropdown | Monthly content; Content plus paid ads and leads; Video production project; Podcast or studio booking; E-commerce product content; Influencer campaign; Not sure yet | Yes |
-| Monthly marketing budget | Dropdown | Under R12,500; R12,500 to R25,000; R25,000 to R50,000; Over R50,000; Once-off project | Yes |
+| Monthly marketing budget | Dropdown | Under R5,000; R5,000 to R12,500; R12,500 to R25,000; R25,000 to R50,000; Over R50,000; Once-off project | Yes |
 | When do you want to start? | Dropdown | This month; Next month; In 2 to 3 months; Just researching | Yes |
 | What is a new customer worth to you? | Text |  | No |
 | How did you hear about us? | Dropdown | Google; ChatGPT or another AI assistant; Instagram; TikTok; LinkedIn; Referral; Civitas; Other | No |
 | Consent | Tickbox | "I agree that Success Media may contact me about my enquiry. See our privacy policy." | Yes |
 
-**Budget message:** when someone picks "Under R12,500", show this under the dropdown: "Our monthly partnerships start at R12,500. We can still help with a once-off project or a studio booking, so tell us what you need below." The form still submits.
+**Budget message:** when someone picks "Under R5,000", show this under the dropdown: "Our monthly partnerships start at R5,000. We can still help with a once-off project or a studio booking, so tell us what you need below." The form still submits.
 
 "ChatGPT or another AI assistant" in the last dropdown tells us whether the AI search work is paying off.
 
@@ -514,7 +515,7 @@ The new site is a good base for Google and AI search: plain HTML pages that craw
 | Home | Video and Content Agency in Johannesburg \| Success Media | We plan content around how your business sells, produce it in our studio or anywhere in South Africa, and run the ads that turn it into leads. |
 | Work | Our Work: Case Studies and Portfolio \| Success Media | Content we've made for Red Bull, Pick n Pay, MINI, ASUS, Universal Studios and growing South African businesses. |
 | Services | Video, Social, Podcast, Ads and E-commerce Content \| Success Media | Strategy, video production, Success Studios, social media, influencers, paid ads and e-commerce content from one Johannesburg team. |
-| Pricing | Pricing: Ways to Work With Us \| Success Media | Monthly content partnerships from R12,500 excluding VAT, growth partnerships with paid ads, and once-off projects. |
+| Pricing | Pricing: Ways to Work With Us \| Success Media | Monthly content partnerships from R5,000 excluding VAT, growth partnerships with paid ads, and once-off projects. |
 | About | About Success Media \| Johannesburg Content Agency | Founded in 2024. A core team of five, 45 freelancers across South Africa and our own studio, Success Studios. |
 | Contact | Book a Strategy Call \| Success Media | Tell us about your business and book a 30-minute strategy call, or WhatsApp us on 074 696 6058. |
 
@@ -620,16 +621,16 @@ Read cold by three likely visitors, the site now answers every buying question. 
 | Same | Will I be able to show results? | Funnel section, live dashboard, monthly report, measurement FAQ | Pass |
 | Same | Can they do more than social posts? | Six service groups, studio, influencers, paid ads, e-commerce | Pass |
 | Owner of a high-ticket business | Will this bring me customers, or just views? | "Views are nice. Customers pay the bills.", paid ads service, anonymous client result | Pass |
-| Same | What will it really cost, ads included? | Starting prices and the full-budget example on the Pricing page | Pass |
+| Same | What will it really cost, ads included? | Starting prices, the ad spend note and "Larger partnerships are quoted after a strategy call" on the Pricing page | Pass |
 | Same | I don't want to be on camera | Actors, presenters and influencers in How it works and the FAQ | Pass |
-| Small business, R3,000 budget | Can I afford this? | "From R12,500" on Pricing, budget message on the form, projects and studio option | Pass: filtered politely, still offered projects |
+| Small business, R3,000 budget | Can I afford this? | "From R5,000" on Pricing, budget message on the form, projects and studio option | Pass: filtered politely, still offered projects |
 | Anyone | Who else says they're good? | Two video testimonials, four written ones | Pass |
 | Anyone | Are these numbers real? | Results band | Pass, helped by the logos and testimonials around it |
 | Anyone | Still unsure | Ask AI block | Pass once the AI answers have been checked |
 
 **Checks on the copy itself:**
 
-- Prices match everywhere: R12,500 for content partnerships, R21,000 plus ad spend for growth partnerships, projects quoted, all excluding VAT.
+- Prices match everywhere: R5,000 for content partnerships, R8,500 plus ad spend for growth partnerships, larger partnerships, projects and studio bookings quoted, all excluding VAT. The budget dropdown ranges are the only other place a figure such as 12,500 appears.
 - "Customers" in headlines, "leads" in service and reporting copy.
 - No video counts anywhere, so we never promise output a shoot can't deliver.
 - AI appears only in the e-commerce service, the production process and one FAQ answer.

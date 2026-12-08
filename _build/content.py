@@ -22,10 +22,10 @@ SOCIALS = [
 ]
 
 # Prices: one place, so every page matches.
-P_CONTENT = 'R12,500'
-P_GROWTH = 'R21,000'
+P_CONTENT = 'R5,000'
+P_GROWTH = 'R8,500'
 P_AD_MIN = 'R10,000'
-P_EXAMPLE = 'R31,000'
+P_CONTENT_NUM, P_GROWTH_NUM = 5000, 8500   # for structured data
 
 # ------------------------------------------------------------------ CTAs
 CTA_PRIMARY = ('Book a strategy call', 'contact.html#book')
@@ -63,8 +63,8 @@ HOW_STEPS = [
     ('Results.', 'A live dashboard any time, a report every month and a review every quarter. Then we do more of what works.'),
 ]
 
-PRICE_ANSWER = (f'Monthly content partnerships start at {P_CONTENT} and growth partnerships with paid ads start at {P_GROWTH} plus your ad spend. '
-                'Projects and studio bookings are quoted per brief. We confirm your price after the strategy call, once we know what you need. '
+PRICE_ANSWER = (f'Monthly content partnerships start at {P_CONTENT}, and growth partnerships with paid ads start at {P_GROWTH} plus your ad spend. '
+                'Larger partnerships, projects and studio bookings are quoted per brief. We confirm your price after the strategy call, once we know what you need. '
                 'All prices exclude VAT.')
 
 # ------------------------------------------------------------------ the eight service pages
@@ -159,8 +159,8 @@ SERVICES = [
              ('Which platforms do you run ads on?', 'TikTok, Meta (Facebook and Instagram) and YouTube, and Google Search through our search partner Searchly.'),
              ('How do you keep lead quality high?', 'Our lead forms ask qualifying questions and every lead gets an automatic WhatsApp reply within minutes, so you get fewer, better leads.'),
              ('Is ad spend included?', f'No. Ad spend is paid by you, directly to the platforms. We recommend at least {P_AD_MIN} a month so the platforms have enough data to find good leads.'),
-             ('How much does a growth partnership cost?', f'Growth partnerships with paid ads start at {P_GROWTH} a month plus ad spend. '
-              f'With {P_AD_MIN} ad spend, a full monthly budget starts at {P_EXAMPLE}, excluding VAT.'),
+             ('How much does a growth partnership cost?', f'Growth partnerships with paid ads start at {P_GROWTH} a month plus your ad spend, excluding VAT. '
+              'Larger partnerships are quoted after a strategy call.'),
          ]),
     dict(slug='ecommerce-content', group='ecommerce', name='E-commerce content',
          desc='Product photography, product videos and AI-assisted product ads for Takealot and online stores, with listing optimisation to sell more.',
@@ -281,7 +281,7 @@ FACTS = [
     f'Our studio, Success Studios, is at {ADDRESS_LINE}.',
     'We plan content around how a business sells, produce it in our studio or on location anywhere in South Africa, and run paid ads on TikTok, Meta and YouTube that turn it into leads.',
     'We offer content strategy, video production, photography, podcast production, social media management, influencer marketing, paid ads and e-commerce content.',
-    f'Monthly content partnerships start at {P_CONTENT} and growth partnerships with paid ads start at {P_GROWTH} plus ad spend. Projects and studio bookings are quoted per brief. Prices exclude VAT.',
+    f'Monthly content partnerships start at {P_CONTENT} and growth partnerships with paid ads start at {P_GROWTH} plus ad spend. Larger partnerships, projects and studio bookings are quoted per brief. Prices exclude VAT.',
     'We have made content for Red Bull, Pick n Pay, MINI, ASUS, Sennheiser, Universal Studios and Paramount Pictures, among others.',
     'We are a core team of five with a network of 45 freelancers across South Africa.',
     f'Contact us on {PHONE}, at {EMAIL} or on WhatsApp.',

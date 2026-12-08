@@ -19,7 +19,7 @@ e = html.escape
 # At go-live (docs/go-live.md) set PREVIEW = False and run this script again.
 PREVIEW = True
 PREVIEW_NOINDEX = PREVIEW
-V = '20261212'   # bump to make browsers fetch fresh CSS and JS after a change
+V = '20261213'   # bump to make browsers fetch fresh CSS and JS after a change
 ASSET_BASE = 'https://alphashaik.github.io/success-media-website' if PREVIEW else SITE
 
 # The site stays plain HTML on successmedia.co.za, so every page keeps its file name as its address.
@@ -45,7 +45,7 @@ def org_ld():
             'founder': [{'@type': 'Person', 'name': 'Mikal Subramoney'}, {'@type': 'Person', 'name': 'Muhammad Shaik'}],
             'address': {'@type': 'PostalAddress', 'streetAddress': ADDRESS[0], 'addressLocality': 'Midrand', 'addressRegion': 'Gauteng',
                         'postalCode': ADDRESS[3], 'addressCountry': 'ZA'},
-            'areaServed': {'@type': 'Country', 'name': 'South Africa'}, 'priceRange': 'From R12,500 a month, excluding VAT',
+            'areaServed': {'@type': 'Country', 'name': 'South Africa'}, 'priceRange': f'From {P_CONTENT} a month, excluding VAT',
             'sameAs': [u for _, u in SOCIALS]}
 
 def crumbs_ld(trail):
@@ -422,12 +422,12 @@ def page_service(s):
     svc_ld = {'@context': 'https://schema.org', '@type': 'Service', 'name': name, 'serviceType': name, 'description': s['desc'],
               'provider': {'@id': ORG_ID, '@type': 'Organization', 'name': 'Success Media'}, 'areaServed': {'@type': 'Country', 'name': 'South Africa'},
               'url': SITE + CANON[rel],
-              'offers': {'@type': 'Offer', 'description': 'Monthly content partnerships from R12,500 a month, excluding VAT',
-                         'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': 12500, 'priceCurrency': 'ZAR', 'unitText': 'MONTH',
+              'offers': {'@type': 'Offer', 'description': f'Monthly content partnerships from {P_CONTENT} a month, excluding VAT',
+                         'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': P_CONTENT_NUM, 'priceCurrency': 'ZAR', 'unitText': 'MONTH',
                                                 'valueAddedTaxIncluded': False}}}
     if s['slug'] == 'paid-ads':
-        svc_ld['offers'] = {'@type': 'Offer', 'description': 'Growth partnerships from R21,000 a month plus ad spend, excluding VAT',
-                            'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': 21000, 'priceCurrency': 'ZAR', 'unitText': 'MONTH',
+        svc_ld['offers'] = {'@type': 'Offer', 'description': f'Growth partnerships from {P_GROWTH} a month plus ad spend, excluding VAT',
+                            'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': P_GROWTH_NUM, 'priceCurrency': 'ZAR', 'unitText': 'MONTH',
                                                    'valueAddedTaxIncluded': False}}
     body = f'''<main>
   <section class="page-hero">
@@ -519,13 +519,13 @@ def page_pricing():
       <div class="pkg-grid">
 {chr(10).join(html_cards)}
       </div>
+      <p class="pkg-note reveal">Larger partnerships are quoted after a strategy call.</p>
       <div class="addons reveal">
         <h2>Add to any partnership</h2>
         <div class="tags">{tags}</div>
       </div>
       <ul class="notes reveal">
         <li>Ad spend is paid by you, directly to TikTok, Meta, YouTube or Google. We recommend at least {P_AD_MIN} a month so the platforms have enough data to find good leads.</li>
-        <li>Example of a full monthly budget: a growth partnership from {P_GROWTH} plus {P_AD_MIN} ad spend starts at {P_EXAMPLE} a month, excluding VAT.</li>
         <li>Studio hire is quoted on request until the Success Studios website is live.</li>
       </ul>
       <div class="terms reveal">
@@ -544,7 +544,7 @@ def page_pricing():
 {closing(p)}
 </main>'''
     page('pricing.html', 'Pricing: Ways to Work With Us | Success Media',
-         'Monthly content partnerships from R12,500 excluding VAT, growth partnerships with paid ads, and once-off projects.',
+         f'Monthly content partnerships from {P_CONTENT} excluding VAT, growth partnerships with paid ads, and once-off projects.',
          'pricing', body, [faq_ld(FAQ), crumbs_ld([('Pricing', 'pricing.html')])])
 
 # ------------------------------------------------------------------ Work
@@ -701,8 +701,8 @@ def page_contact():
               <div class="row2">{inp('email', 'Email', 'email', auto='email')}{inp('whatsapp', 'WhatsApp number', 'tel', auto='tel')}</div>
               {inp('website', 'Website or Instagram', req=False, auto='url')}
               {sel('need', 'What do you need?', ['Monthly content', 'Content plus paid ads and leads', 'Video production project', 'Podcast or studio booking', 'E-commerce product content', 'Influencer campaign', 'Not sure yet'])}
-              {sel('budget', 'Monthly marketing budget', ['Under R12,500', 'R12,500 to R25,000', 'R25,000 to R50,000', 'Over R50,000', 'Once-off project'])}
-              <p class="budget-msg" id="budgetMsg" hidden>Our monthly partnerships start at R12,500. We can still help with a once-off project or a studio booking, so tell us what you need below.</p>
+              {sel('budget', 'Monthly marketing budget', ['Under R5,000', 'R5,000 to R12,500', 'R12,500 to R25,000', 'R25,000 to R50,000', 'Over R50,000', 'Once-off project'])}
+              <p class="budget-msg" id="budgetMsg" hidden>Our monthly partnerships start at R5,000. We can still help with a once-off project or a studio booking, so tell us what you need below.</p>
               {sel('start', 'When do you want to start?', ['This month', 'Next month', 'In 2 to 3 months', 'Just researching'])}
               {inp('worth', 'What is a new customer worth to you?', req=False)}
               {sel('heard', 'How did you hear about us?', ['Google', 'ChatGPT or another AI assistant', 'Instagram', 'TikTok', 'LinkedIn', 'Referral', 'Civitas', 'Other'], req=False)}

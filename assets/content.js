@@ -141,7 +141,7 @@ const FORM_ENDPOINT = '';
   if (!form) return;
   const budget = form.querySelector('[name=budget]'), msg = document.getElementById('budgetMsg');
   const err = document.getElementById('formError'), done = document.getElementById('formDone');
-  budget.addEventListener('change', () => { msg.hidden = budget.value !== 'Under R12,500'; });
+  budget.addEventListener('change', () => { msg.hidden = budget.value !== 'Under R5,000'; });
   const labels = { name: 'Name', company: 'Company', email: 'Email', whatsapp: 'WhatsApp number', website: 'Website or Instagram',
     need: 'What do you need?', budget: 'Monthly marketing budget', start: 'When do you want to start?', worth: 'What is a new customer worth to you?',
     heard: 'How did you hear about us?' };

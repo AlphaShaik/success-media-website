@@ -261,3 +261,4 @@
 .cookie-tbl { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
 .cookie-tbl th, .cookie-tbl td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid rgba(4, 9, 30, .14); }
 .cookie-tbl th { font-weight: 700; }
+.pkg-note { margin-top: 28px; text-align: center; color: var(--muted); font-size: 16px; }
