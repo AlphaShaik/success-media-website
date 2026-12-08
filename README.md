@@ -11,7 +11,7 @@ A redesigned home page for [successmedia.co.za](https://www.successmedia.co.za/)
 ## Files
 
 - `index.html`: the home page (one file, with three.js loaded from a CDN)
-- `storyboard.html`: the section-by-section storyboard the page was built from
+- The ink-reveal preview page and the storyboards were removed from the published site. ink-reveal.html is kept on the `ink-reveal-preview` branch.
 - `assets/`: the logo, the phone mockup and client logos
 
 ## Run locally
