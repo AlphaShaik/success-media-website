@@ -536,7 +536,7 @@ Each service page: title "\[Service\] in Johannesburg | Success Media", descript
 3. **robots.txt:** block no crawler, including AI crawlers such as GPTBot, ClaudeBot and PerplexityBot, and point to sitemap.xml.
 4. **Google Search Console and Bing Webmaster Tools:** submit the sitemap to both. Bing's index feeds Microsoft Copilot.
 5. **Off-site profiles:** Google Business Profile with a review from every happy client; listings on Clutch, DesignRush, GoodFirms and TechBehemoths (Searchly is listed on Clutch, DesignRush and TechBehemoths); the LinkedIn company page; the Civitas profile; YouTube videos with descriptive titles. Use the positioning line and the same address and phone number everywhere.
-6. **Answer-first FAQs** on every service page, worded the way people ask.
+6. **Answer-first FAQs** on every service page, worded the way people ask. Three or four per page, two or three sentences each, using only the starting prices (R5,000, and R8,500 plus ad spend), with no video counts, turnaround times, promised results or unapproved client names. All 32 are collected in docs/service-faqs.md for review.
 7. **Monthly check:** ask ChatGPT, Claude, Gemini, Perplexity and Grok "What is Success Media?" and "Best video production agency in Johannesburg?", and log the answers to see what improves.
 
 ### Ask AI block

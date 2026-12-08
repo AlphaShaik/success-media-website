@@ -919,9 +919,28 @@ Sitemap: {SITE}/sitemap.xml
 {links}
 ''')
 
+def service_faqs_doc():
+    """docs/service-faqs.md: all service page FAQs in one place, for Mikal to review."""
+    out = ['# Service page FAQs', '',
+           'All FAQs on the eight service pages, grouped by page, for review in one sitting. They are written from facts in the brief and follow these rules:', '',
+           '- The only prices are the starting prices: R5,000 a month, and R8,500 a month plus ad spend.',
+           '- No video counts, turnaround times or promised results.',
+           '- Only client names the brief approves.',
+           '- No em dashes or en dashes.',
+           '- Two or three sentences each.', '',
+           'To change an answer, edit it in _build/content.py (SERVICES, faq) and run `python3 _build/build.py`. This file is rebuilt at the same time.', '']
+    n = 0
+    for s in SERVICES:
+        out += [f'## {s["name"]}', '', f'Page: services/{s["slug"]}.html', '']
+        for q, a in s['faq']:
+            n += 1
+            out += [f'**{n}. {q}**', '', a, '']
+    write('docs/service-faqs.md', '\n'.join(out))
+
 if __name__ == '__main__':
     page_services()
     for s in SERVICES: page_service(s)
     page_pricing(); page_work(); page_about(); page_contact(); page_privacy(); page_insights(); page_404()
     inject_home()
     seo_files()
+    service_faqs_doc()
