@@ -19,7 +19,7 @@ e = html.escape
 # At go-live (docs/go-live.md) set PREVIEW = False and run this script again.
 PREVIEW = True
 PREVIEW_NOINDEX = PREVIEW
-V = '20261209'   # bump to make browsers fetch fresh CSS and JS after a change
+V = '20261210'   # bump to make browsers fetch fresh CSS and JS after a change
 ASSET_BASE = 'https://alphashaik.github.io/success-media-website' if PREVIEW else SITE
 
 # The site stays plain HTML on successmedia.co.za, so every page keeps its file name as its address.
@@ -603,7 +603,7 @@ def page_about():
       {crumbs(p, [('About', None)])}
       <div class="eyebrow reveal">About us</div>
       <h1 class="reveal">We learned what works by doing it <span class="grad-text">for ourselves first</span></h1>
-      <p class="lead reveal">Before Success Media made content for anyone else, our CEO grew his own YouTube channel from nothing to 60,000+ followers, with 20M+ organic views in a single year. We run every client's content the same way: test, measure, do more of what works.</p>
+      <p class="lead reveal">Before Success Media made content for anyone else, our CEO grew his own YouTube channel from nothing to 60,000+ followers and millions of organic views. We run every client's content the same way: test, measure, do more of what works.</p>
     </div>
   </section>
   <section class="solid light">
@@ -626,9 +626,9 @@ def page_about():
 {tl}
       </div>
       <div class="stats" style="margin-top:80px">
-        <div class="stat reveal"><div class="big" data-count="60000" data-suffix="+">60,000+</div><p>Followers on our CEO's own channel</p></div>
-        <div class="stat reveal"><div class="big" data-count="20" data-suffix="M+">20M+</div><p>Organic views on that channel in a year</p></div>
-        <div class="stat reveal"><div class="big" data-count="1000" data-suffix="%">1,000%</div><p>Revenue growth, recognised by Civitas</p></div>
+        <div class="stat reveal"><div class="big" data-count="60000" data-suffix="+">60,000+</div><p>followers on our CEO's own channel</p></div>
+        <div class="stat reveal"><div class="big" data-count="45" data-suffix="">45</div><p>freelancers across South Africa</p></div>
+        <div class="stat reveal"><div class="big" data-count="1000" data-suffix="%">1,000%</div><p>revenue growth, recognised by Civitas</p></div>
       </div>
     </div>
   </section>

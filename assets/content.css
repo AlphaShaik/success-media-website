@@ -18,6 +18,7 @@
 .chapter .ch-num { white-space: nowrap; }
 .stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .stats.four .stat .big { font-size: clamp(54px, 7vw, 108px); }
+.stats.four .stat .pre { font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-bottom: -.2em; }
 .stats.four .stat .big.word { font-size: clamp(40px, 5vw, 76px); padding-top: .2em; }
 @media (max-width: 1000px) { .stats.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .stats.four { grid-template-columns: 1fr; } }

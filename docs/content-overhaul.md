@@ -24,13 +24,13 @@ The redesign looks current, but its words still describe a 2023 short-form agenc
 
 | Problem | Where | Why it costs us clients | Fix |
 | --- | --- | --- | --- |
-| Numbers we cannot prove: a dashboard showing 1.2M views (+248%) and R312K online sales, plus "5M organic views, 100% sales increase, 100% customer satisfaction" | [Home](https://alphashaik.github.io/success-media-website/), [Packages](https://alphashaik.github.io/success-media-website/pricing.html) | No client is named, so a corporate buyer reads them as made up | Replace with real results across our clients (Homepage, Work) |
+| Example numbers with no client behind them: a phone dashboard showing 1.2M views (+248%) and R312K online sales | [Home](https://alphashaik.github.io/success-media-website/), [Packages](https://alphashaik.github.io/success-media-website/pricing.html) | No client is named, so a corporate buyer reads them as made up | Replace with real results across our clients (Homepage, Work) |
 | Testimonials from Bakari MensWear, Athalia Tile and Decor, Amontunza and TechShield Corp | Home, Packages | None of them are current or well-known clients, and the praise is generic | Real quotes from current clients, ideally on video |
 | No client logos and no portfolio link anywhere | Every page | Red Bull, Pick n Pay, MINI and ASUS are our strongest proof and nobody sees them | Logo strip on Home, full Work page |
 | Positioning: "short-form content agency", "results-driven", "one-stop solution" | Home, footer | Says nothing about content funnels or lead generation, which is what wins our deals | New positioning (next section) |
 | Services we do not sell: website development, logo and branding. Services we do sell are missing: paid ads and lead generation, Success Studios and podcasts, actor sourcing, product content and AI ads | [Services](https://alphashaik.github.io/success-media-website/services.html) | Brings in the wrong enquiries and hides our best offers | Six service groups (Services section) |
 | Packages: Starter Spark from R6,250, priced by video count, with gimmicky names | [Packages](https://alphashaik.github.io/success-media-website/pricing.html) | Attracts budgets too small to show results, and invites comparison on price per video | Ways to work with us, with starting prices only |
-| Wrong facts on About: "founded in 2021 under Xplode Digital", counters showing 0, The Success Equation at 50,000 followers and 5M views | [About](https://alphashaik.github.io/success-media-website/about.html) | Success Media was founded in February 2024, and the channel is now 60,000+ followers and 20M+ views in a year | Rewritten About page |
+| Wrong facts on About: "founded in 2021 under Xplode Digital", counters showing 0, The Success Equation at 50,000 followers and 5M views | [About](https://alphashaik.github.io/success-media-website/about.html) | Success Media was founded in February 2024, and the channel is now 60,000+ followers with millions of organic views | Rewritten About page |
 | Social links go to The Success Equation, not Success Media | Footer, every page | Clients land on a finance channel instead of our work | Link Success Media's own accounts |
 | Contact form does not load, and there is no email, WhatsApp or booking link | [Contact](https://alphashaik.github.io/success-media-website/contact.html) | Every visitor who decides to enquire hits a dead end | Working form that qualifies leads, WhatsApp and booking |
 | Four blog posts from January 2024, one about web development trends | [Blog](https://alphashaik.github.io/success-media-website/blog.html) | Tells visitors the site is not maintained | Blog moves to the footer as Insights, new posts later |
@@ -170,9 +170,9 @@ Keep the dashboard-card design. The client is not named here. Remove the charts 
 Four numbers across all our clients.
 
 - **20M+** organic views across our clients.
-- **500%** sales growth for our clients.
+- **Up to 500%** sales growth for our clients.
 - **100%** client satisfaction.
-- **Civitas award** for fastest-growing business, 2025, with the Civitas logo.
+- **Civitas** Fastest-Growing Business 2025, with the Civitas logo.
 
 ### 8. How it works
 
@@ -382,7 +382,7 @@ The About page tells the real story: Success Media was founded in February 2024,
 ### 1. Hero
 
 - **Heading:** We learned what works by doing it for ourselves first
-- **Body:** Before Success Media made content for anyone else, our CEO grew his own YouTube channel from nothing to 60,000+ followers, with 20M+ organic views in a single year. We run every client's content the same way: test, measure, do more of what works.
+- **Body:** Before Success Media made content for anyone else, our CEO grew his own YouTube channel from nothing to 60,000+ followers and millions of organic views. We run every client's content the same way: test, measure, do more of what works.
 
 ### 2. Our story
 
@@ -401,8 +401,10 @@ The About page tells the real story: Success Media was founded in February 2024,
 ### 4. Numbers (replaces the three counters stuck on 0; make sure the count-up script runs)
 
 - 60,000+ followers on our CEO's own channel
-- 20M+ organic views on that channel in a year
+- 45 freelancers across South Africa
 - 1,000% revenue growth, recognised by Civitas (show the Civitas logo)
+
+20M+ is used only on the homepage, for organic views across our clients, so the two pages never clash.
 
 ### 5. Team
 
