@@ -21,13 +21,26 @@ Mz does this once the files in point 5 of docs/brief-answers.txt are in and the 
 
 ## 3. Upload the HTML site
 
-- [ ] In the host's file manager or over FTP, move the WordPress files out of the web root (public_html or similar) into a backup folder. Do not delete them until the new site has run for a few weeks.
-- [ ] Upload the site: index.html, every other .html page, the services and assets folders, 404.html, sitemap.xml, robots.txt and llms.txt.
+### Never move these out of public_html
+
+- [ ] **The `.well-known` folder.** cPanel AutoSSL uses it to issue and renew the HTTPS certificate, and other services use it to check the domain. Turn on Settings › Show Hidden Files in File Manager to see it.
+- [ ] **Verification files**, such as `google*.html` (Google Search Console), `BingSiteAuth.xml` (Bing Webmaster Tools) and any other file a service asked you to put there to prove you own the domain. If one is moved, that service loses access.
+- [ ] **Subdomain folders.** cPanel often keeps subdomains (for example `mail.`, `shop.` or `staging.`) as folders inside public_html. Leave every one where it is. Check Domains in cPanel to see which folders belong to a subdomain.
+
+### Move only the WordPress files
+
+- [ ] In File Manager, make a folder outside public_html, for example `~/wp-old`.
+- [ ] Move only WordPress's own files into it: `wp-admin`, `wp-content`, `wp-includes`, every `wp-*.php` file, `index.php`, `xmlrpc.php`, `license.txt`, `readme.html` and the old `.htaccess`. Do not delete them until the new site has run for a few weeks.
+- [ ] If you're not sure whether something belongs to WordPress, leave it.
+
+### Upload
+
+- [ ] Upload `successmedia-live.zip` into public_html, choose Extract, then delete the zip. It holds every page, the `services` and `assets` folders, `404.html`, `sitemap.xml`, `robots.txt`, `llms.txt` and the new `.htaccess`.
 - [ ] Do not upload `_build`, `docs` or `README.md`.
 
 ## 4. Redirects, HTTPS and caching
 
-- [ ] Apache host (cPanel): upload docs/htaccess.txt to the web root and rename it to `.htaccess`. Besides the redirects it sends every visit to https://www.successmedia.co.za, caches CSS, JS, images and video in the browser, and compresses text files.
+- [ ] Apache host (cPanel): the `.htaccess` in `successmedia-live.zip` is docs/htaccess.txt. If you upload files by hand instead, copy docs/htaccess.txt to public_html and rename it to `.htaccess`. Besides the redirects it sends every visit to https://www.successmedia.co.za, caches CSS, JS, images and video in the browser, and compresses text files.
 - [ ] In cPanel, run AutoSSL (SSL/TLS Status) first, so both successmedia.co.za and www.successmedia.co.za have a certificate before the HTTPS redirect goes live.
 - [ ] Other hosts: add each redirect in docs/redirects.md as a 301 in the host's redirect settings.
 - [ ] Test a few: /pricing/, /contact-us/, /blog/ and /web-development-trends-in-2024/ should each land on their new page.
