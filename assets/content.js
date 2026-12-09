@@ -13,7 +13,7 @@ const TRACKING = {
 /* Contact form backend: the Google Apps Script web app URL (docs/form/SETUP.md).
    Empty: the form opens the visitor's email app with the enquiry filled in.
    Filled in: the form posts to that URL, and falls back to the email app if the request fails. */
-const FORM_ENDPOINT = '';
+const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycby-zP9fX4u8Lscg6Cu4-kCWZdp-zvEeP3X8V1W-uE_di7y4gh1l1RrtaxVtquX5eCl-IA/exec';
 
 (() => {
   /* ---------- footer year ---------- */
