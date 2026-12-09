@@ -217,6 +217,7 @@
 .bar .dots i:first-child { background: var(--gold); }
 .bar b { color: #fff; font-size: 15px; font-weight: 600; }
 .lead-form { padding: 24px; display: grid; gap: 14px; }
+.lead-form[hidden] { display: none; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } .lead-form { padding: 18px; } }
 .fld { display: grid; gap: 6px; }
@@ -238,6 +239,18 @@
 .form-done { padding: 40px 28px; color: #fff; font-size: 19px; line-height: 1.6; }
 .form-done a { color: var(--gold); }
 .form-done .btn.wa-now { color: var(--navy); margin-top: 22px; font-size: 16px; }
+/* Sending state: the form blurs and a spinner sits over it until the thank-you message appears */
+.window-in { position: relative; }
+.lead-form { transition: filter .35s ease, opacity .35s ease; }
+.is-sending .lead-form { filter: blur(6px); opacity: .45; pointer-events: none; user-select: none; }
+.form-sending { position: absolute; inset: 0; color: #fff; font-size: 16px; font-weight: 500; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
+.is-sending .form-sending { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+.form-sending .fs-in { position: absolute; left: 0; right: 0; top: var(--fs-y, 50%); transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.form-sending .spin { width: 46px; height: 46px; border-radius: 50%; border: 3px solid rgba(218,218,218,.18); border-top-color: var(--gold, #EDCB88); animation: fs-spin .8s linear infinite; }
+@keyframes fs-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .form-sending .spin { animation-duration: 2.4s; } }
+.form-done:not([hidden]) { animation: fs-in .5s ease both; }
+@keyframes fs-in { from { opacity: 0; transform: translateY(8px); } }
 .lead-form .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .studio-sec { scroll-margin-top: 80px; }
 .studio { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 40px 70px; align-items: center; }

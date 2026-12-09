@@ -174,6 +174,15 @@ const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycby-zP9fX4u8Lscg6C
     const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
     const wa = waButton(fullName, (data.company || '').trim());
     let sent = false;
+    // While sending: blur the form and show a spinner over it (at least 700 ms, so it never just flickers).
+    const box = form.parentElement;
+    let wait = box.querySelector('.form-sending');
+    if (!wait) { wait = document.createElement('div'); wait.className = 'form-sending'; wait.setAttribute('role', 'status'); wait.innerHTML = '<div class="fs-in"><span class="spin" aria-hidden="true"></span><span>Sending your enquiry…</span></div>'; box.appendChild(wait); }
+    // The form is tall, so centre the spinner in the part of it that is on screen.
+    const r = box.getBoundingClientRect();
+    wait.style.setProperty('--fs-y', ((Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2 - r.top) + 'px');
+    box.classList.add('is-sending'); form.setAttribute('aria-busy', 'true');
+    const minWait = new Promise(r => setTimeout(r, 700));
     if (FORM_ENDPOINT) {
       try {
         // text/plain keeps this a "simple" request, so the browser sends it to Google without a CORS preflight
@@ -182,6 +191,8 @@ const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycby-zP9fX4u8Lscg6C
         sent = r.ok && res.ok === true;
       } catch (_) { sent = false; }
     }
+    await minWait;
+    box.classList.remove('is-sending'); form.removeAttribute('aria-busy');
     if (sent) {
       done.innerHTML = `<p>Thanks, ${name}. We've got your details and will reply within one working day. Want to talk sooner? WhatsApp us on <a href="${WA}">074 696 6058</a>.</p>${wa}`;
     } else {
@@ -191,5 +202,8 @@ const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycby-zP9fX4u8Lscg6C
     }
     track('generate_lead', { need: data.need, budget: data.budget, start: data.start, heard: data.heard || '', method: sent ? 'form' : 'email_app' });
     form.hidden = true; done.hidden = false;
+    // The form collapses into the short thank-you message, which can leave it below the screen on phones.
+    const dr = box.getBoundingClientRect();
+    if (dr.top < 70 || dr.bottom > innerHeight) box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   });
 })();
