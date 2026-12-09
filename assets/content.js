@@ -142,18 +142,11 @@ const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycby-zP9fX4u8Lscg6C
   const budget = form.querySelector('[name=budget]'), msg = document.getElementById('budgetMsg');
   const err = document.getElementById('formError'), done = document.getElementById('formDone');
   budget.addEventListener('change', () => { msg.hidden = budget.value !== 'Under R5,000'; });
-  const labels = { name: 'Name', company: 'Company', email: 'Email', whatsapp: 'WhatsApp number', website: 'Website or Instagram',
-    need: 'What do you need?', budget: 'Monthly marketing budget', start: 'When do you want to start?', worth: 'What is a new customer worth to you?',
-    heard: 'How did you hear about us?' };
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const WA = 'https://wa.me/27746966058';
   const waButton = (name, company) => {
     const text = `Hi Success Media, I've just sent an enquiry from your website. My name is ${name} from ${company}.`;
     return `<a class="btn btn-gold wa-now" href="${WA}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">WhatsApp us now <span class="arr" aria-hidden="true">↗</span></a>`;
-  };
-  const openEmailApp = data => {
-    const body = Object.keys(labels).map(k => `${labels[k]}: ${data[k] || '-'}`).join('\n') + '\nConsent to be contacted: Yes';
-    location.href = `mailto:mikal@successmedia.co.za?subject=${encodeURIComponent('Website enquiry from ' + (data.company || data.name))}&body=${encodeURIComponent(body)}`;
   };
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -171,13 +164,15 @@ const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycby-zP9fX4u8Lscg6C
     data.consent = 'Yes'; data.page = location.href;
     try { data.utm_source = sessionStorage.getItem('sm_utm_source') || ''; data.utm_campaign = sessionStorage.getItem('sm_utm_campaign') || ''; } catch (_) {}
     const fullName = (data.name || '').trim(), name = esc(fullName.split(/\s+/)[0]);
-    const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+    // While sending, the button is disabled and reads "Sending..."; it goes back to normal if sending fails.
+    const btn = form.querySelector('button[type=submit]'), btnHTML = btn.innerHTML;
+    btn.disabled = true; btn.textContent = 'Sending...';
     const wa = waButton(fullName, (data.company || '').trim());
     let sent = false;
     // While sending: blur the form and show a spinner over it (at least 700 ms, so it never just flickers).
     const box = form.parentElement;
     let wait = box.querySelector('.form-sending');
-    if (!wait) { wait = document.createElement('div'); wait.className = 'form-sending'; wait.setAttribute('role', 'status'); wait.innerHTML = '<div class="fs-in"><span class="spin" aria-hidden="true"></span><span>Sending your enquiry…</span></div>'; box.appendChild(wait); }
+    if (!wait) { wait = document.createElement('div'); wait.className = 'form-sending'; wait.setAttribute('role', 'status'); wait.innerHTML = '<div class="fs-in"><span class="spin" aria-hidden="true"></span><span>Sending...</span></div>'; box.appendChild(wait); }
     // The form is tall, so centre the spinner in the part of it that is on screen.
     const r = box.getBoundingClientRect();
     wait.style.setProperty('--fs-y', ((Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2 - r.top) + 'px');
@@ -193,14 +188,17 @@ const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycby-zP9fX4u8Lscg6C
     }
     await minWait;
     box.classList.remove('is-sending'); form.removeAttribute('aria-busy');
-    if (sent) {
-      done.innerHTML = `<p>Thanks, ${name}. We've got your details and will reply within one working day. Want to talk sooner? WhatsApp us on <a href="${WA}">074 696 6058</a>.</p>${wa}`;
-    } else {
-      // No backend yet, or it failed: open the visitor's email app with the enquiry filled in.
-      openEmailApp(data);
-      done.innerHTML = `<p>Thanks, ${name}. Your email app should have opened with your enquiry filled in: press send and we'll reply within one working day. Want to talk sooner? WhatsApp us on <a href="${WA}">074 696 6058</a>.</p>${wa}`;
+    if (!sent) {
+      // Never open the visitor's email app: keep everything they typed and let them try again or WhatsApp us.
+      btn.disabled = false; btn.innerHTML = btnHTML;
+      err.innerHTML = `Sorry, your enquiry didn't send. Please try again, or WhatsApp us on <a href="${WA}" target="_blank" rel="noopener">074 696 6058</a>.`;
+      err.hidden = false;
+      const er = err.getBoundingClientRect();
+      if (er.top < 70 || er.bottom > innerHeight) err.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      return;
     }
-    track('generate_lead', { need: data.need, budget: data.budget, start: data.start, heard: data.heard || '', method: sent ? 'form' : 'email_app' });
+    done.innerHTML = `<p>Thanks, ${name}. We've got your details and will reply within one working day. Want to talk sooner? WhatsApp us on <a href="${WA}">074 696 6058</a>.</p>${wa}`;
+    track('generate_lead', { need: data.need, budget: data.budget, start: data.start, heard: data.heard || '', method: 'form' });
     form.hidden = true; done.hidden = false;
     // The form collapses into the short thank-you message, which can leave it below the screen on phones.
     const dr = box.getBoundingClientRect();

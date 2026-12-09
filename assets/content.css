@@ -234,7 +234,8 @@
 .consent { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: var(--muted); }
 .consent input { margin-top: 4px; width: 18px; height: 18px; accent-color: #EDCB88; flex: none; }
 .consent a { color: var(--gold); text-decoration: underline; }
-.form-error { color: #ff9a9a; font-size: 14px; }
+.form-error { color: #ff9a9a; font-size: 14px; line-height: 1.5; }
+.form-error a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .lead-form .btn { justify-self: start; border: 0; cursor: pointer; }
 .form-done { padding: 40px 28px; color: #fff; font-size: 19px; line-height: 1.6; }
 .form-done a { color: var(--gold); }

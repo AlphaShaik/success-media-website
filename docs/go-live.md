@@ -63,3 +63,21 @@ Mz does this once the files in point 5 of docs/brief-answers.txt are in and the 
 - [ ] Google Search Console: add or verify successmedia.co.za and submit https://www.successmedia.co.za/sitemap.xml.
 - [ ] Bing Webmaster Tools: add the site (it can import from Search Console) and submit the same sitemap. Bing's index feeds Microsoft Copilot.
 - [ ] Use URL Inspection in Search Console to request indexing for the homepage, Services and Pricing.
+
+## Updating the live site (after go-live)
+
+The site has been live on successmedia.co.za (cPanel, public_html) since December 2026. Use this section for every update.
+
+### Never delete from public_html
+
+- `.well-known` (needed for SSL: AutoSSL issues and renews the certificate through it)
+- `cgi-bin`
+- `email`
+- the Google Search Console verification file (`google….html`)
+- `178ff42b0bcb4f81a01c7c9a819865bc.txt` (the IndexNow key)
+
+### How to update
+
+- [ ] Never clear out public_html when updating. Upload only the changed files, or upload the update zip and extract it with overwrite.
+- [ ] Always make the live build with `PREVIEW = False` in `_build/build.py`. Never copy files from the GitHub preview build, because they have the noindex tag and would drop the site from Google.
+- [ ] After every update, run `python3 _build/indexnow.py` from the site folder. It sends every address in sitemap.xml to IndexNow and prints the response code: 200 or 202 means it was accepted.
