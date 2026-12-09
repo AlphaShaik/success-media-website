@@ -25,9 +25,10 @@ Mz does this once the files in point 5 of docs/brief-answers.txt are in and the 
 - [ ] Upload the site: index.html, every other .html page, the services and assets folders, 404.html, sitemap.xml, robots.txt and llms.txt.
 - [ ] Do not upload `_build`, `docs` or `README.md`.
 
-## 4. Redirects
+## 4. Redirects, HTTPS and caching
 
-- [ ] Apache host: upload docs/htaccess.txt to the web root and rename it to `.htaccess`.
+- [ ] Apache host (cPanel): upload docs/htaccess.txt to the web root and rename it to `.htaccess`. Besides the redirects it sends every visit to https://www.successmedia.co.za, caches CSS, JS, images and video in the browser, and compresses text files.
+- [ ] In cPanel, run AutoSSL (SSL/TLS Status) first, so both successmedia.co.za and www.successmedia.co.za have a certificate before the HTTPS redirect goes live.
 - [ ] Other hosts: add each redirect in docs/redirects.md as a 301 in the host's redirect settings.
 - [ ] Test a few: /pricing/, /contact-us/, /blog/ and /web-development-trends-in-2024/ should each land on their new page.
 
